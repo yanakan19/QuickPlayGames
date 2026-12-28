@@ -1,9 +1,9 @@
-# Quick Play Games: TikTok and Instagram plan
+# Quick Play Games: TikTok, Instagram and YouTube plan
 
 ## Before you start
 
 - **Name:** Quick Play Games. Handle: try `quickplaygames`, then `quickplaygamesrbx`, then `playquickgames`. Use the same one on both apps.
-- One account on each app, same name, same picture (`art/social-avatar.png`).
+- One account on TikTok, Instagram and YouTube, same name, same picture (`art/social-avatar.png`).
 - Post the same video on both. Upload the clean file to Instagram Reels, without a TikTok watermark.
 - Times to try: around 12:30 and 19:30 where your audience is. After two weeks keep the times that do best.
 
@@ -29,32 +29,66 @@ Bios and every caption: [SOCIAL-CAPTIONS.md](SOCIAL-CAPTIONS.md). Use at most 5 
 - No paid-for likes, follow-for-reward or giveaways.
 - Only use sounds the app lets you use for a game you are promoting.
 
-## Two series
+## Two posts a day
 
-**A. "Waiting on their turn"** (skits, 8 to 15 seconds). A talking stage takes hours to play their move, then both switch to instant games.
+- **Midday, gameplay:** 10 to 20 seconds of one game actually being played. One line of text on top.
+- **Evening, build diary:** 20 to 30 seconds about making it.
+- **Every video ends on the end screen:** game icon, "Quick Play Games", "Play now", "Link in bio".
+  Add it to any clip with `node docs/art/video/endcard.js in.mp4 out.mp4`.
 
-**B. "My first Roblox game, kept small"** (build diary, 20 to 40 seconds). No Blender, no 3D meshes, flat screens. The point: a game can be small, quick and finished instead of bloated.
-
-One of each, every day: A at midday, B in the evening.
-
-## Two weeks, 28 posts
-
-| Day | Midday: skit | Evening: build diary |
+| Day | Midday: gameplay | Evening: build diary |
 | --- | --- | --- |
-| 1 | "Sent my move at 9am. It's 9pm." | "My first Roblox game has no characters. Here's why." |
-| 2 | Checking the phone in class, meetings, bed | "Too many games open with 12 popups. Mine opens to Play." |
-| 3 | "They're online but haven't taken their turn" | How one game is made: Tic-Tac-Toe in 20 seconds |
-| 4 | Lobby: code sent, both press Ready | Before and after: first menu against today's |
-| 5 | "You watched my story but not my move?" | No Blender: how the boats in Sea Battle are drawn |
-| 6 | Loser asks for best of 3 | A bug that broke the game, and the fix |
-| 7 | Cup Pong rematch at midnight | Week 1: what's built, real numbers, even if tiny |
-| 8 | "If I win, you pick the place" | Why there are no loot boxes or pay to win |
-| 9 | Guess the flag argument | Making 100+ country shapes |
-| 10 | "Waiting is a red flag" | Light and dark mode, and why small phones matter |
-| 11 | Map Pin: they put Paris in Africa | Testing without pressing Play a hundred times |
-| 12 | Darts: "that was the last one, I swear" | What I cut to keep it small |
-| 13 | POV: the reply takes 3 seconds | A comment answered: add a game someone asked for |
-| 14 | Best skit again, new ending | Two weeks in: what worked and what didn't |
+| 1 | Cup Pong | My first Roblox game has no characters |
+| 2 | 8 Ball Pool | Mine opens to Play, with no popups |
+| 3 | Air Hockey | Tic-Tac-Toe made in 20 seconds |
+| 4 | Tank Duel | First menu against today's |
+| 5 | Mini Golf | How the Sea Battle boats are drawn |
+| 6 | Penalty Shootout | A bug that broke the game, and the fix |
+| 7 | Darts | Week 1: what's built, real numbers |
+| 8 | Bowling | Why there are no loot boxes |
+| 9 | Archery | Making 100+ country shapes |
+| 10 | Basketball | Light and dark mode on small phones |
+| 11 | Shuffleboard | Testing without pressing Play 100 times |
+| 12 | Chess | What I cut to keep it small |
+| 13 | Sea Battle | Adding a game someone asked for |
+| 14 | Tower Climb | What worked and what didn't |
+
+The skit scripts below are spares, for when a day needs something different.
+
+## Free growth plan
+
+No ads, no paid followers, no giveaways. Each app needs you to be 13 or older; under that, a parent runs the account.
+
+### Day 0: set up (about an hour)
+
+1. Make a YouTube account and channel named **Quick Play Games**, handle `@quickplaygames` (or the next free one). Upload `art/social-avatar.png`.
+2. Make the TikTok and Instagram accounts with the same name, handle and picture.
+3. Bio on all three: the one in `SOCIAL-CAPTIONS.md`.
+4. Copy your game's page link from Roblox. Add it to the YouTube channel's links, the Instagram bio and the TikTok bio. TikTok may not allow a clickable link until the account is bigger; until then write "Search Quick Play Games on Roblox".
+5. In your Roblox game's settings, add your social links if Roblox offers it for your account.
+6. Pin the trailer on TikTok and Instagram, and set it as the YouTube channel's featured video.
+
+### Every day (about 20 minutes)
+
+1. Add a sound from inside each app (the videos are silent). Pick one the app allows for promotion.
+2. Post the midday video to TikTok, Instagram Reels and YouTube Shorts. Same file, uploaded fresh to each.
+3. Do the same with the evening video.
+4. On YouTube, title it with the game first ("Cup Pong on Roblox #Shorts") and set "made for kids" truthfully.
+5. Reply to every comment. Answer a good question with a video.
+6. Leave 5 honest comments on other small game-dev videos. No "check out mine".
+
+### Every Sunday (30 minutes)
+
+1. Note each video's views, average watch time and how many watched to the end.
+2. Make more like the best two. Change the first two seconds of the worst two.
+3. Note new players in the Roblox Creator Dashboard. That is the number that matters.
+
+### Weeks 2 to 4
+
+- Ask viewers which game to add, build one, and credit the idea without naming children.
+- Put your best videos into playlists: "Play it in 20 seconds" and "Building it".
+- Play with people who comment only inside Roblox, and never ask for personal details.
+- In game, invites and friend matches already bring people in: end a video with "send this to the friend you'd beat".
 
 ## Scripts to copy
 
