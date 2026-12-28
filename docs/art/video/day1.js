@@ -1,4 +1,4 @@
-// Day 1's two posts, 1080x1920, silent: day1-gameplay.mp4 (Cup Pong) and day1-diary.mp4.
+// Day 1's two posts, 1080x1920 (the diary is voiced once diary_voice.py has run): day1-gameplay.mp4 (Cup Pong) and day1-diary.mp4.
 //   node docs/art/video/day1.js [work folder]     Screens come from the project's simulator.
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const { chromium } = require("playwright");
@@ -202,24 +202,28 @@ h1{position:absolute;top:120px;left:60px;right:60px;font:400 76px/1.15 L}
 
 // scenes: [title, frame files]. Each fades into the next, on the phone and the title.
 const FADE = 0.45;
-async function video(browser, out, scenes) {
+async function video(browser, out, scenes, words = []) {
   const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await tab.setContent(shell().replace('<img id="s">', '<img id="a"><img id="s">')
-    + "<style>.phone img{position:absolute;inset:0}h1 span{display:block}</style>");
+    + "<div id=\"w\"></div><style>.phone img{position:absolute;inset:0}h1 span{display:block}#w{position:absolute;left:0;right:0;top:1330px;font:400 108px L;color:#ffee00;-webkit-text-stroke:20px #000;paint-order:stroke fill}</style>");
   await tab.evaluate(() => document.fonts.ready);
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, no) => ff.on("close", (c) => (c ? no(new Error("ffmpeg " + c)) : ok())));
   const url = (name) => data(path.join(SHOTS, name + ".png"), "image/png");
-  let before = null, lastKey = "", jpg;
+  let before = null, lastKey = "", jpg, frame = 0;
   for (const [title, frames] of scenes) {
     const count = frames.length;
     for (let i = 0; i < count; i++) {
       const k = before ? Math.min(1, (i + 1) / (FADE * FPS)) : 1;
-      const key = title + frames[i] + k;
+      const said = words.filter((w) => w[0] <= frame / FPS).pop();
+      frame++;
+      const word = said ? said[1] : "";
+      const key = title + frames[i] + k + word;
       if (key !== lastKey) {
         lastKey = key;
-        await tab.evaluate(async ({ title, src, old, k }) => {
+        await tab.evaluate(async ({ title, src, old, k, word }) => {
+          document.getElementById("w").textContent = word;
           const h = document.getElementById("h"), s = document.getElementById("s"), a = document.getElementById("a");
           h.innerHTML = title;
           h.style.opacity = k;
@@ -227,7 +231,7 @@ async function video(browser, out, scenes) {
           if (old && a.getAttribute("src") !== old) { a.src = old; await a.decode(); }
           a.style.display = old && k < 1 ? "block" : "none";
           s.style.opacity = k;
-        }, { title, src: url(frames[i]), old: before && url(before), k });
+        }, { title, src: url(frames[i]), old: before && url(before), k, word });
         jpg = await tab.screenshot({ type: "jpeg", quality: 93 });
       }
       if (!ff.stdin.write(jpg)) await new Promise((ok) => ff.stdin.once("drain", ok));
@@ -244,7 +248,7 @@ async function video(browser, out, scenes) {
     fs.mkdirSync(SHOTS, { recursive: true });
     const have = fs.readdirSync(SHOTS);
     const queue = STAGES.filter((s) => !have.some((f) => f.includes(`${s}0001`)));
-    await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await capture(queue.shift()); }));
+    await Promise.all([0, 1].map(async () => { while (queue.length) await capture(queue.shift()); }));
   }
   const all = fs.readdirSync(SHOTS).sort();
   const of = (stage) => all.filter((f) => new RegExp(`(^|_)${stage}\\d{4}\\.png$`).test(f)).map((f) => f.slice(0, -4));
@@ -253,16 +257,26 @@ async function video(browser, out, scenes) {
   const cup = of("cup"), half = Math.floor(cup.length / 2);
   await video(browser, game, [["Can you clear all 10 cups?", cup.slice(0, 120)], ["Cup Pong<br>on your phone", cup.slice(120)]]);
   const cut = (stage, seconds) => of(stage).slice(0, Math.round(seconds * FPS));
+  const spoken = path.join(__dirname, "day1-voice.json");
+  const voice = fs.existsSync(spoken) ? JSON.parse(fs.readFileSync(spoken, "utf8")) : [];
+  const lasts = (stage, usual) => (voice.find((v) => v.stage === stage) || { seconds: usual }).seconds;
   await video(browser, diary, [
-    ["My first Roblox game has <u>zero characters</u>", cut("home", 4.2)],
-    ["No running around.<br>Pick a game and play", cut("four", 4.6)],
-    ["Small games,<br>one screen each", cut("chess", 4.4)],
-    ["Choose a level,<br>press Play", cut("popup", 4.2)],
-    ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + 4 * FPS)],
-    ["Which game should<br>I add next?", cut("ttt", 4)],
-  ]);
+    ["My first Roblox game has <u>zero characters</u>", cut("home", lasts("home", 4.2))],
+    ["No running around.<br>Pick a game and play", cut("four", lasts("four", 4.6))],
+    ["Small games,<br>one screen each", cut("chess", lasts("chess", 4.4))],
+    ["Choose a level,<br>press Play", cut("popup", lasts("popup", 4.2))],
+    ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + Math.round(lasts("cup", 4) * FPS))],
+    ["Which game should<br>I add next?", cut("ttt", lasts("ttt", 4))],
+  ], voice.flatMap((v) => v.words));
   await browser.close();
   await addEnd(game, game);
   await addEnd(diary, diary);
+  if (voice.length) {
+    const silent = diary.replace(".mp4", ".silent.mp4");
+    fs.renameSync(diary, silent);
+    cp.execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(__dirname, "day1-voice.wav"),
+      "-af", "loudnorm=I=-16:TP=-1.5,apad", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", diary]);
+    fs.unlinkSync(silent);
+  }
   console.log("done", all.length, "frames");
 })().catch((e) => { console.error(e); process.exit(1); });
