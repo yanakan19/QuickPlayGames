@@ -33,18 +33,18 @@ return function(t)
 		{ "TowerClimb" },
 		{ "ColourSort" },
 		-- group MemoryMatch
-		-- group Checkers
-		-- group Reversi
+		{ "Checkers" },
+		{ "Reversi" },
 		{ "Archery", "Knockout" },
 		-- group EmojiRiddles
 		-- group MysteryAnimal
 		{ "WordBits" },
 		{ "WordCross" },
 		-- group WordRescue
-		-- group Minesweeper
+		{ "Minesweeper" },
 		{ "AirHockey", "BlockTower" },
 		-- group ReactionDuel
-		-- group Mancala
+		{ "Mancala" },
 	}
 
 	local function play(IDS)
@@ -177,7 +177,8 @@ return function(t)
 			sizes[index] = #clients[1].player.PlayerGui:GetDescendants()
 		end
 
-		t.ok(sizes[#IDS] < 3000, "the screen keeps growing: " .. table.concat(sizes, " "))
+		-- The home screen behind the match is counted too, and grows with each new game.
+		t.ok(sizes[#IDS] < 3600, "the screen keeps growing: " .. table.concat(sizes, " "))
 		print("instances on screen after each match: " .. table.concat(sizes, " "))
 
 		for _, seen in { "1You", "1Opponent", "2You", "2Opponent" } do

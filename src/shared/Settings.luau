@@ -136,16 +136,16 @@ rounds(6, { 4, 6, 9 }, { "Sudoku" }) -- the grid's size: easy, medium, hard
 rounds(50, { 25, 50, 75 }, { "Shuffleboard" }) -- the score to reach
 rounds(1, { 1, 3 }, { "ColourSort" })
 -- rounds MemoryMatch
--- rounds Checkers
--- rounds Reversi
+rounds(1, { 1 }, { "Checkers" })
+rounds(1, { 1, 3 }, { "Reversi" })
 rounds(3, { 3, 5, 10 }, { "Archery" }) -- turns of three arrows: nine usually
 -- rounds EmojiRiddles
 -- rounds MysteryAnimal
 -- rounds WordRescue
--- rounds Minesweeper
+rounds(9, { 9, 12, 15 }, { "Minesweeper" }) -- the field's rows, nine across
 rounds(1, { 1, 3 }, { "Knockout" })
 -- rounds ReactionDuel
--- rounds Mancala
+rounds(1, { 1, 3 }, { "Mancala" })
 rounds(1, { 1, 3 }, { "BlockTower" })
 rounds(10, { 5, 10, 15 }, { "Basketball" }) -- balls each
 rounds(15, { 10, 15, 20 }, { "TowerClimb" }) -- ledges to the top

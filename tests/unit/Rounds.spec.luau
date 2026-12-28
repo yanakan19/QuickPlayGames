@@ -111,18 +111,17 @@ local GAMES = {
 	TowerClimb = { 10, 15, 20 },
 	ColourSort = { 1, 3 },
 	-- choices MemoryMatch
-	-- choices Checkers
-	-- choices Reversi
+	Checkers = { 1 },
+	Reversi = { 1, 3 },
 	Archery = { 3, 5, 10 },
 	-- choices EmojiRiddles
 	-- choices MysteryAnimal
 	WordBits = { 1, 3 },
 	WordCross = { 1, 3 },
 	-- choices WordRescue
-	-- choices Minesweeper
 	Knockout = { 1, 3 },
 	-- choices ReactionDuel
-	-- choices Mancala
+	Mancala = { 1, 3 },
 	BlockTower = { 1, 3 },
 }
 local COUNTED = {
@@ -139,16 +138,13 @@ local COUNTED = {
 	Basketball = true,
 	TowerClimb = true,
 	-- counted MemoryMatch
-	-- counted Checkers
-	-- counted Reversi
+	Checkers = true,
 	Archery = true,
 	-- counted EmojiRiddles
 	-- counted MysteryAnimal
 	-- counted WordRescue
-	-- counted Minesweeper
 
 	-- counted ReactionDuel
-	-- counted Mancala
 	TicTacToe = true,
 	TwentyOne = true,
 }

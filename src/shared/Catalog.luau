@@ -552,28 +552,44 @@ local games: { Types.GameInfo } = {
 		name = "Minesweeper Race",
 		category = "brain",
 		blurb = "Clear the field first",
-		howTo = { "Numbers show how many mines are next to a square." },
+		howTo = {
+			"Tap to open squares. Clear every safe one first.",
+			"A number counts the mines touching that square.",
+			"Hold a square, or switch to Flag, to mark a mine.",
+			"A mine freezes you for 10 seconds.",
+		},
 	},
 	{
 		id = "Checkers",
 		name = "Checkers",
 		category = "board",
 		blurb = "Jump and crown",
-		howTo = { "Jump over the other pieces to capture them." },
+		howTo = {
+			"Move diagonally. Jump a piece to take it.",
+			"If you can jump, you must. Cross the board to be crowned.",
+		},
 	},
 	{
 		id = "Reversi",
 		name = "Reversi",
 		category = "board",
 		blurb = "Flip the discs",
-		howTo = { "Trap the other discs to flip them." },
+		howTo = {
+			"Place a disc to trap theirs between yours.",
+			"Trapped discs flip to your colour.",
+			"Most discs at the end wins.",
+		},
 	},
 	{
 		id = "Mancala",
 		name = "Mancala",
 		category = "board",
 		blurb = "Collect the stones",
-		howTo = { "Move stones round the board into your store." },
+		howTo = {
+			"Tap a pit on your side to drop its stones one by one, round to the right.",
+			"End in your store to go again. End in your own empty pit to capture the stones opposite.",
+			"Most stones in your store wins.",
+		},
 	},
 	{
 		id = "AirHockey",

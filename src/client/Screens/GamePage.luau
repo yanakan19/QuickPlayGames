@@ -44,10 +44,12 @@ local COUNTED = {
 	Shuffleboard = "First to",
 	Basketball = "Balls each",
 	TowerClimb = "Ledges to the top",
+	Minesweeper = "Field",
 }
 -- Choices that are named rather than counted.
 local NAMED: { [string]: { [number]: string } } = {
 	Sudoku = { [4] = "Easy", [6] = "Medium", [9] = "Hard" },
+	Minesweeper = { [9] = "9x9", [12] = "9x12", [15] = "9x15" },
 }
 
 local GamePage = {}

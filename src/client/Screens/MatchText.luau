@@ -42,8 +42,10 @@ local PLAIN = {
 	["out of rounds"] = "Most points after 30 rounds",
 	bolts = "Most bolts finished",
 	-- reason MemoryMatch
-	-- reason Checkers
-	-- reason Reversi
+	["no moves"] = "No moves left",
+	["all taken"] = "Every piece taken",
+	["forty moves"] = "Forty moves with no jump or crown",
+	discs = "Most discs wins",
 	baskets = "Most baskets",
 	top = "Reached the top",
 	highest = "Climbed highest",
@@ -55,14 +57,15 @@ local PLAIN = {
 	-- reason WordBits
 	-- reason WordCross
 	-- reason WordRescue
-	-- reason Minesweeper
+	["field cleared"] = "Cleared the field first",
+	["most cleared"] = "Cleared the most",
 	["pushed off"] = "Knocked off the ice",
 	["all off"] = "Everyone fell off",
 	["most pucks"] = "Most pucks left",
 	["level pucks"] = "Level on pucks",
 	goals = "First to seven",
 	-- reason ReactionDuel
-	-- reason Mancala
+	stones = "Most stones wins",
 	toppled = "The tower came down",
 	tiles = "Most tiles wins",
 	checkmate = "Checkmate",
