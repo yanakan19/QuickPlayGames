@@ -2,6 +2,16 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.5: Smoother Play
+
+28 December 2026
+
+- New: Shuffleboard, Word Bits, Basketball and Tower Climb
+- Pick a level, then press Play
+- See hits, shots, re-racks and kicks clearly
+- More XP for games against real people
+- Cleaner menus, profile and end screens
+
 ## 1.4: Watch and Play
 
 26 December 2026

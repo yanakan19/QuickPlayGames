@@ -373,11 +373,11 @@ local games: { Types.GameInfo } = {
 		id = "Shuffleboard",
 		name = "Shuffleboard",
 		category = "arcade",
-		blurb = "Slide closest to the end",
+		blurb = "Slide onto the big numbers",
 		howTo = {
-			"Flick your pucks up the table.",
-			"Farther zones score more. Off the end scores nothing.",
-			"Knock their pucks away.",
+			"Drag up to throw. Slide on the line to move.",
+			"After eight pucks, each scores the number it is on.",
+			"Knock theirs off. First to the target wins.",
 		},
 	},
 	{
@@ -455,7 +455,7 @@ local games: { Types.GameInfo } = {
 		howTo = {
 			"Drag the pieces together to spell words, across or down.",
 			"Pieces stay the way they are: they do not turn.",
-			"Longer words score far more.",
+			"A word needs two or more pieces. Longer words score far more.",
 		},
 	},
 	{
@@ -612,6 +612,28 @@ local games: { Types.GameInfo } = {
 			"Pick the element for each symbol, or the symbol for each name.",
 			"Faster right answers score more.",
 			"Ten questions.",
+		},
+	},
+	{
+		id = "Basketball",
+		name = "Basketball",
+		category = "arcade",
+		blurb = "Flick it through the hoop",
+		howTo = {
+			"Drag up and let go. Point at the hoop.",
+			"A longer drag throws harder.",
+			"Take turns. The hoop moves. Most baskets wins.",
+		},
+	},
+	{
+		id = "TowerClimb",
+		name = "Tower Climb",
+		category = "arcade",
+		blurb = "Climb higher, or stop to stay safe",
+		howTo = {
+			"Tap Climb while the marker is in the green.",
+			"Miss and you drop to your last safe ledge.",
+			"Tap Rest to keep your height. First to the top wins.",
 		},
 	},
 }

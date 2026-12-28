@@ -721,6 +721,31 @@ function drawings.Mancala(root)
 	dot(root, 77, 50, 10, "near")
 end
 
+function drawings.Basketball(root)
+	-- a ball over a hoop and its board
+	box(root, 50, 30, 56, 38, "card", 0.1)
+	box(root, 50, 38, 22, 16, "near", 0.1)
+	dot(root, 50, 44, 30, "accent")
+	box(root, 50, 58, 54, 7, "opp", 0.5)
+	for i = -1, 1 do
+		box(root, 50 + i * 15, 76, 3, 30, "quiet", 0.5, i * 14)
+	end
+end
+
+function drawings.TowerClimb(root)
+	-- two ladders, one climber on each
+	for _, x in { 30, 70 } do
+		for side = -1, 1, 2 do
+			box(root, x + side * 13, 56, 4, 76, "line", 0.5)
+		end
+		for i = 0, 4 do
+			box(root, x, 86 - i * 15, 24, 5, "quiet", 0.5)
+		end
+	end
+	dot(root, 30, 33, 20, "you")
+	box(root, 70, 63, 15, 15, "opp", 0.15, 45)
+end
+
 function drawings.BlockTower(root)
 	-- three layers of blocks, one pulled out and one going back on top
 	for row, slots in { { -1, 0, 1 }, { -1, 1 }, { -1, 0, 1 } } do

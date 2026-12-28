@@ -50,7 +50,11 @@ local pieces: { [string]: Piece } = {
 	keeperYou = piece("goal", 600, 430, 180, 250),
 	keeperOpp = piece("goal", 800, 430, 180, 250),
 }
--- pieces Shuffleboard
+pieces.shuffleBoard = piece("shuffle", 0, 0, 600, 600) -- play-shuffle.js
+pieces.shuffleWedge = piece("shuffle", 612, 0, 240, 240)
+pieces.shufflePuckYou = piece("shuffle", 612, 260, 160, 160)
+pieces.shufflePuckOpp = piece("shuffle", 788, 260, 160, 160)
+pieces.shuffleShadow = piece("shuffle", 612, 430, 160, 160)
 pieces.archeryField = piece("archery", 0, 0, 560, 700) -- play-archery.js
 pieces.archeryTarget = piece("archery", 572, 0, 440, 520)
 pieces.archeryBow = piece("archery", 0, 712, 700, 200)

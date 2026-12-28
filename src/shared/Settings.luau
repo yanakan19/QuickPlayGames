@@ -133,7 +133,7 @@ rounds(1, { 1 }, { "Chess" })
 rounds(1, { 1, 3, 5 }, { "NameThemAll" })
 rounds(6, { 4, 6, 9 }, { "Sudoku" }) -- the grid's size: easy, medium, hard
 
--- rounds Shuffleboard
+rounds(50, { 25, 50, 75 }, { "Shuffleboard" }) -- the score to reach
 rounds(1, { 1, 3 }, { "ColourSort" })
 -- rounds MemoryMatch
 -- rounds Checkers
@@ -141,13 +141,14 @@ rounds(1, { 1, 3 }, { "ColourSort" })
 rounds(3, { 3, 5, 10 }, { "Archery" }) -- turns of three arrows: nine usually
 -- rounds EmojiRiddles
 -- rounds MysteryAnimal
--- rounds WordBits
 -- rounds WordRescue
 -- rounds Minesweeper
 rounds(1, { 1, 3 }, { "Knockout" })
 -- rounds ReactionDuel
 -- rounds Mancala
 rounds(1, { 1, 3 }, { "BlockTower" })
+rounds(10, { 5, 10, 15 }, { "Basketball" }) -- balls each
+rounds(15, { 10, 15, 20 }, { "TowerClimb" }) -- ledges to the top
 
 -- Games with a choice of length. A game not listed has only one.
 Settings.rounds = byGame

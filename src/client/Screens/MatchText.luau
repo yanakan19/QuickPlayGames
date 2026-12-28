@@ -38,11 +38,15 @@ local PLAIN = {
 	zero = "Checked out on zero",
 	knockout = "A tank ran out of lives",
 	pins = "Most points wins",
-	-- reason Shuffleboard
+	["first to target"] = "Reached the target score",
+	["out of rounds"] = "Most points after 30 rounds",
 	bolts = "Most bolts finished",
 	-- reason MemoryMatch
 	-- reason Checkers
 	-- reason Reversi
+	baskets = "Most baskets",
+	top = "Reached the top",
+	highest = "Climbed highest",
 	arrows = "Most points wins",
 	tens = "More tens breaks the tie",
 	level = "Level on points and tens",

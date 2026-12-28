@@ -1,5 +1,17 @@
 [
 	{
+		"version": "1.5",
+		"date": "28 December 2026",
+		"title": "Smoother Play",
+		"notes": [
+			"New: Shuffleboard, Word Bits, Basketball and Tower Climb",
+			"Pick a level, then press Play",
+			"See hits, shots, re-racks and kicks clearly",
+			"More XP for games against real people",
+			"Cleaner menus, profile and end screens"
+		]
+	},
+	{
 		"version": "1.4",
 		"date": "26 December 2026",
 		"title": "Watch and Play",

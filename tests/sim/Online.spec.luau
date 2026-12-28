@@ -28,7 +28,9 @@ return function(t)
 		{ "Sudoku", "Bowling" },
 		{ "OddOneOut", "ElementSymbols" },
 		{ "Backwords" },
-		-- group Shuffleboard
+		{ "Shuffleboard" },
+		{ "Basketball" },
+		{ "TowerClimb" },
 		{ "ColourSort" },
 		-- group MemoryMatch
 		-- group Checkers
@@ -36,7 +38,7 @@ return function(t)
 		{ "Archery", "Knockout" },
 		-- group EmojiRiddles
 		-- group MysteryAnimal
-		-- group WordBits
+		{ "WordBits" },
 		{ "WordCross" },
 		-- group WordRescue
 		-- group Minesweeper

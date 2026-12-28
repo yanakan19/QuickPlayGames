@@ -106,7 +106,9 @@ local GAMES = {
 	Darts = { 1, 3 },
 	TankDuel = { 1, 3 },
 	Bowling = { 3, 5, 10 },
-	-- choices Shuffleboard
+	Shuffleboard = { 25, 50, 75 },
+	Basketball = { 5, 10, 15 },
+	TowerClimb = { 10, 15, 20 },
 	ColourSort = { 1, 3 },
 	-- choices MemoryMatch
 	-- choices Checkers
@@ -114,7 +116,7 @@ local GAMES = {
 	Archery = { 3, 5, 10 },
 	-- choices EmojiRiddles
 	-- choices MysteryAnimal
-	-- choices WordBits
+	WordBits = { 1, 3 },
 	WordCross = { 1, 3 },
 	-- choices WordRescue
 	-- choices Minesweeper
@@ -133,14 +135,15 @@ local COUNTED = {
 	MapPin = true,
 	MiniGolf = true,
 	Bowling = true,
-	-- counted Shuffleboard
+	Shuffleboard = true,
+	Basketball = true,
+	TowerClimb = true,
 	-- counted MemoryMatch
 	-- counted Checkers
 	-- counted Reversi
 	Archery = true,
 	-- counted EmojiRiddles
 	-- counted MysteryAnimal
-	-- counted WordBits
 	-- counted WordRescue
 	-- counted Minesweeper
 

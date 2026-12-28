@@ -91,6 +91,8 @@ Images.map = {
 	ReactionDuel = { sheet = "games-4", cell = 12 },
 	Mancala = { sheet = "games-4", cell = 13 },
 	BlockTower = { sheet = "games-4", cell = 14 },
+	Basketball = { sheet = "games-4", cell = 15 },
+	TowerClimb = { sheet = "games-4", cell = 16 },
 	-- Plain white interface icons, tinted with ImageColor3.
 	["ui:play"] = { sheet = "games-2", cell = 5 },
 	["ui:social"] = { sheet = "games-2", cell = 6 },

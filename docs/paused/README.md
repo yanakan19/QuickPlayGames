@@ -1,11 +1,10 @@
 # Paused games
 
-Eleven unfinished games, paused by the owner on 26 December 2026. They are not part of the game yet: each patch holds everything written so far.
+Unfinished games, paused by the owner on 26 December 2026. They are not part of the game yet: each patch holds everything written so far.
 
 | Game | Written so far | Still to do |
 | --- | --- | --- |
-| Emoji Riddles, Memory Match, Reaction Duel, Word Rescue, Checkers, Mancala, Minesweeper, Mystery Animal, Shuffleboard | Rules, CPU, screen, tests | Everything: run the tests, look at the screenshots, polish |
-| Word Bits | Rules, CPU, screen, rule tests | The same, and the screen test is still to write |
+| Emoji Riddles, Memory Match, Reaction Duel, Word Rescue, Checkers, Mancala, Minesweeper, Mystery Animal | Rules, CPU, screen, tests | Everything: run the tests, look at the screenshots, polish |
 | Reversi | Rules, CPU, rule tests | Screen, screen test and icon are still to write |
 
 To carry on with one:

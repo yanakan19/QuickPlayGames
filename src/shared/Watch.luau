@@ -22,6 +22,8 @@ Watch.GAMES = {
 	CupPongAim = 2, -- aim, power bar (-1 before it runs)
 	Bowling = 3, -- spot, slant, whether the slant counts
 	MiniGolf = 3, -- direction x, y, power
+	Basketball = 2, -- aim, strength
+	Shuffleboard = 4, -- puck on the line, direction x, y, power
 } :: { [string]: number }
 
 -- A clean copy of a recording that may be played back, or nil. Safe on anything.

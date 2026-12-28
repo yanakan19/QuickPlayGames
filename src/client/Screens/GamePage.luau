@@ -41,6 +41,9 @@ local COUNTED = {
 	NameThemAll = "Categories",
 	Sudoku = "Grid: 4x4, 6x6 or 9x9",
 	ElementSymbols = "Questions",
+	Shuffleboard = "First to",
+	Basketball = "Balls each",
+	TowerClimb = "Ledges to the top",
 }
 -- Choices that are named rather than counted.
 local NAMED: { [string]: { [number]: string } } = {

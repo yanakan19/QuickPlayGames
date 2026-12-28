@@ -40,7 +40,7 @@ return function(t)
 				"play-tanks",
 				"play-soil",
 				"play-bowling",
-				-- sheet Shuffleboard
+				"play-shuffle",
 				"play-archery",
 				"play-knockout",
 				"play-airhockey",
