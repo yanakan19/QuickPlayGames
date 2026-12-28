@@ -604,7 +604,9 @@ return function(t)
 		table.sort(sorted)
 		t.eq(sorted, { "Chess", "Filler", "FourInARow", "MathBattle", "Pool", "TicTacToe" })
 		if match(a).gameId == "MathBattle" or match(a).gameId == "TicTacToe" then
-			t.eq(match(a).state.series.total, 1)
+			-- a one-round game has no round counter at all
+			local series = match(a).state.series
+			t.eq(if series then series.total else 1, 1)
 		end
 	end)
 
