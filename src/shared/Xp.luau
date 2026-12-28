@@ -1,8 +1,9 @@
 --!strict
 -- XP amounts and the level curve.
 local Xp = {
-	FINISH = 20,
-	WIN = 10,
+	-- A match against a real person pays far more than one against the computer.
+	FINISH = 40,
+	WIN = 20,
 	FIRST_OF_DAY = 25,
 	CPU = 5,
 	CPU_DAILY_CAP = 100,
@@ -23,6 +24,16 @@ function Xp.progress(xp: number): (number, number, number)
 		level += 1
 	end
 	return level, left, Xp.cost(level)
+end
+
+-- The same, in the words shown on screen. "Up to": a short, abandoned or often
+-- repeated match pays less.
+function Xp.peopleLine(): string
+	return `Real players: up to {Xp.FINISH + Xp.WIN} XP a game`
+end
+
+function Xp.soloLine(): string
+	return `CPU and practice: {Xp.CPU} XP, {Xp.CPU_DAILY_CAP} a day at most`
 end
 
 return Xp

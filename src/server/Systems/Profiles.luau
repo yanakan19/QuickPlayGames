@@ -136,7 +136,8 @@ local function upgrade(data: any)
 		data.founder = true
 		-- XP from people was not kept apart: at most what their matches can have
 		-- paid without first-of-day bonuses.
-		data.peopleXp = math.min(data.xp, data.played * Xp.FINISH + data.total.w * Xp.WIN)
+		-- (What a match paid then: 20 to finish and 10 more to win.)
+		data.peopleXp = math.min(data.xp, data.played * 20 + data.total.w * 10)
 		-- The history holds the last 50 matches, newest first.
 		local run = 0
 		for index = #data.history, 1, -1 do

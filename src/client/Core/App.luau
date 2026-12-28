@@ -15,6 +15,7 @@ local AllGames = require(Screens.AllGames)
 local Banner = require(Screens.Banner)
 local Boot = require(Screens.Boot)
 local Common = require(Screens.Common)
+local FinishedBoard = require(Screens.FinishedBoard)
 local GamePage = require(Screens.GamePage)
 local JoinCode = require(Screens.JoinCode)
 local Lobby = require(Screens.Lobby)
@@ -275,6 +276,7 @@ end
 -- Matches -------------------------------------------------------------------
 
 function app.closeMatch()
+	FinishedBoard.close()
 	if shown and shown.strip then
 		hideInvite() -- it lives on the match screen
 	end
@@ -366,6 +368,7 @@ function app.roomCode(): string?
 end
 
 local function closeRoom()
+	FinishedBoard.close()
 	local open = room
 	room = nil
 	if open then
@@ -440,8 +443,12 @@ function app.onRoom(value: Types.Room?)
 			task.delay(wait, function()
 				local now: Types.Room? = Store.get("room")
 				if match == current and now and now.lobby and now.lobby.stage ~= "game" then
+					local board = current.keep()
 					app.closeMatch()
 					showRoom(now)
+					if lobby then
+						lobby.ended(board)
+					end
 				end
 			end)
 		end

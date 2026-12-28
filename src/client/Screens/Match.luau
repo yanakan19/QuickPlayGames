@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 
 local Common = require(script.Parent.Common)
 local Confetti = require(script.Parent.Confetti)
+local FinishedBoard = require(script.Parent.FinishedBoard)
 local HowTo = require(script.Parent.HowTo)
 local MatchBars = require(script.Parent.MatchBars)
 local MatchText = require(script.Parent.MatchText)
@@ -53,6 +54,8 @@ export type Controller = {
 	invite: (Types.Invite, accept: () -> (), later: () -> ()) -> () -> (),
 	warmup: string?,
 	close: () -> (),
+	-- The board as it stands, to be looked at once this screen has gone.
+	keep: () -> FinishedBoard.Kept,
 }
 
 -- Where everything goes for a screen of this size.
@@ -177,9 +180,11 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				or (if player.cpu then LEVELS[player.cpu] else "Level " .. player.level)
 		end
 		-- Practice has no opponent: the top bar says what there is to beat.
-		local oppBar = if solo then nil else MatchBars.new(page, "Opponent", false, them.name, them.flairs)
+		local oppBar = if solo
+			then nil
+			else MatchBars.new(page, "Opponent", false, them.name, them.flairs, them.userId)
 		local topBar = if oppBar then oppBar else MatchBars.new(page, "TopBar", nil, "Practice")
-		local myBar = MatchBars.new(page, "You", true, "You", me.flairs)
+		local myBar = MatchBars.new(page, "You", true, "You", me.flairs, me.userId)
 		myBar.sub.Text = sub(me)
 		if oppBar then
 			oppBar.sub.Text = sub(them)
@@ -240,6 +245,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			ZIndex = 3,
 			Parent = page,
 		})
+		-- Small and quiet: the finished board is what is being looked at.
 		local resultButton = Common.button("See result", "soft", function()
 			if resultContext then
 				refreshResult = Result.show(resultContext)
@@ -247,12 +253,13 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		end, {
 			Name = "SeeResult",
 			AnchorPoint = Vector2.new(0.5, 1),
-			Size = UDim2.fromOffset(180, 44),
-			TextSize = 16,
+			Size = UDim2.fromOffset(112, 36),
+			TextSize = 14,
 			Visible = false,
 			ZIndex = 3,
 			Parent = page,
 		})
+		Theme.bind(resultButton, { TextColor3 = "quiet" })
 
 		-- Which game of the lobby this is, the score in games, and asking to skip.
 		local lobbyBar: Frame? = nil
@@ -509,7 +516,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				status.Position = UDim2.fromOffset(x, middle)
 				pill.Position = UDim2.fromOffset(x - spots.pill // 2, middle + 112)
 				resultButton.Position = UDim2.fromOffset(x - spots.pill // 2, middle + 112)
-				resultButton.Size = UDim2.fromOffset(math.min(180, spots.pill), 44)
+				resultButton.Size = UDim2.fromOffset(112, 36)
 			else
 				local centre = Layout.size().X // 2
 				status.AnchorPoint = Vector2.new(0.5, 0)
@@ -518,7 +525,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				status.Position = UDim2.fromOffset(centre, math.max(least, top - high - 14))
 				pill.Position = UDim2.fromOffset(centre, spots.bottom - 8)
 				resultButton.Position = UDim2.fromOffset(centre, spots.bottom - 2)
-				resultButton.Size = UDim2.fromOffset(180, 44)
+				resultButton.Size = UDim2.fromOffset(112, 36)
 			end
 		end
 		-- Again once a view has laid itself out, and once it has stopped moving.
@@ -1048,6 +1055,18 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		if resultContext and screen.alive then
 			refreshResult = Result.show(resultContext)
 		end
+	end
+	function controller.keep(): FinishedBoard.Kept
+		local settings = Store.get("settings")
+		return {
+			gameId = session.gameId,
+			seat = seat,
+			state = session.state,
+			at = session.now(),
+			styles = styles,
+			colourBlind = settings ~= nil and settings.colourBlind == true,
+			opponent = if session.online then them.name else "CPU",
+		}
 	end
 	function controller.over(): boolean
 		return ending ~= nil

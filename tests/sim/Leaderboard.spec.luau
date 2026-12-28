@@ -220,8 +220,8 @@ return function(t)
 		for _, period in { "today", "week", "all" } do
 			local reply = ask(c, "all", period)
 			t.eq(reply.kind, "xp")
-			t.eq(names(reply), { "Ann 55", "Cat 55", "Bob 45", "Dan 45" })
-			t.eq(reply.me, { rank = 2, value = 55 })
+			t.eq(names(reply), { "Ann 85", "Cat 85", "Bob 65", "Dan 65" })
+			t.eq(reply.me, { rank = 2, value = 85 })
 			t.eq(names(ask(a, "TicTacToe", period)), { "Ann 1", "Cat 1" })
 		end
 
@@ -229,7 +229,7 @@ return function(t)
 		world:setFriends(303, 101, true)
 		for _, period in { "today", "week", "all" } do
 			local reply = ask(c, "all", period, "friends", { 101, 202 })
-			t.eq(names(reply), { "Ann 55", "Cat 55" })
+			t.eq(names(reply), { "Ann 85", "Cat 85" })
 		end
 
 		-- Switching off removes them and stops new writes.
@@ -237,9 +237,9 @@ return function(t)
 		world:advance(70)
 		t.eq(ask(a, "all", "all").me, { hidden = true })
 		for _, period in { "today", "week", "all" } do
-			t.eq(names(ask(d, "all", period)), { "Cat 55", "Bob 45", "Dan 45" })
+			t.eq(names(ask(d, "all", period)), { "Cat 85", "Bob 65", "Dan 65" })
 		end
-		t.eq(names(ask(c, "all", "today", "friends", { 101 })), { "Cat 55" })
+		t.eq(names(ask(c, "all", "today", "friends", { 101 })), { "Cat 85" })
 		a:ok("Settings", { leaderboards = true })
 		world:advance(70)
 		t.eq(#ask(d, "all", "week").rows, 4)

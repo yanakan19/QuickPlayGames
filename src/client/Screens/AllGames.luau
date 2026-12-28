@@ -71,6 +71,12 @@ function AllGames.open(app: any, group: string?, sort: string?)
 			pills:clean()
 			local sorts = pills:add(Kit.group({ Size = UDim2.new(1, 0, 0, 44), Parent = tools }))
 			local groups = pills:add(Kit.group({ Size = UDim2.new(1, 0, 0, 44), Parent = tools }))
+			local ways =
+				pills:add(Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), Parent = tools }))
+			Common.filter(ways, Listing.WAY_NAMES, table.find(Listing.WAYS, Listing.way()), function(i)
+				Listing.setWay(Listing.WAYS[i])
+				refresh()
+			end)
 			Common.pills(sorts, SORT_NAMES, table.find(SORTS, chosenSort), function(i)
 				chosenSort = SORTS[i]
 				refresh()
@@ -102,11 +108,16 @@ function AllGames.open(app: any, group: string?, sort: string?)
 						Parent = tools,
 					}))
 				end
-				tools.Size = UDim2.new(1, 0, 0, if narrow then 100 else 44)
+				local under = if narrow then 112 else 56
+				ways.Size = UDim2.fromOffset(420, 40)
+				ways.AnchorPoint = Vector2.new(1, 0)
+				ways.Position = UDim2.new(1, -Theme.Outline, 0, under)
+				tools.Size = UDim2.new(1, 0, 0, under + 40 + Theme.Outline)
 			else
 				field.Size = UDim2.new(1, -Theme.Outline * 2, 0, 44)
 				sorts.Position, groups.Position = UDim2.fromOffset(0, 56), UDim2.fromOffset(0, 112)
-				tools.Size = UDim2.new(1, 0, 0, 156)
+				ways.Position, ways.Size = UDim2.fromOffset(3, 168), UDim2.new(1, -6, 0, 40)
+				tools.Size = UDim2.new(1, 0, 0, 212)
 			end
 			field.Position = UDim2.fromOffset(Theme.Outline, 0)
 		end
@@ -149,6 +160,7 @@ function AllGames.open(app: any, group: string?, sort: string?)
 				local card = cards[info.id]
 				if card then
 					local fits = (chosenGroup == "all" or info.category == chosenGroup)
+						and Listing.supports(info.id, Listing.way())
 						and (query == "" or string.find(string.lower(info.name), query, 1, true) ~= nil)
 					card.LayoutOrder = i
 					card.Visible = fits

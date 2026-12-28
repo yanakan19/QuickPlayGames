@@ -141,7 +141,7 @@ local function pickGame(chosen: (string) -> ())
 				Parent = content,
 			})
 		end
-		add(1, "all", "All games")
+		add(1, "all", "All Games")
 		for i, game in Games.available() do
 			add(i + 1, game.id, Games.title(game.id))
 		end
@@ -280,7 +280,7 @@ function Screen.build(parent: Frame, app: any, maid: Maid.Maid, oneRow: boolean)
 		load()
 	end)
 	local function title(): string
-		return if board == "all" then "All games" else Games.title(board)
+		return if board == "all" then "All Games" else Games.title(board)
 	end
 	local choose: TextButton
 	local boardPosition, boardSize = place(2, 0.75, 0.25)

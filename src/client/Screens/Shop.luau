@@ -271,7 +271,7 @@ function ShopScreen.open(app: any)
 			props.Theme = { BackgroundColor3 = "card" }
 			props.Parent = parent
 			local card = Kit.new("Frame", props)
-			Kit.raise(card)
+			Kit.outline(card)
 			sample(card, item, tall)
 			Kit.text(item.name, Theme.Size.Body, {
 				Position = UDim2.fromOffset(Theme.Gap.s, tall + 16),
@@ -296,7 +296,7 @@ function ShopScreen.open(app: any)
 				Theme = { BackgroundColor3 = "card" },
 				Parent = parent,
 			})
-			Kit.raise(card)
+			Kit.outline(card)
 			Common.flair("supporter", 56, { Position = UDim2.fromOffset(12, 14), Parent = card })
 			Kit.text("Supporter pass", Theme.Size.Heading, {
 				Position = UDim2.fromOffset(80, 12),

@@ -171,7 +171,7 @@ end
 -- they now have. Returns the popup when it opened.
 function HowTo.first(gameId: string): Router.Screen?
 	local settings: any = Store.get("settings")
-	if not settings or (settings.howToSeen and settings.howToSeen[gameId]) then
+	if not settings or settings.howTo == false or (settings.howToSeen and settings.howToSeen[gameId]) then
 		return nil
 	end
 	local updated = table.clone(settings)

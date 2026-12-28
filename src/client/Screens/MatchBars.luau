@@ -1,5 +1,7 @@
 --!strict
 -- A player's bar in a match: their mark, name, flairs, level, dots and score.
+local Players = game:GetService("Players")
+
 local Common = require(script.Parent.Common)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Theme = require(script.Parent.Parent.Ui.Theme)
@@ -54,12 +56,54 @@ function MatchBars.mark(mine: boolean, size: number, parent: Instance): Frame
 	return mark
 end
 
+-- Who is on a side: their picture, ringed in their colour, or the robot for the
+-- CPU (userId 0). The side's mark shows until the picture is there, or stays.
+function MatchBars.face(mine: boolean, userId: number?, size: number, parent: Instance): Frame
+	if userId == 0 and not mine then
+		local robot = Kit.robot(size, { Name = "PlayerMark", Parent = parent })
+		Kit.outline(robot).Thickness = 2
+		return robot
+	end
+	local mark = MatchBars.mark(mine, size, parent)
+	if not userId or userId <= 0 then
+		return mark
+	end
+	local ring = mark:FindFirstChildOfClass("UIStroke") :: UIStroke
+	ring.Thickness = 2.5
+	Theme.bind(ring, { Color = if mine then "you" else "opp" })
+	local picture = Kit.new("ImageLabel", {
+		Name = "Face",
+		Size = UDim2.fromScale(1, 1),
+		Corner = 1,
+		Visible = false,
+		ZIndex = 2,
+		Theme = { BackgroundColor3 = "well" },
+		BackgroundTransparency = 0,
+		Parent = mark,
+	})
+	task.spawn(function()
+		local ok, url = pcall(function()
+			return Players:GetUserThumbnailAsync(
+				userId,
+				Enum.ThumbnailType.HeadShot,
+				Enum.ThumbnailSize.Size48x48
+			)
+		end)
+		if ok and url ~= "" and picture.Parent then
+			picture.Image = url
+			picture.Visible = true
+		end
+	end)
+	return mark
+end
+
 function MatchBars.new(
 	parent: Instance,
 	name: string,
 	mine: boolean?,
 	title: string,
-	flairs: { string }?
+	flairs: { string }?,
+	userId: number? -- 0 for the CPU
 ): Bar
 	local token: Theme.Token = if mine then "you" else "opp"
 	local frame = Kit.group({ Name = name, Parent = parent })
@@ -71,11 +115,10 @@ function MatchBars.new(
 		Parent = frame,
 	})
 	local stroke = Kit.outline(card)
-	Kit.lip(card)
 	-- With no side (practice), there is no mark and no score to colour.
 	local left = 12
 	if mine ~= nil then
-		MatchBars.mark(mine, 32, card).Position = UDim2.new(0, 12, 0.5, -18)
+		MatchBars.face(mine, userId, 32, card).Position = UDim2.new(0, 12, 0.5, -18)
 		left = 56
 	end
 

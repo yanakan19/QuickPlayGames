@@ -16,14 +16,23 @@ function Settings.defaults(): Types.Settings
 		invites = "everyone",
 		leaderboards = true,
 		quickMessages = true,
+		howTo = true, -- How to Play opens by itself the first time
 		howToSeen = {},
 		whatsNew = "",
 		mix = {},
 	}
 end
 
-local SWITCHES =
-	{ "sound", "music", "haptics", "lessMovement", "colourBlind", "leaderboards", "quickMessages" }
+local SWITCHES = {
+	"sound",
+	"music",
+	"haptics",
+	"lessMovement",
+	"colourBlind",
+	"leaderboards",
+	"quickMessages",
+	"howTo",
+}
 local CHOICES: { [string]: { string } } = {
 	theme = { "light", "dark", "device", "midnight", "ocean", "candy", "forest" },
 	invites = { "everyone", "friends", "nobody" },

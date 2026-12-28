@@ -76,14 +76,19 @@ return function(t)
 				card = s.find("SeaBattle", "TextButton")
 			end
 			local scroll = card.Parent
-			while scroll.ClassName ~= "ScrollingFrame" do
+			-- The page that moves down, not a home row's sideways strip.
+			while
+				scroll.ClassName ~= "ScrollingFrame"
+				or scroll.ScrollingDirection ~= Enum.ScrollingDirection.Y
+			do
 				scroll = scroll.Parent
 			end
 			local offset = card.AbsolutePosition.Y - scroll.AbsolutePosition.Y
 			scroll.CanvasPosition = Vector2.new(0, math.max(0, scroll.CanvasPosition.Y + offset - 120))
 			world:advance(0.2)
 			s.tap("SeaBattle", 0.8)
-			s.tap(level, 1)
+			s.tap(level, 0.3)
+			s.tap("PlayCpu", 1)
 		end
 		-- The middle of square (column, row), counted from 0.
 		function s.at(sea, column, row)

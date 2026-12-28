@@ -24,19 +24,29 @@ type Row = { key: string, title: string, frame: Frame, maid: Maid.Maid, drawn: s
 
 local Play = {}
 
+local function fitting(list: { Types.GameInfo }): { Types.GameInfo }
+	local way, out = Listing.way(), {}
+	for _, info in list do
+		if Listing.supports(info.id, way) then
+			table.insert(out, info)
+		end
+	end
+	return out
+end
+
 local function gamesFor(key: string): { Types.GameInfo }
 	if key == "favourites" then
 		local all = Listing.favouritesFirst()
 		local out = {}
 		for _, info in all do
-			if GameCard.favourite(info.id) then
+			if GameCard.favourite(info.id) and Listing.supports(info.id, Listing.way()) then
 				table.insert(out, info)
 			end
 		end
 		return out
 	end
 	local out = {}
-	for _, info in Listing.popular() do
+	for _, info in fitting(Listing.popular()) do
 		if key == "popular" then
 			if #out < POPULAR then
 				table.insert(out, info)
@@ -46,7 +56,7 @@ local function gamesFor(key: string): { Types.GameInfo }
 		end
 	end
 	if key ~= "popular" then
-		for _, info in Games.soon() do
+		for _, info in fitting(Games.soon()) do
 			if info.category == key then
 				table.insert(out, info)
 			end
@@ -108,7 +118,7 @@ local function drawRow(app: any, row: Row)
 		return
 	end
 	local height = GameCard.height(icon)
-	row.frame.Size = UDim2.new(1, 0, 0, 44 + height + Theme.Edge + Theme.Gap.xs)
+	row.frame.Size = UDim2.new(1, 0, 0, 44 + height + Theme.Gap.s)
 
 	local head = row.maid:add(Kit.group({ Size = UDim2.new(1, 0, 0, 44), Parent = row.frame }))
 	Kit.text(row.title, Theme.Size.Heading, { Size = UDim2.new(1, -96, 1, 0), Parent = head })
@@ -131,13 +141,13 @@ local function drawRow(app: any, row: Row)
 		Parent = head,
 	})
 
-	-- Room round the cards for their outline and bottom edge. On phones the strip
+	-- Room round the cards for their outline. On phones the strip
 	-- runs to the edge of the screen, so it is clear there is more.
 	local spill = if wide then Theme.Gap.xs else Theme.Gap.l
 	local strip: ScrollingFrame = row.maid:add(Kit.new("ScrollingFrame", {
 		Name = "Strip",
 		Position = UDim2.fromOffset(-Theme.Gap.xs, 44 - Theme.Gap.xs),
-		Size = UDim2.new(1, Theme.Gap.xs + spill, 0, height + Theme.Edge + Theme.Gap.s),
+		Size = UDim2.new(1, Theme.Gap.xs + spill, 0, height + Theme.Gap.s + Theme.Gap.xs),
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		-- With a mouse the arrows move the row, so the wheel stays with the page.
@@ -183,6 +193,13 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		Theme = { TextColor3 = "quiet" },
 		Parent = who,
 	})
+	Kit.text(Xp.peopleLine(), 12, {
+		Name = "PeopleXp",
+		Position = UDim2.fromOffset(0, 58),
+		Size = UDim2.new(1, 0, 0, 16),
+		Theme = { TextColor3 = "good" },
+		Parent = who,
+	})
 	maid:add(Store.watch("profile", function(profile)
 		named:clean()
 		local name = if profile then profile.name else Players.LocalPlayer.DisplayName
@@ -207,6 +224,19 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		app.inviteFriend(nil)
 	end, { Name = "InviteFriends", Parent = head })
 
+	local ways = Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 2, Parent = column })
+	local room =
+		Kit.group({ Position = UDim2.fromOffset(3, 0), Size = UDim2.new(1, -6, 0, 40), Parent = ways })
+	Kit.new("UISizeConstraint", { MaxSize = Vector2.new(460, 40), Parent = room })
+	local showWay = Common.filter(
+		room,
+		Listing.WAY_NAMES,
+		table.find(Listing.WAYS, Listing.way()),
+		function(i)
+			Listing.setWay(Listing.WAYS[i])
+		end
+	)
+
 	local rows: { Row } = {}
 	for i, entry in
 		{
@@ -217,7 +247,7 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 			{ "arcade", "Arcade" },
 		}
 	do
-		local frame = Kit.group({ Name = entry[2], LayoutOrder = i + 1, Parent = column })
+		local frame = Kit.group({ Name = entry[2], LayoutOrder = i + 2, Parent = column })
 		table.insert(
 			rows,
 			{ key = entry[1], title = entry[2], frame = frame, maid = maid:add(Maid.new()), drawn = "" }
@@ -236,24 +266,24 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		if wide then
 			-- Narrower windows put the buttons under the greeting.
 			local under = pageWidth() < 1100
-			local y = if under then 74 else 0
+			local y = if under then 82 else 0
 			local function at(button: GuiObject, x: number, width: number)
 				button.Position = if under then UDim2.fromOffset(x, y) else UDim2.new(1, x - 808, 0, 0)
 				button.Size = UDim2.fromOffset(width, 52)
 			end
-			head.Size = UDim2.new(1, 0, 0, y + 58)
-			who.Size = UDim2.new(1, if under then 0 else -820, 0, 58)
+			head.Size = UDim2.new(1, 0, 0, y + if under then 58 else 74)
+			who.Size = UDim2.new(1, if under then 0 else -820, 0, 74)
 			at(quick, 0, 240)
 			at(party, 252, 176)
 			at(join, 440, 176)
 			at(invite, 628, 176)
 		else
-			head.Size = UDim2.new(1, 0, 0, 58 + 16 + 52 * 3 + 16 * 2 + Theme.Edge)
-			who.Size = UDim2.new(1, 0, 0, 58)
-			quick.Position, quick.Size = UDim2.fromOffset(0, 74), UDim2.new(1, 0, 0, 52)
-			party.Position, party.Size = UDim2.fromOffset(0, 142), UDim2.new(1, 0, 0, 52)
-			join.Position, join.Size = UDim2.fromOffset(0, 210), UDim2.new(0.5, -6, 0, 52)
-			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, 210), UDim2.new(0.5, -6, 0, 52)
+			head.Size = UDim2.new(1, 0, 0, 82 + 52 * 3 + 16 * 2 + Theme.Outline)
+			who.Size = UDim2.new(1, 0, 0, 74)
+			quick.Position, quick.Size = UDim2.fromOffset(0, 82), UDim2.new(1, 0, 0, 52)
+			party.Position, party.Size = UDim2.fromOffset(0, 150), UDim2.new(1, 0, 0, 52)
+			join.Position, join.Size = UDim2.fromOffset(0, 218), UDim2.new(0.5, -6, 0, 52)
+			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, 218), UDim2.new(0.5, -6, 0, 52)
 		end
 		draw()
 	end))
@@ -261,6 +291,10 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 	-- Only a changed list redraws a row, so a new profile costs little.
 	maid:add(Store.watch("profile", draw))
 	maid:add(Store.watch("popular", draw))
+	maid:add(Store.watch("way", function()
+		showWay(table.find(Listing.WAYS, Listing.way()) :: number)
+		draw()
+	end))
 end
 
 return Play

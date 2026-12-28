@@ -215,7 +215,15 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 			AutomaticSize = Enum.AutomaticSize.Y,
 			LayoutOrder = 1,
 			Parent = content,
-		}, { Kit.stack("y", 4) })
+		}, { Kit.stack("y", 4), Kit.pad(32, 0) })
+		-- Over the panel, not in the scrolled list, so it stays in its corner.
+		local panel = content:FindFirstAncestor("Panel") :: GuiObject
+		Common.redClose(sheet.close, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -8, 0, 8),
+			ZIndex = 3,
+			Parent = panel,
+		})
 		if session.solo then
 			Common.centered(practised(session), 40, nil, { Name = "Title", LayoutOrder = 1, Parent = head })
 			Common.centered(
@@ -270,6 +278,14 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 		local fill = experience(content, ending.xp, 5)
 		fill(not context.xpShown)
 		context.xpShown = true
+		if not session.online then
+			Common.centered(
+				Xp.peopleLine(),
+				14,
+				"good",
+				{ Name = "PeopleXp", LayoutOrder = 6, Parent = content }
+			)
+		end
 
 		local note: TextLabel? = nil
 		local gone: Frame? = nil

@@ -24,7 +24,10 @@ export type Token =
 	| "onBrand" -- text on `brand`
 	| "accent" -- yellow: the main button
 	| "onAccent" -- text on `accent`
-	| "edge" -- outlines and bottom edges
+	| "edge" -- outlines
+	| "yes" -- the tick of a switch that is on
+	| "close" -- red: close an end screen, the cross of a switch that is off
+	| "onClose" -- text on `yes` and `close`
 
 local palettes: { [string]: { [Token]: Color3 } } = {
 	light = {
@@ -49,6 +52,9 @@ local palettes: { [string]: { [Token]: Color3 } } = {
 		accent = Color3.fromHex("FFD84D"),
 		onAccent = Color3.fromHex("241640"),
 		edge = Color3.fromHex("241640"),
+		yes = Color3.fromHex("1B8A4B"),
+		close = Color3.fromHex("D12F2F"),
+		onClose = Color3.fromHex("FFFFFF"),
 	},
 	dark = {
 		bg = Color3.fromHex("1A1130"),
@@ -72,6 +78,9 @@ local palettes: { [string]: { [Token]: Color3 } } = {
 		accent = Color3.fromHex("FFD84D"),
 		onAccent = Color3.fromHex("241640"),
 		edge = Color3.fromHex("0C0618"),
+		yes = Color3.fromHex("1B8A4B"),
+		close = Color3.fromHex("D12F2F"),
+		onClose = Color3.fromHex("FFFFFF"),
 	},
 }
 
@@ -107,7 +116,9 @@ end
 local DARK = { dark = true, midnight = true, ocean = true, forest = true }
 
 local TITLE = "rbxasset://fonts/families/FredokaOne.json"
-local READ = "rbxasset://fonts/families/Nunito.json"
+-- Everything that is read uses the buttons' family. Fredoka One has one weight
+-- only; a family with a lighter face would go here and nowhere else.
+local READ = TITLE
 
 local Theme = {
 	name = "dark" :: string,
@@ -122,7 +133,6 @@ local Theme = {
 	Gap = { xs = 4, s = 8, m = 12, l = 16, xl = 24, xxl = 32 },
 	Corner = { button = 16, card = 20, key = 12 }, -- key: keys and tiles in games
 	Outline = 3,
-	Edge = 5, -- the thick bottom edge of cards and buttons
 }
 
 -- Strong keys: a weak entry can vanish while its instance is still on screen,

@@ -474,7 +474,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local width = if wide
 			then math.min(size.X - 2 * (SIDE_BUTTONS + 24), size.Y - 6, 560)
 			else math.min(size.X - 6, 440)
-		local room = if wide then size.Y - 6 else size.Y - BUTTON - 12 - Theme.Edge
+		local room = if wide then size.Y - 6 else size.Y - BUTTON - 12 - 4
 		local pad = if tight then 6 elseif short then 8 else 16
 		local gap = if tight then 2 elseif short then 4 else 12
 		local mid = if tight then 36 elseif short then 40 else 64

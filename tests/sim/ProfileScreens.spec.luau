@@ -58,7 +58,7 @@ return function(t)
 			t.eq(c:find({ Name = "Total" }).Text, "63", c:tree())
 			t.ok(c:findText("61%"), c:tree())
 			t.ok(c:findText("People 12 - 7 · CPU 5 - 2"), c:tree())
-			t.ok(c:find({ Name = "PracticeHead" }), c:tree())
+			t.ok(not c:find({ Name = "PracticeHead" }), c:tree())
 			c:shot("profile-" .. case[1])
 			t.ok(c:findText("Won against Sam"), c:tree())
 
@@ -151,13 +151,20 @@ return function(t)
 			return list
 		end
 		t.eq(rows("ByGame"), { "8 Ball Pool", "Chess", "Mini Golf" })
-		t.eq(#rows("Practice"), 3)
+		t.ok(not c:find({ Name = "Practice" }), "no practice section")
+		t.ok(out.data.marks["Game2048/practice"], "the bests are kept")
 		t.eq(c:find({ Name = "ByGameMore" }).Text, "Show all (5)")
 		t.ok(not c:find({ Name = "HeadToHead" }), "not on your own")
 		tap(world, c, "ByGameMore")
-		t.eq(#rows("ByGame"), 5)
-		tap(world, c, "ByGameMore")
-		t.eq(#rows("ByGame"), 3)
+		t.eq(#rows("ByGame"), 3, "the card stays as it was")
+		local all = c:find({ Name = "GamesAll" })
+		t.ok(all, c:tree())
+		for _, id in { "Darts", "Filler" } do
+			t.ok(c:findText(if id == "Darts" then "Darts" else "Filler"), "in the window: " .. id)
+		end
+		c:shot("profile-all-games-320")
+		tap(world, c, "Close", 1)
+		t.ok(not c:find({ Name = "GamesAll" }))
 		c:reveal(c:find({ Name = "ByGameMore" }))
 		c:shot("profile-folded-320")
 

@@ -12,6 +12,7 @@ local Store = require(script.Parent.Parent.Core.Store)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Theme = require(script.Parent.Parent.Ui.Theme)
+local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
 local LEVELS = { "Easy", "Medium", "Hard" }
 
@@ -45,7 +46,7 @@ end
 
 Sheets.variants = variants
 
-local FRIENDS = 3 -- shown under "Friends online"
+local FRIENDS = 3 -- shown under "Friends Online"
 
 -- A popup's title with a close button at its right.
 local function titled(content: Frame, title: string, sheet: Router.Screen)
@@ -69,7 +70,7 @@ local function friendRow(
 		Theme = { BackgroundColor3 = "well" },
 		Parent = parent,
 	})
-	MatchBars.mark(false, 32, row).Position = UDim2.fromOffset(12, 14)
+	MatchBars.face(false, friend.userId, 32, row).Position = UDim2.fromOffset(12, 14)
 	Kit.text(friend.name, 20, {
 		Position = UDim2.fromOffset(56, 8),
 		Size = UDim2.new(1, -156, 0, 24),
@@ -118,6 +119,7 @@ function Sheets.changeOpponent(app: any, gameId: string)
 		local drawn = sheet.maid:add(Maid.new())
 		local online: { Friends.Friend }? = nil
 		local asked = false
+		local level = 2 -- the CPU level selected
 
 		-- Everything below follows the chosen way of playing.
 		local function draw()
@@ -132,6 +134,14 @@ function Sheets.changeOpponent(app: any, gameId: string)
 			local function quick()
 				app.play("find", id)
 			end
+			add(
+				Common.centered(
+					Xp.peopleLine(),
+					12,
+					"good",
+					{ Name = "PeopleXp", LayoutOrder = 0, Parent = body }
+				)
+			)
 			sheet.primary = quick
 			local find = add(
 				Common.button("", "primary", quick, { Name = "FindOpponent", LayoutOrder = 1, Parent = body })
@@ -173,13 +183,17 @@ function Sheets.changeOpponent(app: any, gameId: string)
 				end
 			elseif Games.hasCpu(id) then
 				add(Common.lines("Play the CPU", 20, nil, { LayoutOrder = 2, Parent = body }))
-				local row = add(Kit.group({ Size = UDim2.new(1, 0, 0, 52), LayoutOrder = 3, Parent = body }))
-				Common.segmented(row, LEVELS, nil, function(index)
-					app.play("cpu", id, string.lower(LEVELS[index]))
+				-- Choosing a level only selects it; Play starts.
+				local row = add(Kit.group({ Size = UDim2.new(1, 0, 0, 106), LayoutOrder = 3, Parent = body }))
+				Common.pills(row, LEVELS, level, function(index)
+					level = index
 				end)
+				Common.button("Play  ›", "brand", function()
+					app.play("cpu", id, string.lower(LEVELS[level]))
+				end, { Name = "PlayCpu", Position = UDim2.fromOffset(0, 54), Parent = row })
 			end
 
-			add(Common.lines("Friends online", 20, nil, { LayoutOrder = 4, Parent = body }))
+			add(Common.lines("Friends Online", 20, nil, { LayoutOrder = 4, Parent = body }))
 			local list = online
 			if not asked then
 				add(Common.lines("Finding your friends", 14, "quiet", { LayoutOrder = 5, Parent = body }))

@@ -6,12 +6,14 @@ local Icons = require(script.Parent.Icons)
 local Sheets = require(script.Parent.Sheets)
 local Bests = require(script.Parent.Parent.Core.Bests)
 local Games = require(script.Parent.Parent.Core.Games)
+local Layout = require(script.Parent.Parent.Core.Layout)
 local Router = require(script.Parent.Parent.Core.Router)
 local Store = require(script.Parent.Parent.Core.Store)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Settings = require(game:GetService("ReplicatedStorage").Shared.Settings)
+local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
 local LEVELS = { "Easy", "Medium", "Hard" }
 -- What a game's length is counted in, where it is not "Games".
@@ -46,6 +48,9 @@ local NAMED: { [string]: { [number]: string } } = {
 }
 
 local GamePage = {}
+
+-- The CPU level last chosen for each game.
+local chosenLevels: { [string]: number } = {}
 
 -- The length last chosen for each game.
 local chosenRounds: { [string]: number } = {}
@@ -141,6 +146,8 @@ function GamePage.timePicker(
 	return box
 end
 
+local NOBODY = "No games against people yet"
+
 -- "Your best: 8 guesses", or your record against people.
 local function standing(gameId: string): string
 	local profile = Store.get("profile")
@@ -156,7 +163,7 @@ local function standing(gameId: string): string
 		end
 	end
 	local record = profile and profile.games[gameId]
-	return if record then "You: " .. Common.record(record) else "No games against people yet"
+	return if record then "You: " .. Common.record(record) else NOBODY
 end
 
 function GamePage.open(app: any, gameId: string)
@@ -168,8 +175,12 @@ function GamePage.open(app: any, gameId: string)
 	end
 	local chosen = Sheets.variant(gameId)
 	Router.sheet("Game", function(content, sheet)
-		local top = Kit.group({ Size = UDim2.new(1, 0, 0, 96), LayoutOrder = 1, Parent = content })
-		Icons.draw(base, 96, {
+		-- A short phone gets a small picture and tight rows, so Play is in reach.
+		local short = Layout.size().Y < 700
+		local picture = if short then 48 else 96
+		local tall = if short then 44 else 52
+		local top = Kit.group({ Size = UDim2.new(1, 0, 0, picture), LayoutOrder = 1, Parent = content })
+		Icons.draw(base, picture, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.fromScale(0.5, 0),
 			Parent = top,
@@ -198,14 +209,19 @@ function GamePage.open(app: any, gameId: string)
 		Common.tappable(close, sheet.close)
 
 		Common.centered(info.name, 28, nil, { LayoutOrder = 2, Parent = content })
-		Common.centered(info.blurb, 14, "quiet", { LayoutOrder = 3, Parent = content })
+		if not short then
+			Common.centered(info.blurb, 14, "quiet", { LayoutOrder = 3, Parent = content })
+		end
 
 		local body = Kit.group({
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			LayoutOrder = 5,
 			Parent = content,
-		}, { Kit.stack("y", 16, Enum.HorizontalAlignment.Center), Kit.pad(Theme.Gap.xs) })
+		}, {
+			Kit.stack("y", if short then 8 else 16, Enum.HorizontalAlignment.Center),
+			Kit.pad(Theme.Gap.xs),
+		})
 		local drawn = sheet.maid:add(Maid.new())
 
 		-- Everything below follows the chosen way of playing.
@@ -217,7 +233,10 @@ function GamePage.open(app: any, gameId: string)
 				return instance
 			end
 
-			add(Common.centered(standing(id), 14, nil, { Name = "Standing", LayoutOrder = 1, Parent = body }))
+			local record = standing(id)
+			if not short or record ~= NOBODY then
+				add(Common.centered(record, 14, nil, { Name = "Standing", LayoutOrder = 1, Parent = body }))
+			end
 			local rounds = GamePage.roundsPicker(body, id, chosenRounds[id], function(value)
 				chosenRounds[id] = value
 			end, 2)
@@ -236,17 +255,28 @@ function GamePage.open(app: any, gameId: string)
 			end
 			sheet.primary = friend
 			add(
-				Common.button(
-					"Play a Friend",
-					"brand",
-					friend,
-					{ Name = "Play a friend", LayoutOrder = 4, Parent = body }
+				Common.centered(
+					Xp.peopleLine(),
+					12,
+					"good",
+					{ Name = "PeopleXp", LayoutOrder = 4, Parent = body }
 				)
 			)
+			add(Common.button("Play a Friend", "brand", friend, {
+				Name = "Play a friend",
+				LayoutOrder = 5,
+				Size = UDim2.new(1, 0, 0, tall),
+				Parent = body,
+			}))
 
 			local find = add(Common.button("", "main", function()
 				app.play("find", id)
-			end, { Name = "FindOpponent", LayoutOrder = 5, Parent = body }))
+			end, {
+				Name = "FindOpponent",
+				LayoutOrder = 6,
+				Size = UDim2.new(1, 0, 0, tall),
+				Parent = body,
+			}))
 			local label = Kit.text("Find an Opponent", 20, {
 				Size = UDim2.fromScale(1, 1),
 				TextXAlignment = Enum.TextXAlignment.Center,
@@ -254,7 +284,7 @@ function GamePage.open(app: any, gameId: string)
 				Parent = find,
 			})
 			local count = Kit.text("", 12, {
-				Position = UDim2.fromOffset(0, 30),
+				Position = UDim2.fromOffset(0, tall - 22),
 				Size = UDim2.new(1, 0, 0, 16),
 				TextXAlignment = Enum.TextXAlignment.Center,
 				Theme = { TextColor3 = "onAccent" },
@@ -270,27 +300,54 @@ function GamePage.open(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
+			-- On a short phone the levels' heading says it instead.
+			local levels = Games.hasCpu(id) and id ~= "TwentyOne"
+			if (Games.solo(id) or Games.hasCpu(id)) and not (short and levels) then
+				add(
+					Common.centered(
+						Xp.soloLine(),
+						12,
+						"quiet",
+						{ Name = "SoloXp", LayoutOrder = 7, Parent = body }
+					)
+				)
+			end
+
 			if Games.solo(id) then
 				add(Common.button("Practise", "plain", function()
 					app.play("practice", id)
-				end, { Name = "Practice", LayoutOrder = 6, Parent = body }))
+				end, { Name = "Practice", LayoutOrder = 8, Parent = body }))
 			elseif Games.hasCpu(id) then
 				if id == "TwentyOne" then
 					-- One CPU, with a printed rule: there is no level to choose.
 					add(Common.button("Play the CPU", "plain", function()
 						app.play("cpu", id, "medium")
-					end, { Name = "Medium", LayoutOrder = 6, Parent = body }))
+					end, { Name = "Medium", LayoutOrder = 8, Parent = body }))
 				else
-					local box =
-						add(Kit.group({ Size = UDim2.new(1, 0, 0, 70), LayoutOrder = 6, Parent = body }))
-					Kit.text("Practise against the CPU", 14, {
-						Size = UDim2.new(1, 0, 0, 18),
-						Theme = { TextColor3 = "quiet" },
+					local box = add(
+						Kit.group({ Size = UDim2.new(1, 0, 0, 80 + tall), LayoutOrder = 8, Parent = body })
+					)
+					Kit.text(
+						if short then Xp.soloLine() else "Practise against the CPU",
+						if short then 12 else 14,
+						{
+							Size = UDim2.new(1, 0, 0, 18),
+							Theme = { TextColor3 = "quiet" },
+							Parent = box,
+						}
+					)
+					-- Choosing a level only selects it; Play starts.
+					Common.pills(box, LEVELS, chosenLevels[id] or 2, function(i)
+						chosenLevels[id] = i
+					end, { Position = UDim2.fromOffset(0, 26) })
+					Common.button("Play  ›", "brand", function()
+						app.play("cpu", id, string.lower(LEVELS[chosenLevels[id] or 2]))
+					end, {
+						Name = "PlayCpu",
+						Position = UDim2.fromOffset(0, 76),
+						Size = UDim2.new(1, 0, 0, tall),
 						Parent = box,
 					})
-					Common.pills(box, LEVELS, 2, function(i)
-						app.play("cpu", id, string.lower(LEVELS[i]))
-					end, { Position = UDim2.fromOffset(0, 26) })
 				end
 			end
 		end

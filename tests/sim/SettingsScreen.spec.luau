@@ -68,8 +68,12 @@ return function(t)
 			t.eq(saved(server).leaderboards, false)
 			tap(world, c, "Quick messages from opponents")
 			t.eq(saved(server).quickMessages, false)
+			-- Off, then on again: every game's How to Play will show once more.
 			saved(server).howToSeen.Chess = true
-			tap(world, c, "ShowAgain")
+			tap(world, c, "How to Play popups")
+			t.eq(saved(server).howTo, false)
+			tap(world, c, "How to Play popups")
+			t.eq(saved(server).howTo, true)
 			t.eq(saved(server).howToSeen, {})
 			tap(world, c, "WhatsNew", 1)
 			t.ok(c:findText("First release"), c:tree())

@@ -96,7 +96,7 @@ local function friendsView(parent: Frame, app: any, maid: Maid.Maid)
 				Theme = { BackgroundColor3 = "card" },
 				Parent = body,
 			}))
-			Kit.raise(row)
+			Kit.outline(row)
 			Common.tappable(row, function()
 				app.showProfile(friend.userId, friend.name)
 			end)

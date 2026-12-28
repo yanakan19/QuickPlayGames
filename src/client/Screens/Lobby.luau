@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 
 local Common = require(script.Parent.Common)
+local FinishedBoard = require(script.Parent.FinishedBoard)
 local GamePage = require(script.Parent.GamePage)
 local Icons = require(script.Parent.Icons)
 local QuickMatch = require(script.Parent.QuickMatch)
@@ -30,6 +31,7 @@ export type LobbyScreen = {
 	screen: Router.Screen,
 	update: (Types.Room) -> (),
 	react: (userId: number, emoji: number) -> (),
+	ended: (board: FinishedBoard.Kept) -> (), -- a game of the lobby just finished
 }
 
 local function count(n: number): string
@@ -198,6 +200,7 @@ end
 function Lobby.open(app: any, first: Types.Room): LobbyScreen
 	local myId = Players.LocalPlayer.UserId
 	local room = first
+	local kept: FinishedBoard.Kept? = nil -- the last game's board
 	local render: () -> ()
 	local pop: (userId: number, emoji: number) -> () = function() end
 
@@ -207,7 +210,18 @@ function Lobby.open(app: any, first: Types.Room): LobbyScreen
 		end
 		local column, scroll = Common.page(screen.frame, 592, 12, 8)
 		local limit = column:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
-		Common.titleBar(column, "Lobby", screen.back :: any, 1)
+		local title = Common.titleBar(column, "Lobby", screen.back :: any, 1)
+		-- Over a game's results: puts them away to show the finished board.
+		local away = Common.redClose(function()
+			if kept then
+				FinishedBoard.open(kept, screen.back :: any)
+			end
+		end, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -3, 0, 4),
+			Visible = false,
+			Parent = title,
+		})
 		local body = Kit.group({
 			Name = "Body",
 			Size = UDim2.new(1, 0, 0, 0),
@@ -776,6 +790,12 @@ function Lobby.open(app: any, first: Types.Room): LobbyScreen
 			end
 			drawn:clean()
 			table.clear(cards)
+			local results = lobby.stage == "between" or lobby.stage == "final"
+			away.Visible = results and kept ~= nil
+			if not results then
+				kept = nil
+				FinishedBoard.close()
+			end
 			local wide = Layout.wide() and (lobby.stage == "setup" or lobby.stage == "final")
 			limit.MaxSize = Vector2.new(if wide then 1104 else 592, math.huge)
 			if lobby.stage ~= shownStage then
@@ -823,6 +843,12 @@ function Lobby.open(app: any, first: Types.Room): LobbyScreen
 		end,
 		react = function(userId: number, emoji: number)
 			pop(userId, emoji)
+		end,
+		ended = function(board: FinishedBoard.Kept)
+			kept = board
+			if screen.alive then
+				render()
+			end
 		end,
 	}
 end

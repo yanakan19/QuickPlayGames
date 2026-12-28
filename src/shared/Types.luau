@@ -107,6 +107,7 @@ export type Settings = {
 	invites: "everyone" | "friends" | "nobody", -- who can invite me
 	leaderboards: boolean, -- show me on them
 	quickMessages: boolean, -- from opponents
+	howTo: boolean, -- How to Play opens by itself
 	howToSeen: { [string]: boolean }, -- by game id
 	whatsNew: string, -- last version of What's New seen
 	mix: { string }?, -- the last Game Mix, kept by the server

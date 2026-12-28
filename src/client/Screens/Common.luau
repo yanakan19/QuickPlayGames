@@ -139,7 +139,7 @@ function Common.header(parent: Instance, title: string, onBack: () -> (), order:
 	return row
 end
 
--- A raised surface with the outline and bottom edge.
+-- A surface with the outline.
 function Common.card(props: Kit.Props?, children: { Instance }?): Frame
 	local all: Kit.Props = {
 		Size = UDim2.new(1, 0, 0, 0),
@@ -151,7 +151,7 @@ function Common.card(props: Kit.Props?, children: { Instance }?): Frame
 		all[key] = value
 	end
 	local card = Kit.new("Frame", all, children)
-	Kit.raise(card)
+	Kit.outline(card)
 	return card
 end
 
@@ -209,10 +209,16 @@ local function choices(
 	onPick: (number) -> (),
 	order: number?,
 	chosen: Theme.Token,
-	onChosen: Theme.Token
+	onChosen: Theme.Token,
+	small: boolean? -- lower, smaller words, each as wide as its words need
 ): (number) -> ()
+	local weights, total = {}, 0
+	for i, label in labels do
+		weights[i] = if small then #label + 3 else 1
+		total += weights[i]
+	end
 	local row = Kit.new("Frame", {
-		Size = UDim2.new(1, 0, 0, 52),
+		Size = UDim2.new(1, 0, 0, if small then 40 else 52),
 		Corner = Theme.Corner.button,
 		LayoutOrder = order or 0,
 		Theme = { BackgroundColor3 = "well" },
@@ -226,14 +232,16 @@ local function choices(
 			Theme.bind(button, { TextColor3 = if i == index then onChosen else "text" })
 		end
 	end
+	local before = 0
 	for i, label in labels do
 		local button = Kit.new("TextButton", {
-			Name = label,
+			-- Named apart: "Practice" is also a button in a game's popup.
+			Name = if small then "Way" .. label else label,
 			Text = label,
-			TextSize = Theme.Size.Body,
+			TextSize = if small then Theme.Size.Tag else Theme.Size.Body,
 			FontFace = Theme.Title,
-			Position = UDim2.new((i - 1) / #labels, 0, 0, 0),
-			Size = UDim2.fromScale(1 / #labels, 1),
+			Position = UDim2.new(before / total, 0, 0, 0),
+			Size = UDim2.fromScale(weights[i] / total, 1),
 			Corner = 12,
 			Theme = { BackgroundColor3 = chosen },
 			Parent = row,
@@ -243,6 +251,7 @@ local function choices(
 			onPick(i)
 		end)
 		buttons[i] = button
+		before += weights[i]
 	end
 	show(selected or 0)
 	return show
@@ -257,6 +266,17 @@ function Common.segmented(
 	order: number?
 ): (number) -> ()
 	return choices(parent, labels, selected, onPick, order, "brand", "onBrand")
+end
+
+-- A small one, for narrowing a list: the way to play.
+function Common.filter(
+	parent: Instance,
+	labels: { string },
+	selected: number?,
+	onPick: (number) -> (),
+	order: number?
+): (number) -> ()
+	return choices(parent, labels, selected, onPick, order, "brand", "onBrand", true)
 end
 
 -- The same shape for switching between views of one screen.
@@ -284,7 +304,11 @@ function Common.switch(
 		LayoutOrder = order,
 		Parent = parent,
 	})
-	Kit.text(label, Theme.Size.Body, { Size = UDim2.new(1, -64, 1, 0), Parent = row })
+	Kit.text(label, Theme.Size.Body, {
+		Size = UDim2.new(1, -64, 1, 0),
+		TextWrapped = true,
+		Parent = row,
+	})
 	local track = Kit.new("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -Theme.Outline, 0.5, 0),
@@ -301,8 +325,33 @@ function Common.switch(
 		Theme = { BackgroundColor3 = "onBrand" },
 		Parent = track,
 	})
+	local function bar(
+		parent_: Instance,
+		x: number,
+		y: number,
+		long: number,
+		turn: number,
+		token: Theme.Token
+	)
+		Kit.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(long, 3),
+			Rotation = turn,
+			Corner = 1,
+			Theme = { BackgroundColor3 = token },
+			Parent = parent_,
+		})
+	end
+	local tick = Kit.group({ Name = "Tick", Visible = value, Parent = knob })
+	bar(tick, 8, 14, 8, 45, "yes")
+	bar(tick, 14, 12, 13, -50, "yes")
+	local cross = Kit.group({ Name = "Cross", Visible = not value, Parent = knob })
+	bar(cross, 12, 12, 13, 45, "close")
+	bar(cross, 12, 12, 13, -45, "close")
 	Common.tappable(row, function()
 		value = not value
+		tick.Visible, cross.Visible = value, not value
 		Theme.glide(track, { BackgroundColor3 = if value then "brand" else "line" })
 		Motion.to(knob, 0.18, { Position = UDim2.fromOffset(if value then 25 else 3, 3) })
 		onChange(value)
@@ -528,10 +577,12 @@ function Common.pills(
 	end
 	local before, gaps = 0, BETWEEN * (#labels - 1)
 	for i, label in labels do
+		local long = not compact and #label >= 10
 		local button = Kit.new("TextButton", {
 			Name = label,
 			Text = label,
-			TextSize = Theme.Size.Body,
+			-- A long word sharing a narrow row is set a size down.
+			TextSize = if long then Theme.Size.Label else Theme.Size.Body,
 			FontFace = Theme.Title,
 			Corner = Theme.Corner.button,
 			Theme = { BackgroundColor3 = "card", TextColor3 = "text" },
@@ -585,6 +636,35 @@ function Common.centreColumn(column: Frame, scroll: ScrollingFrame, maid: any)
 	maid:add(column:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
 	maid:add(scroll:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
 	place()
+end
+
+-- The red circle with a white cross that puts an end screen away.
+function Common.redClose(onClose: () -> (), props: Kit.Props?): TextButton
+	local all: Kit.Props = {
+		Name = "CloseResult",
+		Size = UDim2.fromOffset(40, 40),
+		Corner = 1,
+		Theme = { BackgroundColor3 = "close" },
+	}
+	for key, value in props or {} do
+		all[key] = value
+	end
+	local button = Kit.new("TextButton", all)
+	Kit.outline(button).Thickness = 2
+	for _, turn in { -45, 45 } do
+		Kit.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(18, 4),
+			Rotation = turn,
+			Corner = 1,
+			ZIndex = button.ZIndex,
+			Theme = { BackgroundColor3 = "onClose" },
+			Parent = button,
+		})
+	end
+	Common.tappable(button, onClose)
+	return button
 end
 
 -- A popup with a title and a close button, over everything else. `build` fills it;

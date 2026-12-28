@@ -6,6 +6,40 @@ local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
 local Listing = {}
 
+-- The ways to play a list can be narrowed to. What is chosen is in the Store
+-- under "way", so the home page and All Games agree.
+Listing.WAYS = { "all", "practice", "cpu", "others" }
+Listing.WAY_NAMES = { "All", "Practice", "Against CPU", "Against Others" }
+
+function Listing.way(): string
+	return Store.get("way") or "all"
+end
+
+function Listing.setWay(way: string)
+	Store.set("way", way)
+end
+
+-- Whether a game, in any of its ways of playing, can be played like this now.
+-- A game that is not built yet only shows among all of them.
+function Listing.supports(gameId: string, way: string): boolean
+	if way == "all" then
+		return true
+	elseif not Games.has(gameId) then
+		return false
+	end
+	for _, id in Games.family(gameId) do
+		-- Every game that is built can be played against someone.
+		if way == "others" then
+			return true
+		elseif way == "practice" and Games.solo(id) then
+			return true
+		elseif way == "cpu" and Games.hasCpu(id) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Latest release first. A game not named here is newer than all of them.
 local RELEASED = {
 	"FiveInARow",

@@ -12,7 +12,12 @@ local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local GameCard = {}
 
 -- What a card needs besides its width and its picture.
-local TEXT = 87
+local TEXT = 98 -- the name, then up to two lines under it
+
+-- A long name is set smaller, so it is never cut short on a narrow card.
+local function nameSize(name: string): number
+	return if #name >= 19 then Theme.Size.Tag elseif #name >= 15 then Theme.Size.Label else Theme.Size.Body
+end
 
 function GameCard.height(icon: number): number
 	return icon + TEXT
@@ -90,21 +95,24 @@ function GameCard.new(
 		Parent = parent,
 	})
 	Kit.outline(card)
-	Kit.sink(card, Kit.lip(card))
 	Icons.draw(info.id, icon, {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, Theme.Gap.l),
 		Parent = card,
 	})
-	local function line(text: string, size: number, y: number, props: Kit.Props)
-		props.Position = UDim2.fromOffset(Theme.Gap.s, y)
-		props.Size = UDim2.new(1, -Theme.Gap.l, 0, math.ceil(size * 1.3))
+	local function line(text: string, size: number, y: number, props: Kit.Props, rows: number?)
+		props.Position = UDim2.fromOffset(Theme.Gap.xs, y)
+		props.Size = UDim2.new(1, -Theme.Gap.s, 0, math.ceil(size * 1.3) * (rows or 1))
 		props.TextXAlignment = Enum.TextXAlignment.Center
 		props.Parent = card
 		Kit.text(text, size, props)
 	end
-	line(info.name, Theme.Size.Body, icon + 28, { FontFace = Theme.Title })
-	line(info.blurb, Theme.Size.Label, icon + 53, { Theme = { TextColor3 = "quiet" } })
+	line(info.name, nameSize(info.name), icon + 28, { FontFace = Theme.Title })
+	line(info.blurb, Theme.Size.Label, icon + 52, {
+		Theme = { TextColor3 = "quiet" },
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+	}, 2)
 	GameCard.star(app, info.id, maid, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
@@ -138,7 +146,7 @@ function GameCard.soon(info: Types.GameInfo, width: number, icon: number, parent
 		})
 	end
 	line("Mark", "?", Theme.Size.Display, Theme.Gap.l + icon // 2 - 26, 0.6)
-	line("Game", info.name, Theme.Size.Body, icon + 28, 0.35)
+	line("Game", info.name, nameSize(info.name), icon + 28, 0.35)
 	line("Soon", "Coming soon", Theme.Size.Label, icon + 53, 0.2)
 	return card
 end

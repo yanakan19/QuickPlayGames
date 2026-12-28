@@ -144,7 +144,7 @@ local function build(app: any, screen: Router.Screen, column: Frame)
 			Parent = parent,
 		})
 		card.Name = "Preview"
-		Kit.raise(card)
+		Kit.outline(card)
 		Kit.avatar(Players.LocalPlayer.UserId, 64, { Position = UDim2.fromOffset(16, 16), Parent = card })
 		Kit.text("How others see you", Theme.Size.Tag, {
 			Position = UDim2.fromOffset(96, 22),

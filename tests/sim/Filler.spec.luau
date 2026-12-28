@@ -52,6 +52,8 @@ return function(t)
 		c:tap(card)
 		world:advance(0.8)
 		c:tap(c:find({ Name = "Medium", ClassName = "TextButton" }) or c:find({ Text = "Medium" }))
+		world:advance(0.3)
+		c:tap(c:find({ Name = "PlayCpu" }))
 		world:advance(4.5)
 		return world, c
 	end

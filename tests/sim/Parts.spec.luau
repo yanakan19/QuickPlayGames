@@ -82,7 +82,7 @@ return function(t)
 				c:shot(`parts_{case[1]}_{theme}`)
 			end
 			local main = c:find({ Name = "main", ClassName = "TextButton" })
-			t.ok(main:FindFirstChildOfClass("UIGradient"), "bottom edge")
+			t.ok(not main:FindFirstChildOfClass("UIGradient"), "no bottom edge")
 			t.ok(main:FindFirstChildOfClass("UIStroke"), "outline")
 			c:tap(main)
 			t.eq(out.pressed, "main")

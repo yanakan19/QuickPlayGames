@@ -66,74 +66,12 @@ function Kit.outline(object: GuiObject): UIStroke
 	})
 end
 
--- The thick bottom edge, painted by one UIGradient so it costs one instance and
--- follows the corners. It darkens the lowest pixels of the object's own face.
-function Kit.lip(object: GuiObject): UIGradient
-	local gradient: UIGradient = Kit.new("UIGradient", { Rotation = 90, Parent = object })
-	local function paint()
-		local height = object.AbsoluteSize.Y
-		if height <= 0 then
-			height = object.Size.Y.Offset
-		end
-		local at = math.clamp(1 - Theme.Edge / math.max(height, 1), 0.02, 0.98)
-		local face, edge = object.BackgroundColor3, Theme.color("edge")
-		-- A gradient multiplies, so this is the colour that turns the face into the edge.
-		local shade = Color3.new(
-			math.min(1, edge.R / math.max(face.R, 0.004)),
-			math.min(1, edge.G / math.max(face.G, 0.004)),
-			math.min(1, edge.B / math.max(face.B, 0.004))
-		)
-		local white = Color3.new(1, 1, 1)
-		gradient.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, white),
-			ColorSequenceKeypoint.new(at, white),
-			ColorSequenceKeypoint.new(at + 0.01, shade),
-			ColorSequenceKeypoint.new(1, shade),
-		})
-	end
-	object:GetPropertyChangedSignal("AbsoluteSize"):Connect(paint)
-	object:GetPropertyChangedSignal("BackgroundColor3"):Connect(paint)
-	Theme.watch(gradient, paint)
-	paint()
-	return gradient
-end
-
--- Outline and bottom edge together.
-function Kit.raise(object: GuiObject)
-	Kit.outline(object)
-	Kit.lip(object)
-end
-
--- A key or tile in a game: a light outline and the bottom edge. The outline is
--- returned, for games that colour it to mark a choice.
+-- A key or tile in a game: a light outline. It is returned, for games that
+-- colour it to mark a choice.
 function Kit.key(object: GuiObject): UIStroke
 	local stroke = Kit.outline(object)
 	stroke.Thickness = 2
-	Kit.lip(object)
 	return stroke
-end
-
--- While held, the button drops onto its bottom edge. Instant, so reduced motion
--- needs nothing extra. A button placed by a layout cannot move, so it only flattens.
-function Kit.sink(button: GuiButton, lip: UIGradient)
-	local home: UDim2? = nil
-	button.MouseButton1Down:Connect(function()
-		lip.Enabled = false
-		local parent = button.Parent
-		if parent and not parent:FindFirstChildWhichIsA("UILayout") then
-			home = button.Position
-			button.Position = button.Position + UDim2.fromOffset(0, Theme.Edge - 2)
-		end
-	end)
-	local function release()
-		lip.Enabled = true
-		if home then
-			button.Position = home
-			home = nil
-		end
-	end
-	button.MouseButton1Up:Connect(release)
-	button.MouseLeave:Connect(release)
 end
 
 -- An invisible frame, for grouping.
@@ -224,7 +162,6 @@ function Kit.button(text: string, kind: ButtonKind, onClick: () -> (), props: Pr
 	Motion.press(button)
 	if kind ~= "text" then
 		Kit.outline(button)
-		Kit.sink(button, Kit.lip(button))
 	end
 	button.Activated:Connect(onClick)
 	return button
@@ -257,7 +194,42 @@ function Kit.progress(token: Theme.Token, props: Props?): Progress
 	return { frame = frame, bar = bar, set = set }
 end
 
--- Round headshot. CPU players (userId 0) get a plain disc with "CPU".
+-- The CPU's face: a friendly robot in the opponent's colour, drawn from frames.
+function Kit.robot(size: number, props: Props?): Frame
+	local all: Props = {
+		Name = "Robot",
+		Size = UDim2.fromOffset(size, size),
+		Corner = 1,
+		Theme = { BackgroundColor3 = "opp" },
+	}
+	for key, value in props or {} do
+		all[key] = value
+	end
+	local disc = Kit.new("Frame", all)
+	-- A part of the face, in shares of the disc.
+	local function part(x: number, y: number, w: number, h: number, token: Theme.Token, round: number)
+		Kit.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(x, y),
+			Size = UDim2.fromOffset(math.max(2, math.round(w * size)), math.max(2, math.round(h * size))),
+			Corner = if round >= 1 then 1 else math.round(round * size),
+			ZIndex = disc.ZIndex,
+			Theme = { BackgroundColor3 = token },
+			Parent = disc,
+		})
+	end
+	part(0.5, 0.22, 0.06, 0.14, "onClose", 0) -- aerial
+	part(0.5, 0.15, 0.13, 0.13, "onClose", 1)
+	part(0.17, 0.57, 0.1, 0.2, "onClose", 0.04) -- ears
+	part(0.83, 0.57, 0.1, 0.2, "onClose", 0.04)
+	part(0.5, 0.57, 0.6, 0.48, "onClose", 0.14) -- head
+	part(0.37, 0.51, 0.13, 0.13, "opp", 1) -- eyes
+	part(0.63, 0.51, 0.13, 0.13, "opp", 1)
+	part(0.5, 0.69, 0.27, 0.07, "opp", 1) -- smile
+	return disc
+end
+
+-- Round headshot. CPU players (userId 0) get the robot.
 function Kit.avatar(userId: number, size: number, props: Props?): Frame
 	local all: Props = {
 		Size = UDim2.fromOffset(size, size),
@@ -268,17 +240,15 @@ function Kit.avatar(userId: number, size: number, props: Props?): Frame
 	for key, value in props or {} do
 		all[key] = value
 	end
-	local frame = Kit.new("Frame", all)
 	if userId <= 0 then
-		Kit.text("CPU", math.floor(size * 0.3), {
-			Size = UDim2.fromScale(1, 1),
-			TextXAlignment = Enum.TextXAlignment.Center,
-			FontFace = Theme.Bold,
-			Theme = { TextColor3 = "quiet" },
-			Parent = frame,
-		})
-		return frame
+		all.Theme, all.ClipsDescendants = nil, nil
+		all.Corner = nil
+		local robot = Kit.robot(size, { Corner = 1, Position = all.Position, AnchorPoint = all.AnchorPoint })
+		robot.LayoutOrder = all.LayoutOrder or 0
+		robot.Parent = all.Parent
+		return robot
 	end
+	local frame = Kit.new("Frame", all)
 	local image = Kit.new("ImageLabel", { Size = UDim2.fromScale(1, 1), Corner = 1, Parent = frame })
 	task.spawn(function()
 		local ok, url = pcall(function()

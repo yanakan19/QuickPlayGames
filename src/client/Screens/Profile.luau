@@ -1,6 +1,6 @@
 --!strict
 -- A player's level, matches against people and the CPU, how you compare, their
--- latest matches, then each game and practice.
+-- latest matches, then each game.
 local Players = game:GetService("Players")
 
 local Common = require(script.Parent.Common)
@@ -19,8 +19,7 @@ local Theme = require(script.Parent.Parent.Ui.Theme)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
-local PAGE = 10
-local FIRST = 5 -- matches listed before "Show more"
+local FIRST = 5 -- matches listed before "Show all"
 local TOP = 3 -- games listed before "Show all"
 local SIDE = 1100 -- from this width the three parts sit side by side
 
@@ -85,16 +84,28 @@ local function best(profile: Types.Profile, id: string): string?
 	return if out == "" then nil else out
 end
 
--- A card of games, the most played first: three, then the rest on request.
-local function folded(
-	parent: Instance,
-	name: string,
-	order: number,
-	list: { string },
-	played: (string) -> number,
-	add: (panel: Frame, id: string, at: number) -> Frame,
-	open: { [string]: boolean }
-)
+-- A popup of its own with the whole of a list; `add` puts row `at` in it.
+local function whole(name: string, title: string, count: number, add: (parent: Frame, at: number) -> ())
+	Common.popup(name, title, function(content)
+		for i = 1, count do
+			add(content, i)
+		end
+	end)
+end
+
+local function byGame(parent: Instance, profile: Types.Profile, order: number)
+	local stats = profile.stats
+	Common.section(parent, "Games", order)
+	if next(stats.games) == nil then
+		Common.empty(parent, "No records yet", "Play someone and it shows up here.", order + 1)
+		return
+	end
+	-- The most played first.
+	local list = ids(stats.games)
+	local function played(id: string): number
+		local split = stats.games[id]
+		return Common.played(split.people) + Common.played(split.cpu)
+	end
 	table.sort(list, function(a, b)
 		local x, y = played(a), played(b)
 		if x ~= y then
@@ -102,43 +113,8 @@ local function folded(
 		end
 		return Games.name(a) < Games.name(b)
 	end)
-	local panel = Common.panel(parent, 16, order)
-	panel.Name = name
-	local rows: { Frame } = {}
-	local more: TextButton
-	local function paint()
-		local all = open[name] == true
-		local count = if all then #list else math.min(TOP, #list)
-		for i = 1, math.max(count, #rows) do
-			if i <= count and not rows[i] then
-				rows[i] = add(panel, list[i], i)
-			end
-			rows[i].Visible = i <= count
-		end
-		if more then
-			more.Text = if all then "Show less" else `Show all ({#list})`
-		end
-	end
-	if #list > TOP then
-		more = Common.button("", "plain", function()
-			open[name] = not open[name]
-			paint()
-		end, { Name = name .. "More", LayoutOrder = 1000, Size = UDim2.new(1, 0, 0, 44), Parent = panel })
-	end
-	paint()
-end
-
-local function byGame(parent: Instance, profile: Types.Profile, order: number, open: { [string]: boolean })
-	local stats = profile.stats
-	Common.section(parent, "Games", order)
-	if next(stats.games) == nil then
-		Common.empty(parent, "No records yet", "Play someone and it shows up here.", order + 1)
-		return
-	end
-	folded(parent, "ByGame", order + 1, ids(stats.games), function(id)
-		local split = stats.games[id]
-		return Common.played(split.people) + Common.played(split.cpu)
-	end, function(panel, id, at)
+	local function add(to: Instance, at: number)
+		local id = list[at]
 		local split = stats.games[id]
 		local parts = {}
 		if Common.played(split.people) > 0 then
@@ -147,100 +123,83 @@ local function byGame(parent: Instance, profile: Types.Profile, order: number, o
 		if Common.played(split.cpu) > 0 then
 			table.insert(parts, `CPU {split.cpu.w} - {split.cpu.l}`)
 		end
-		return line(panel, id, at, table.concat(parts, " · "), best(profile, id))
-	end, open)
-end
-
--- Practice is only ever yours to see.
-local function practice(parent: Instance, profile: Types.Profile, order: number, open: { [string]: boolean })
-	local practised: { [string]: string } = {}
-	local marks = profile.marks or {}
-	for key in marks do
-		local id = string.match(key, "^(%w+)/practice$")
-		if id then
-			local found = Common.bests("score", Bests.mark(profile, key))
-			if found ~= "" then
-				practised[id] = found
-			end
-		end
+		line(to, id, at, table.concat(parts, " · "), best(profile, id))
 	end
-	if next(practised) == nil then
-		return
+	local panel = Common.panel(parent, 16, order + 1)
+	panel.Name = "ByGame"
+	for i = 1, math.min(TOP, #list) do
+		add(panel, i)
 	end
-	Common.section(parent, "Practice", order).Name = "PracticeHead"
-	folded(parent, "Practice", order + 1, ids(practised), function(id)
-		local mark = marks[id .. "/practice"]
-		return mark.n or 0
-	end, function(panel, id, at)
-		return line(panel, id, at, practised[id])
-	end, open)
+	if #list > TOP then
+		Common.button(`Show all ({#list})`, "plain", function()
+			whole("GamesAll", "Games", #list, add)
+		end, { Name = "ByGameMore", LayoutOrder = 1000, Size = UDim2.new(1, 0, 0, 44), Parent = panel })
+	end
 end
 
 local function recent(app: any, parent: Instance, profile: Types.Profile, order: number)
-	Common.section(parent, "Player history", order)
+	Common.section(parent, "Player History", order)
 	if #profile.history == 0 then
 		Common.empty(parent, "No matches yet", "The last 50 matches are listed here.", order + 1)
 		return
 	end
+	local function add(to: Instance, i: number)
+		local entry = profile.history[i]
+		local row = Kit.new("TextButton", {
+			Name = "Match",
+			Size = UDim2.new(1, 0, 0, 48),
+			BackgroundTransparency = 1,
+			LayoutOrder = i,
+			Parent = to,
+		})
+		Icons.draw(entry.game, 44, { Position = UDim2.fromOffset(0, 2), Parent = row })
+		local against = if entry.level then "CPU" else entry.opponent
+		local said = if entry.outcome == "win"
+			then `Won against {against}`
+			elseif entry.outcome == "loss" then `Lost to {against}`
+			else `Drew with {against}`
+		Kit.text(Games.name(entry.game), Theme.Size.Body, {
+			Position = UDim2.fromOffset(56, 2),
+			Size = UDim2.new(1, -112, 0, 20),
+			FontFace = Theme.Title,
+			Parent = row,
+		})
+		Kit.text(os.date("%d %b", entry.at) :: string, Theme.Size.Tag, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 4),
+			Size = UDim2.fromOffset(52, 16),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Theme = { TextColor3 = "quiet" },
+			Parent = row,
+		})
+		Kit.text(said, Theme.Size.Label, {
+			Name = "Said",
+			Position = UDim2.fromOffset(56, 26),
+			Size = UDim2.new(1, -56, 0, 20),
+			Theme = {
+				TextColor3 = if entry.outcome == "win"
+					then "good"
+					elseif entry.outcome == "loss" then "opp"
+					else "quiet",
+			},
+			Parent = row,
+		})
+		if entry.opponentId > 0 then
+			Common.tappable(row, function()
+				app.showProfile(entry.opponentId, entry.opponent)
+			end)
+		end
+	end
 	local panel = Common.panel(parent, 16, order + 1)
 	panel.Name = "RecentList"
-	local shown = 0
-	local more: TextButton
-	local function add(count: number)
-		for i = shown + 1, math.min(shown + count, #profile.history) do
-			local entry = profile.history[i]
-			local row = Kit.new("TextButton", {
-				Name = "Match",
-				Size = UDim2.new(1, 0, 0, 48),
-				BackgroundTransparency = 1,
-				LayoutOrder = i,
-				Parent = panel,
-			})
-			Icons.draw(entry.game, 44, { Position = UDim2.fromOffset(0, 2), Parent = row })
-			local against = if entry.level then "CPU" else entry.opponent
-			local said = if entry.outcome == "win"
-				then `Won against {against}`
-				elseif entry.outcome == "loss" then `Lost to {against}`
-				else `Drew with {against}`
-			Kit.text(Games.name(entry.game), Theme.Size.Body, {
-				Position = UDim2.fromOffset(56, 2),
-				Size = UDim2.new(1, -112, 0, 20),
-				FontFace = Theme.Title,
-				Parent = row,
-			})
-			Kit.text(os.date("%d %b", entry.at) :: string, Theme.Size.Tag, {
-				AnchorPoint = Vector2.new(1, 0),
-				Position = UDim2.new(1, 0, 0, 4),
-				Size = UDim2.fromOffset(52, 16),
-				TextXAlignment = Enum.TextXAlignment.Right,
-				Theme = { TextColor3 = "quiet" },
-				Parent = row,
-			})
-			Kit.text(said, Theme.Size.Label, {
-				Name = "Said",
-				Position = UDim2.fromOffset(56, 26),
-				Size = UDim2.new(1, -56, 0, 20),
-				Theme = {
-					TextColor3 = if entry.outcome == "win"
-						then "good"
-						elseif entry.outcome == "loss" then "opp"
-						else "quiet",
-				},
-				Parent = row,
-			})
-			if entry.opponentId > 0 then
-				Common.tappable(row, function()
-					app.showProfile(entry.opponentId, entry.opponent)
-				end)
-			end
-			shown = i
-		end
-		more.Visible = shown < #profile.history
+	for i = 1, math.min(FIRST, #profile.history) do
+		add(panel, i)
 	end
-	more = Common.button("Show more", "plain", function()
-		add(PAGE)
-	end, { LayoutOrder = 1000, Parent = panel })
-	add(FIRST)
+	if #profile.history > FIRST then
+		Common.button(`Show all ({#profile.history})`, "plain", function()
+			whole("HistoryAll", "Player History", #profile.history, add)
+		end, { Name = "RecentMore", LayoutOrder = 1000, Size = UDim2.new(1, 0, 0, 44), Parent = panel })
+	end
 end
 
 local function levelCard(app: any, parent: Instance, profile: Types.Profile, mine: boolean, order: number)
@@ -268,7 +227,8 @@ local function levelCard(app: any, parent: Instance, profile: Types.Profile, min
 		Theme = { TextColor3 = "quiet" },
 		Parent = card,
 	})
-	local buttons = Kit.group({ Size = UDim2.new(1, 0, 0, 44 + Theme.Edge), LayoutOrder = 4, Parent = card })
+	local buttons =
+		Kit.group({ Size = UDim2.new(1, 0, 0, 44 + Theme.Outline), LayoutOrder = 4, Parent = card })
 	if mine then
 		Common.button("Personalise", "plain", function()
 			Personalise.open(app)
@@ -296,7 +256,7 @@ local function matches(parent: Instance, stats: Types.Stats, mine: boolean, orde
 	local card = Common.panel(parent, 8, order)
 	card.Name = "AllMatches"
 	local head = Kit.group({ Size = UDim2.new(1, 0, 0, 26), LayoutOrder = 1, Parent = card })
-	Kit.text("All matches", Theme.Size.Heading, { Size = UDim2.new(1, -80, 1, 0), Parent = head })
+	Kit.text("All Matches", Theme.Size.Heading, { Size = UDim2.new(1, -80, 1, 0), Parent = head })
 	Kit.text(Common.number(stats.matches), Theme.Size.Heading, {
 		Name = "Total",
 		AnchorPoint = Vector2.new(1, 0),
@@ -342,7 +302,7 @@ local function matches(parent: Instance, stats: Types.Stats, mine: boolean, orde
 			})
 		end
 	end
-	block("Against people", "People", stats.people, stats.peopleRate, 2)
+	block("Against People", "People", stats.people, stats.peopleRate, 2)
 	if mine then
 		block("Against the CPU", "Cpu", stats.cpu, stats.cpuRate, 4)
 	end
@@ -352,7 +312,7 @@ end
 local function headToHead(parent: Instance, profile: Types.Profile, order: number)
 	local panel = Common.panel(parent, 8, order)
 	panel.Name = "HeadToHead"
-	Kit.text("Head to head", Theme.Size.Heading, {
+	Kit.text("Head to Head", Theme.Size.Heading, {
 		Size = UDim2.new(1, 0, 0, 26),
 		LayoutOrder = 0,
 		Parent = panel,
@@ -382,14 +342,8 @@ end
 
 local WIDTHS = { 560, 960, 1224 + 32 }
 
--- Fills `holder` for the width there is. `open` remembers which lists are unfolded.
-local function render(
-	app: any,
-	holder: Frame,
-	profile: Types.Profile,
-	mine: boolean,
-	open: { [string]: boolean }
-)
+-- Fills `holder` for the width there is.
+local function render(app: any, holder: Frame, profile: Types.Profile, mine: boolean)
 	local columns = mode()
 	local function cards(parent: Instance)
 		levelCard(app, parent, profile, mine, 1)
@@ -399,10 +353,7 @@ local function render(
 		end
 	end
 	local function lists(parent: Instance)
-		byGame(parent, profile, 6, open)
-		if mine then
-			practice(parent, profile, 8, open)
-		end
+		byGame(parent, profile, 6)
 	end
 
 	if columns == 1 then
@@ -441,7 +392,6 @@ end
 local function load(app: any, column: Frame, userId: number, maid: Maid.Maid, name: string?)
 	local mine = userId == Players.LocalPlayer.UserId
 	local content = maid:add(Maid.new())
-	local open: { [string]: boolean } = {}
 	local holder = group(column, 12, 2)
 	local last: Types.Profile? = nil
 	local limit = column:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
@@ -451,7 +401,7 @@ local function load(app: any, column: Frame, userId: number, maid: Maid.Maid, na
 		content:clean()
 		limit.MaxSize = Vector2.new(WIDTHS[mode()], math.huge)
 		local inner = content:add(group(holder, 16))
-		render(app, inner, profile, mine, open)
+		render(app, inner, profile, mine)
 	end
 
 	local drawn = mode()

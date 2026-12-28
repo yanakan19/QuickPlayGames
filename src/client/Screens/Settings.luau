@@ -89,7 +89,7 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 	switch(first, "Colour-blind symbols", "colourBlind", 6)
 
 	local second = Common.panel(right, 8, 2)
-	heading(second, "Who can invite me", 1)
+	heading(second, "Who Can Invite Me", 1)
 	Common.pills(
 		second,
 		{ "Everyone", "Friends", "Nobody" },
@@ -101,23 +101,18 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 	)
 	switch(second, "Show me on leaderboards", "leaderboards", 3)
 	switch(second, "Quick messages from opponents", "quickMessages", 4)
-	local again = line(second, "How to Play popups", 5, 132)
-	Common.button("Show again", "plain", function()
+	-- Off: it never opens by itself. Switched on again, every game shows it anew.
+	Common.switch(second, "How to Play popups", current().howTo ~= false, function(on)
 		local settings: any = table.clone(current() :: any)
-		settings.howToSeen = {}
-		Store.set("settings", settings)
-		task.spawn(function()
-			local reply = Net.call("Settings", { clearSeen = true })
-			app.toast(if reply.ok then "How to Play will show again." else reply.err or "Try again.")
-		end)
-	end, {
-		Name = "ShowAgain",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -Theme.Outline, 0, 0),
-		Size = UDim2.fromOffset(120, 44),
-		TextSize = Theme.Size.Body,
-		Parent = again,
-	})
+		settings.howTo = on
+		if on then
+			settings.howToSeen = {}
+		end
+		app.saveSettings(settings)
+		if on then
+			task.spawn(Net.call, "Settings", { clearSeen = true })
+		end
+	end, 5)
 
 	local third = Common.panel(right, 8, 3)
 	local news = line(third, `Version {WhatsNew.latest()}`, 1, 140)
