@@ -1,10 +1,12 @@
 // Rough timing preview of Miss a Cup, Part 1: drawn stand-ins, narration as captions.
-//   node docs/story/preview.js      (silent, 540x960, ends on the end screen)
+//   node docs/story/preview.js      (540x960, ends on the end screen; voiced if voice.py has run)
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const { chromium } = require("playwright");
 const addEnd = require("../art/video/endcard.js");
 const OUT = path.join(__dirname, "miss-a-cup-part1-preview.mp4"), FPS = 30;
 const lines = [...fs.readFileSync(path.join(__dirname, "EP01-video-prompts.md"), "utf8").matchAll(/reference only\): "(.*)"/g)].map((m) => m[1]);
+const voiceFile = path.join(__dirname, "narration.json");
+const voice = fs.existsSync(voiceFile) ? JSON.parse(fs.readFileSync(voiceFile, "utf8")) : null;
 const font = fs.readFileSync(path.join(__dirname, "../art/node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2")).toString("base64");
 
 const page = `<style>@font-face{font-family:L;src:url(data:font/woff2;base64,${font})}*{margin:0}body{width:540px;height:960px;overflow:hidden;font-family:L}</style><svg id="s" width="540" height="960" viewBox="0 0 540 960"></svg><script>
@@ -91,11 +93,18 @@ function captions(line, seconds) {
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "21", "-movflags", "+faststart", OUT], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, no) => ff.on("close", (c) => (c ? no(new Error("ffmpeg " + c)) : ok())));
-  let scene = 0, inScene = 0, t = 0;
+  // with a voice-over, each scene lasts exactly as long as its narration
+  if (voice) {
+    for (const s of shots) s[1] *= voice[s[0] - 1].seconds / length[s[0]];
+    voice.forEach((v, n) => (length[n + 1] = v.seconds));
+  }
+  let scene = 0, inScene = 0, t = 0, drawn = 0, due = 0;
   for (let i = 0; i < shots.length; i++) {
     if (shots[i][0] !== scene) (scene = shots[i][0]), (inScene = 0);
-    const caps = captions(lines[scene - 1], length[scene]);
-    const frames = Math.round(shots[i][1] * FPS);
+    const caps = voice ? voice[scene - 1].parts : captions(lines[scene - 1], length[scene]);
+    due += shots[i][1];
+    const frames = Math.round(due * FPS) - drawn; // no drift against the sound
+    drawn += frames;
     for (let f = 0; f < frames; f++) {
       const said = caps.filter((c) => c[0] <= inScene + f / FPS + 0.001).pop()[1];
       await tab.evaluate((a) => window.draw(...a), [i, f / frames, t, said]);
@@ -108,5 +117,12 @@ function captions(line, seconds) {
   await done;
   await browser.close();
   await addEnd(OUT, OUT);
+  if (voice) {
+    const silent = OUT.replace(".mp4", ".silent.mp4");
+    fs.renameSync(OUT, silent);
+    cp.execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(__dirname, "narration.wav"),
+      "-af", "loudnorm=I=-16:TP=-1.5,apad", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", OUT]);
+    fs.unlinkSync(silent);
+  }
   console.log(OUT);
 })().catch((e) => { console.error(e); process.exit(1); });
