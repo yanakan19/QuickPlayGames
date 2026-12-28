@@ -10,6 +10,7 @@ const FPS = 30, STEP = 1 / 30;
 
 const SPEC = String.raw`--!nocheck
 return function(t)
+	local STAGE = "__STAGE__"
 	local function boot()
 		local world = t.World.new({ pictures = true })
 		local server = world:startServer()
@@ -41,16 +42,82 @@ return function(t)
 		for _ = 1, math.floor(seconds / ${STEP}) do
 			world:advance(${STEP})
 			frames += 1
-			c:shot(string.format("g%04d", frames))
+			c:shot(string.format("%s%04d", STAGE, frames))
 		end
 	end
-	t.test("stills", function()
+	local function open(id, level)
 		local world, a = boot()
-		a:shot("s_home")
+		tap(world, a, "SeeAll", 1)
+		tap(world, a, id, 1)
+		if level then
+			tap(world, a, level, 0.5)
+			tap(world, a, "PlayCpu", 2.5)
+			clear(world, a)
+			world:advance(3)
+		end
+		return world, a
+	end
+	t.test("home", function()
+		local world, a = boot()
+		film(world, a, 1.6)
+		local scroll = a:find({ ClassName = "ScrollingFrame" })
+		for i = 1, 45 do
+			a:run(function()
+				scroll.CanvasPosition = Vector2.new(0, 300 * (1 - math.cos(i / 45 * math.pi)) / 2)
+			end)
+			film(world, a, ${STEP})
+		end
+		film(world, a, 1)
+	end)
+	t.test("popup", function()
+		local world, a = boot()
 		tap(world, a, "SeeAll", 1.5)
-		a:shot("s_all")
-		tap(world, a, "Chess", 1.5)
-		a:shot("s_popup")
+		film(world, a, 0.8)
+		local chess = a:find({ Name = "Chess", ClassName = "TextButton" })
+		a:reveal(chess)
+		film(world, a, 0.6)
+		a:tap(chess)
+		film(world, a, 1.2)
+		a:tap(a:find({ Name = "Hard", ClassName = "TextButton" }) or a:find({ Text = "Hard", ClassName = "TextButton" }))
+		film(world, a, 1)
+		a:tap(a:find({ Name = "PlayCpu", ClassName = "TextButton" }))
+		film(world, a, 1.2)
+	end)
+	t.test("four", function()
+		local world, a = open("FourInARow", "Medium")
+		film(world, a, 0.4)
+		for _, col in { 4, 3, 5, 2 } do
+			local f = a:find({ Name = "Column" .. col, ClassName = "TextButton" })
+			if f then
+				a:tap(f)
+			end
+			film(world, a, 1.7)
+		end
+	end)
+	t.test("chess", function()
+		local world, a = open("Chess", "Medium")
+		local board = a:find({ Name = "Chess" }):FindFirstChild("Board", true)
+		local function at(sq)
+			local f, r = string.byte(sq, 1) - 97, tonumber(string.sub(sq, 2))
+			local p, z = board.AbsolutePosition, board.AbsoluteSize
+			return p + Vector2.new((f + 0.5) * z.X / 8, (8 - r + 0.5) * z.Y / 8)
+		end
+		film(world, a, 0.4)
+		for _, m in { { "e2", "e4" }, { "g1", "f3" }, { "f1", "c4" } } do
+			a:drag({ at(m[1]), at(m[2]) }, 0.2)
+			film(world, a, 2)
+		end
+	end)
+	t.test("ttt", function()
+		local world, a = open("TicTacToe", "Medium")
+		film(world, a, 0.4)
+		for _, cell in { 5, 1, 3, 7, 9, 2 } do
+			local f = a:find({ Name = "Cell" .. cell, ClassName = "TextButton" })
+			if f then
+				a:tap(f)
+				film(world, a, 1.2)
+			end
+		end
 	end)
 	t.test("cup", function()
 		local world, a = boot()
@@ -90,9 +157,10 @@ return function(t)
 end
 `;
 
-function capture() {
-  const copy = path.join(WORK, "repo");
-  fs.rmSync(WORK, { recursive: true, force: true });
+const STAGES = ["home", "popup", "four", "chess", "ttt", "cup"];
+function capture(stage) {
+  const copy = path.join(WORK, stage);
+  fs.rmSync(copy, { recursive: true, force: true });
   for (const d of ["src", "tests", "tools", "docs/art/icons"]) {
     fs.cpSync(path.join(REPO, d), path.join(copy, d), {
       recursive: true, filter: (f) => !f.includes(`${path.sep}.out`) && !f.endsWith(".spec.luau"),
@@ -109,11 +177,18 @@ function capture() {
   };
   edit("deviceScaleFactor: 1", "deviceScaleFactor: 2");
   edit(" + btn(12, 44) + btn(64, 44)", "");
-  fs.writeFileSync(path.join(copy, "tests/sim/Trailer.spec.luau"), SPEC);
-  cp.execFileSync(path.join(copy, "tools/shot.sh"), ["/Trailer"], { stdio: ["ignore", "inherit", "inherit"] });
-  fs.mkdirSync(SHOTS, { recursive: true });
-  const from = path.join(copy, "tests/.out/shots");
-  for (const f of fs.readdirSync(from)) if (f.endsWith(".png")) fs.copyFileSync(path.join(from, f), path.join(SHOTS, f));
+  // only this stage's test
+  const spec = SPEC.replace("__STAGE__", stage).replace("return function(t)",
+    `return function(real)\n\tlocal t = setmetatable({ test = function(n, f) if n == "${stage}" then real.test(n, f) end end }, { __index = real })`);
+  fs.writeFileSync(path.join(copy, "tests/sim/Trailer.spec.luau"), spec);
+  return new Promise((ok, no) => cp.execFile(path.join(copy, "tools/shot.sh"), ["/Trailer"],
+    { maxBuffer: 1 << 28, env: { ...process.env, FREE: "1" } }, (e, out) => {
+      if (e) return no(new Error(stage + ": " + out.slice(-2000)));
+      const from = path.join(copy, "tests/.out/shots");
+      for (const f of fs.readdirSync(from)) if (f.endsWith(".png")) fs.copyFileSync(path.join(from, f), path.join(SHOTS, f));
+      console.log("captured", stage);
+      ok();
+    }));
 }
 
 const data = (file, type) => `data:${type};base64,` + fs.readFileSync(file).toString("base64");
@@ -125,27 +200,39 @@ h1{position:absolute;top:120px;left:60px;right:60px;font:400 76px/1.15 L}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:bottom}</style>
 <h1 id="h"></h1><div class="phone"><img id="s"></div>`;
 
-async function video(browser, out, frames, seconds, at) {
+// scenes: [title, frame files]. Each fades into the next, on the phone and the title.
+const FADE = 0.45;
+async function video(browser, out, scenes) {
   const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-  await tab.setContent(shell());
+  await tab.setContent(shell().replace('<img id="s">', '<img id="a"><img id="s">')
+    + "<style>.phone img{position:absolute;inset:0}h1 span{display:block}</style>");
   await tab.evaluate(() => document.fonts.ready);
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, no) => ff.on("close", (c) => (c ? no(new Error("ffmpeg " + c)) : ok())));
-  let last = "", jpg;
-  for (let i = 0; i < Math.round(seconds * FPS); i++) {
-    const [title, name] = at(i / FPS);
-    if (title + name !== last) {
-      last = title + name;
-      await tab.evaluate(async ({ title, src }) => {
-        document.getElementById("h").innerHTML = title;
-        const img = document.getElementById("s");
-        img.src = src;
-        await img.decode();
-      }, { title, src: data(path.join(SHOTS, name + ".png"), "image/png") });
-      jpg = await tab.screenshot({ type: "jpeg", quality: 93 });
+  const url = (name) => data(path.join(SHOTS, name + ".png"), "image/png");
+  let before = null, lastKey = "", jpg;
+  for (const [title, frames] of scenes) {
+    const count = frames.length;
+    for (let i = 0; i < count; i++) {
+      const k = before ? Math.min(1, (i + 1) / (FADE * FPS)) : 1;
+      const key = title + frames[i] + k;
+      if (key !== lastKey) {
+        lastKey = key;
+        await tab.evaluate(async ({ title, src, old, k }) => {
+          const h = document.getElementById("h"), s = document.getElementById("s"), a = document.getElementById("a");
+          h.innerHTML = title;
+          h.style.opacity = k;
+          if (s.getAttribute("src") !== src) { s.src = src; await s.decode(); }
+          if (old && a.getAttribute("src") !== old) { a.src = old; await a.decode(); }
+          a.style.display = old && k < 1 ? "block" : "none";
+          s.style.opacity = k;
+        }, { title, src: url(frames[i]), old: before && url(before), k });
+        jpg = await tab.screenshot({ type: "jpeg", quality: 93 });
+      }
+      if (!ff.stdin.write(jpg)) await new Promise((ok) => ff.stdin.once("drain", ok));
     }
-    if (!ff.stdin.write(jpg)) await new Promise((ok) => ff.stdin.once("drain", ok));
+    before = frames[count - 1];
   }
   ff.stdin.end();
   await done;
@@ -153,29 +240,29 @@ async function video(browser, out, frames, seconds, at) {
 }
 
 (async () => {
-  if (!fs.existsSync(SHOTS)) capture();
-  const shots = fs.readdirSync(SHOTS).filter((f) => /_g\d+\.png$|^g\d+\.png$/.test(f)).sort().map((f) => f.slice(0, -4));
-  const still = (name) => fs.readdirSync(SHOTS).find((f) => f.endsWith(name + ".png")).slice(0, -4);
+  {
+    fs.mkdirSync(SHOTS, { recursive: true });
+    const have = fs.readdirSync(SHOTS);
+    const queue = STAGES.filter((s) => !have.some((f) => f.includes(`${s}0001`)));
+    await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await capture(queue.shift()); }));
+  }
+  const all = fs.readdirSync(SHOTS).sort();
+  const of = (stage) => all.filter((f) => new RegExp(`(^|_)${stage}\\d{4}\\.png$`).test(f)).map((f) => f.slice(0, -4));
   const browser = await chromium.launch();
   const game = path.join(__dirname, "day1-gameplay.mp4"), diary = path.join(__dirname, "day1-diary.mp4");
-  await video(browser, game, shots, shots.length * STEP, (t) =>
-    [t < 4 ? "Can you clear all 10 cups?" : "Cup Pong<br>on your phone", shots[Math.min(shots.length - 1, Math.floor(t / STEP))]]);
-  const beats = [
-    [3.2, "My first Roblox game has <u>zero characters</u>", still("s_home")],
-    [3.4, "No running around.<br>You open it and pick a game", still("s_home")],
-    [3.4, "Small games, one screen each", still("s_all")],
-    [3.0, "Choose a level, press Play", still("s_popup")],
-    [3.4, "Built with AI help,<br>kept small on purpose", shots[Math.floor(shots.length / 2)]],
-    [3.0, "Which game should I add next?", still("s_all")],
-  ];
-  const length = beats.reduce((s, b) => s + b[0], 0);
-  await video(browser, diary, shots, length, (t) => {
-    let start = 0;
-    for (const [len, title, name] of beats) if (t < (start += len)) return [title, name];
-    return beats[beats.length - 1].slice(1);
-  });
+  const cup = of("cup"), half = Math.floor(cup.length / 2);
+  await video(browser, game, [["Can you clear all 10 cups?", cup.slice(0, 120)], ["Cup Pong<br>on your phone", cup.slice(120)]]);
+  const cut = (stage, seconds) => of(stage).slice(0, Math.round(seconds * FPS));
+  await video(browser, diary, [
+    ["My first Roblox game has <u>zero characters</u>", cut("home", 4.2)],
+    ["No running around.<br>Pick a game and play", cut("four", 4.6)],
+    ["Small games,<br>one screen each", cut("chess", 4.4)],
+    ["Choose a level,<br>press Play", cut("popup", 4.2)],
+    ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + 4 * FPS)],
+    ["Which game should<br>I add next?", cut("ttt", 4)],
+  ]);
   await browser.close();
   await addEnd(game, game);
   await addEnd(diary, diary);
-  console.log("done", shots.length, "frames");
+  console.log("done", all.length, "frames");
 })().catch((e) => { console.error(e); process.exit(1); });
