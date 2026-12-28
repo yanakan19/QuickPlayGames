@@ -7,7 +7,9 @@ const cp = require("child_process");
 const REPO = path.resolve(__dirname, "../../..");
 const WORK = path.resolve(process.argv[2] || path.join(os.tmpdir(), "quick-play-games-video"));
 const SHOTS = path.join(WORK, "shots"), KEYS = path.join(WORK, "keys");
-const OUT = path.join(__dirname, "trailer.mp4");
+const TALL = !!process.env.PORTRAIT; // 1080x1920 for phones
+const [W, H] = TALL ? [1080, 1920] : [1920, 1080];
+const OUT = path.join(__dirname, TALL ? "trailer-portrait.mp4" : "trailer.mp4");
 const { chromium } = require("playwright"); // installed globally (NODE_PATH)
 const FPS = 30;
 
@@ -16,7 +18,7 @@ return function(t)
 	local PHONE = Vector2.new(390, 844)
 	local PC = Vector2.new(1440, 810)
 	-- Only sheets that are uploaded in Ui/Images are drawn as pictures.
-	local OFF = { "games-3", "play-darts", "play-goal", "play-map", "play-sea", "shapes-1", "shapes-2" }
+	local OFF = { "play-shuffle" }
 
 	local function theme(world, c)
 		c:run(function()
@@ -60,6 +62,9 @@ return function(t)
 		tap(world, a, "SeeAll", 1)
 		tap(world, a, id, 1)
 		tap(world, a, button, 1.5)
+		if button ~= "Practice" then
+			tap(world, a, "PlayCpu", 1.5)
+		end
 		clear(world, a)
 		world:advance(4)
 		return world, a
@@ -262,6 +267,14 @@ figcaption{font:400 40px/1 title;margin-top:12px}
 .labelled .phone{height:774px;width:374px}
 .pc{width:1300px;height:731px;margin-top:48px}
 .pc img{width:100%;display:block}
+${TALL ? `html,body{width:1080px;height:1920px}
+h1{top:110px;font-size:84px}p{top:220px}
+.row{top:320px;height:1540px;flex-wrap:wrap;align-content:center;gap:28px}
+.phone{width:356px;height:736px}
+.row:has(figure:nth-child(2):last-child) .phone{width:494px;height:1020px}
+.row:has(.pc) .phone{width:400px!important;height:826px!important}
+.row:has(.pc) .pc{width:1000px;height:562px;margin-top:0}
+.labelled .phone{width:494px;height:1020px}` : ""}
 </style>` + scenes().map(([, title, sub, screens]) =>
     `<section><h1>${title}</h1><p>${sub}</p><div class="row${screens.includes("figcaption") ? " labelled" : ""}">${screens}</div></section>`).join("");
 }
@@ -271,7 +284,7 @@ figcaption{font:400 40px/1 title;margin-top:12px}
   fs.mkdirSync(KEYS, { recursive: true });
   const list = scenes(), total = list.reduce((s, x) => s + x[0], 0);
   const browser = await chromium.launch();
-  const p = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const p = await browser.newPage({ viewport: { width: W, height: H } });
   await p.setContent(page());
   await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
@@ -311,7 +324,7 @@ figcaption{font:400 40px/1 title;margin-top:12px}
     start += len;
   });
   cp.execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(KEYS, "key%d.png"),
-    "-vf", "scale=640:360,tile=2x4:padding=8:color=black", "-frames:v", "1", path.join(WORK, "contact-sheet.png")]);
+    "-vf", TALL ? "scale=360:640,tile=4x2:padding=8:color=black" : "scale=640:360,tile=2x4:padding=8:color=black", "-frames:v", "1", path.join(WORK, "contact-sheet.png")]);
   console.log(OUT, total + " s", (fs.statSync(OUT).size / 1e6).toFixed(1) + " MB");
 })().catch((e) => {
   console.error(e);
