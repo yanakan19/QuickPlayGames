@@ -6,7 +6,7 @@ const addEnd = require("./endcard.js");
 const REPO = path.resolve(__dirname, "../../..");
 const WORK = path.resolve(process.argv[2] || path.join(os.tmpdir(), "quick-play-games-day1"));
 const SHOTS = path.join(WORK, "shots");
-const FPS = 30, STEP = 1 / 12;
+const FPS = 30, STEP = 1 / 30;
 
 const SPEC = String.raw`--!nocheck
 return function(t)

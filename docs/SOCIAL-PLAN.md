@@ -33,7 +33,7 @@ Bios and every caption: [SOCIAL-CAPTIONS.md](SOCIAL-CAPTIONS.md). Use at most 5 
 
 - **Midday, gameplay:** 10 to 20 seconds of one game actually being played. One line of text on top.
 - **Evening, build diary:** 20 to 30 seconds about making it.
-- **Every video ends on the end screen:** game icon, "Quick Play Games", "Play now", "Link in bio".
+- **Every video ends on the end screen:** game icon, "Quick Play Games", "Play Now", "Link in Bio".
   Add it to any clip with `node docs/art/video/endcard.js in.mp4 out.mp4`.
 
 | Day | Midday: gameplay | Evening: build diary |

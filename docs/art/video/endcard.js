@@ -1,4 +1,4 @@
-// The end screen every video finishes on: the game's icon and name, "Play now", "Link in bio".
+// The end screen every video finishes on: the game's icon and name, "Play Now", "Link in Bio".
 //   node docs/art/video/endcard.js in.mp4 out.mp4      (any size; silent)
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const { chromium } = require("playwright");
@@ -19,8 +19,8 @@ async function card(browser, W, H, out) {
 body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#e4dcfb;color:#231545;font-family:L;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 div{margin-top:${36 * u}px}img{width:${(H > W ? 560 : 440) * u}px;border-radius:22%;box-shadow:0 ${18 * u}px ${40 * u}px rgba(35,21,69,.3)}</style>
 <img id="a" src="${icon}"><div id="b" style="font-size:${104 * u}px">Quick Play Games</div>
-<div id="c" style="font-size:${88 * u}px;background:#5b34c9;color:#fff;padding:${18 * u}px ${70 * u}px;border-radius:${80 * u}px">Play now</div>
-<div id="d" style="font-size:${62 * u}px;color:#5b34c9">Link in bio</div>`);
+<div id="c" style="font-size:${88 * u}px;background:#5b34c9;color:#fff;padding:${18 * u}px ${70 * u}px;border-radius:${80 * u}px">Play Now</div>
+<div id="d" style="font-size:${62 * u}px;color:#5b34c9">Link in Bio</div>`);
   await tab.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", out], { stdio: ["pipe", "inherit", "inherit"] });
