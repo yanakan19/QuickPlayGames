@@ -99,27 +99,6 @@ function Levels.open(xp: number, from: GuiObject?)
 	local still = Motion.reduced()
 	Common.popup("Levels", "Levels", function(content)
 		local height = math.clamp(Layout.size().Y - 400, 120, 440)
-		-- How XP is earned, with the amounts the server pays.
-		local earn = Kit.group({
-			Name = "Earning",
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = Enum.AutomaticSize.Y,
-			LayoutOrder = 1,
-			Parent = content,
-		}, { Kit.stack("y", Theme.Gap.xs) })
-		for i, words in
-			{
-				`Real players: {Xp.FINISH} XP a game, {Xp.FINISH + Xp.WIN} for a win, +{Xp.FIRST_OF_DAY} for the day's first`,
-				`Half after {Xp.SAME_OPPONENT_FULL} games a day with the same person`,
-				Xp.soloLine(),
-				`Nothing for leaving, or a game under {Xp.MIN_MATCH_SECONDS} seconds`,
-			}
-		do
-			Common.centered(words, Theme.Size.Tag, if i == 1 then "good" else "quiet", {
-				LayoutOrder = i,
-				Parent = earn,
-			})
-		end
 		-- One group, so it can fade in instead of moving.
 		local group = Kit.new("CanvasGroup", {
 			Size = UDim2.new(1, 0, 0, height + 94),

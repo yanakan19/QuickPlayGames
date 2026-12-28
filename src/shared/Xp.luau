@@ -26,14 +26,11 @@ function Xp.progress(xp: number): (number, number, number)
 	return level, left, Xp.cost(level)
 end
 
--- The same, in the words shown on screen. "Up to": a short, abandoned or often
+-- The same, in the words shown in Settings. "Up to": a short, abandoned or often
 -- repeated match pays less.
-function Xp.peopleLine(): string
-	return `Real players: up to {Xp.FINISH + Xp.WIN} XP a game`
-end
-
-function Xp.soloLine(): string
-	return `CPU and practice: {Xp.CPU} XP, {Xp.CPU_DAILY_CAP} a day at most`
+function Xp.howLine(): string
+	return `XP: real players give up to {Xp.FINISH + Xp.WIN} a game, and {Xp.FIRST_OF_DAY} more for the day's first. `
+		.. `CPU and practice give {Xp.CPU}, up to {Xp.CPU_DAILY_CAP} a day.`
 end
 
 return Xp

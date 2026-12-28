@@ -212,8 +212,8 @@ local games: { Types.GameInfo } = {
 		best = "high",
 		unit = "points",
 		howTo = {
-			"The emojis spell out a word or phrase.",
-			"Type or pick the answer before they do.",
+			"The emojis stand for a word, phrase or place.",
+			"Pick what they mean from four answers.",
 			"Quick right answers score more.",
 		},
 	},
@@ -401,7 +401,7 @@ local games: { Types.GameInfo } = {
 		howTo = {
 			"Wait for green, then tap as fast as you can.",
 			"Tap too early and you lose the round.",
-			"First to three rounds wins.",
+			"Win most of the rounds, usually three of five.",
 		},
 	},
 	{
@@ -479,11 +479,11 @@ local games: { Types.GameInfo } = {
 		blurb = "Guess it letter by letter",
 		solo = true,
 		best = "high",
-		unit = "points",
+		unit = "solved",
 		howTo = {
 			"Guess the hidden word one letter at a time.",
 			"Every wrong letter pops a balloon.",
-			"Solve words before the balloons run out.",
+			"Solve the most words in two minutes.",
 		},
 	},
 	{
@@ -545,7 +545,11 @@ local games: { Types.GameInfo } = {
 		name = "Memory Match",
 		category = "brain",
 		blurb = "Find the pairs",
-		howTo = { "Turn over two cards to find a pair." },
+		howTo = {
+			"Tap two cards to turn them over.",
+			"A matching pair is yours, and you go again.",
+			"No match? They turn back, so remember them. Most pairs wins.",
+		},
 	},
 	{
 		id = "Minesweeper",

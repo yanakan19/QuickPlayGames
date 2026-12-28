@@ -193,13 +193,6 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		Theme = { TextColor3 = "quiet" },
 		Parent = who,
 	})
-	Kit.text(Xp.peopleLine(), 12, {
-		Name = "PeopleXp",
-		Position = UDim2.fromOffset(0, 58),
-		Size = UDim2.new(1, 0, 0, 16),
-		Theme = { TextColor3 = "good" },
-		Parent = who,
-	})
 	maid:add(Store.watch("profile", function(profile)
 		named:clean()
 		local name = if profile then profile.name else Players.LocalPlayer.DisplayName
@@ -266,24 +259,24 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		if wide then
 			-- Narrower windows put the buttons under the greeting.
 			local under = pageWidth() < 1100
-			local y = if under then 82 else 0
+			local y = if under then 66 else 0
 			local function at(button: GuiObject, x: number, width: number)
 				button.Position = if under then UDim2.fromOffset(x, y) else UDim2.new(1, x - 808, 0, 0)
 				button.Size = UDim2.fromOffset(width, 52)
 			end
-			head.Size = UDim2.new(1, 0, 0, y + if under then 58 else 74)
-			who.Size = UDim2.new(1, if under then 0 else -820, 0, 74)
+			head.Size = UDim2.new(1, 0, 0, y + 58)
+			who.Size = UDim2.new(1, if under then 0 else -820, 0, 58)
 			at(quick, 0, 240)
 			at(party, 252, 176)
 			at(join, 440, 176)
 			at(invite, 628, 176)
 		else
-			head.Size = UDim2.new(1, 0, 0, 82 + 52 * 3 + 16 * 2 + Theme.Outline)
-			who.Size = UDim2.new(1, 0, 0, 74)
-			quick.Position, quick.Size = UDim2.fromOffset(0, 82), UDim2.new(1, 0, 0, 52)
-			party.Position, party.Size = UDim2.fromOffset(0, 150), UDim2.new(1, 0, 0, 52)
-			join.Position, join.Size = UDim2.fromOffset(0, 218), UDim2.new(0.5, -6, 0, 52)
-			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, 218), UDim2.new(0.5, -6, 0, 52)
+			head.Size = UDim2.new(1, 0, 0, 66 + 52 * 3 + 16 * 2 + Theme.Outline)
+			who.Size = UDim2.new(1, 0, 0, 58)
+			quick.Position, quick.Size = UDim2.fromOffset(0, 66), UDim2.new(1, 0, 0, 52)
+			party.Position, party.Size = UDim2.fromOffset(0, 134), UDim2.new(1, 0, 0, 52)
+			join.Position, join.Size = UDim2.fromOffset(0, 202), UDim2.new(0.5, -6, 0, 52)
+			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, 202), UDim2.new(0.5, -6, 0, 52)
 		end
 		draw()
 	end))

@@ -278,15 +278,6 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 		local fill = experience(content, ending.xp, 5)
 		fill(not context.xpShown)
 		context.xpShown = true
-		if not session.online then
-			Common.centered(
-				Xp.peopleLine(),
-				14,
-				"good",
-				{ Name = "PeopleXp", LayoutOrder = 6, Parent = content }
-			)
-		end
-
 		local note: TextLabel? = nil
 		local gone: Frame? = nil
 		if session.online then

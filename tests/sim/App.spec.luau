@@ -100,7 +100,7 @@ return function(t)
 		for _, s in c:findAll({ ClassName = "ScrollingFrame" }) do
 			scroll = s
 		end
-		scroll.CanvasPosition = Vector2.new(0, 4000)
+		scroll.CanvasPosition = Vector2.new(0, 0)
 		world:advance(0.3)
 		tap(world, c, name)
 		tap(world, c, "Play")

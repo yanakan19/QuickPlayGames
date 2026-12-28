@@ -13,7 +13,6 @@ local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Settings = require(game:GetService("ReplicatedStorage").Shared.Settings)
-local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
 local LEVELS = { "Easy", "Medium", "Hard" }
 -- What a game's length is counted in, where it is not "Games".
@@ -40,6 +39,8 @@ local COUNTED = {
 	Anagrams = "Rounds",
 	NameThemAll = "Categories",
 	Sudoku = "Grid: 4x4, 6x6 or 9x9",
+	MemoryMatch = "Pairs",
+	ReactionDuel = "Rounds",
 	ElementSymbols = "Questions",
 	Shuffleboard = "First to",
 	Basketball = "Balls each",
@@ -259,14 +260,6 @@ function GamePage.open(app: any, gameId: string)
 				app.play("friend", id)
 			end
 			sheet.primary = friend
-			add(
-				Common.centered(
-					Xp.peopleLine(),
-					12,
-					"good",
-					{ Name = "PeopleXp", LayoutOrder = 4, Parent = body }
-				)
-			)
 			add(Common.button("Play a Friend", "brand", friend, {
 				Name = "Play a friend",
 				LayoutOrder = 5,
@@ -305,19 +298,6 @@ function GamePage.open(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
-			-- On a short phone the levels' heading says it instead.
-			local levels = Games.hasCpu(id) and id ~= "TwentyOne"
-			if (Games.solo(id) or Games.hasCpu(id)) and not (short and levels) then
-				add(
-					Common.centered(
-						Xp.soloLine(),
-						12,
-						"quiet",
-						{ Name = "SoloXp", LayoutOrder = 7, Parent = body }
-					)
-				)
-			end
-
 			if Games.solo(id) then
 				add(Common.button("Practise", "plain", function()
 					app.play("practice", id)
@@ -332,15 +312,11 @@ function GamePage.open(app: any, gameId: string)
 					local box = add(
 						Kit.group({ Size = UDim2.new(1, 0, 0, 80 + tall), LayoutOrder = 8, Parent = body })
 					)
-					Kit.text(
-						if short then Xp.soloLine() else "Practise against the CPU",
-						if short then 12 else 14,
-						{
-							Size = UDim2.new(1, 0, 0, 18),
-							Theme = { TextColor3 = "quiet" },
-							Parent = box,
-						}
-					)
+					Kit.text("Practise against the CPU", 14, {
+						Size = UDim2.new(1, 0, 0, 18),
+						Theme = { TextColor3 = "quiet" },
+						Parent = box,
+					})
 					-- Choosing a level only selects it; Play starts.
 					Common.pills(box, LEVELS, chosenLevels[id] or 2, function(i)
 						chosenLevels[id] = i

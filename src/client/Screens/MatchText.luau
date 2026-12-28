@@ -41,11 +41,11 @@ local PLAIN = {
 	["first to target"] = "Reached the target score",
 	["out of rounds"] = "Most points after 30 rounds",
 	bolts = "Most bolts finished",
-	-- reason MemoryMatch
 	["no moves"] = "No moves left",
 	["all taken"] = "Every piece taken",
 	["forty moves"] = "Forty moves with no jump or crown",
 	discs = "Most discs wins",
+	pairs = "Most pairs wins",
 	baskets = "Most baskets",
 	top = "Reached the top",
 	highest = "Climbed highest",
@@ -53,19 +53,20 @@ local PLAIN = {
 	tens = "More tens breaks the tie",
 	level = "Level on points and tens",
 	-- reason EmojiRiddles
-	-- reason MysteryAnimal
+	animals = "Most points wins",
 	-- reason WordBits
 	-- reason WordCross
-	-- reason WordRescue
 	["field cleared"] = "Cleared the field first",
 	["most cleared"] = "Cleared the most",
+	["most words"] = "Most words solved",
+	["fewest wrong"] = "Level on words: fewer wrong letters wins",
 	["pushed off"] = "Knocked off the ice",
 	["all off"] = "Everyone fell off",
 	["most pucks"] = "Most pucks left",
 	["level pucks"] = "Level on pucks",
 	goals = "First to seven",
-	-- reason ReactionDuel
 	stones = "Most stones wins",
+	goes = "All five goes taken",
 	toppled = "The tower came down",
 	tiles = "Most tiles wins",
 	checkmate = "Checkmate",

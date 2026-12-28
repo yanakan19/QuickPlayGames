@@ -12,7 +12,6 @@ local Store = require(script.Parent.Parent.Core.Store)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Theme = require(script.Parent.Parent.Ui.Theme)
-local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
 local LEVELS = { "Easy", "Medium", "Hard" }
 
@@ -134,14 +133,6 @@ function Sheets.changeOpponent(app: any, gameId: string)
 			local function quick()
 				app.play("find", id)
 			end
-			add(
-				Common.centered(
-					Xp.peopleLine(),
-					12,
-					"good",
-					{ Name = "PeopleXp", LayoutOrder = 0, Parent = body }
-				)
-			)
 			sheet.primary = quick
 			local find = add(
 				Common.button("", "primary", quick, { Name = "FindOpponent", LayoutOrder = 1, Parent = body })

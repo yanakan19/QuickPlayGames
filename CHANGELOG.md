@@ -2,6 +2,16 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.6: Full House
+
+28 December 2026
+
+- New: Checkers, Reversi, Mancala and Minesweeper Race
+- New: Reaction Duel and Memory Match
+- New: Emoji Riddles, Mystery Animal and Word Rescue
+- Game names are easier to read
+- Cleaner menus: XP is explained in Settings
+
 ## 1.5: Smoother Play
 
 28 December 2026

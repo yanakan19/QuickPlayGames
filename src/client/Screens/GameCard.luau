@@ -11,12 +11,28 @@ local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
 local GameCard = {}
 
--- What a card needs besides its width and its picture.
-local TEXT = 98 -- the name, then up to two lines under it
+-- Every name is the same size. A long one takes two lines, so every card keeps
+-- room for two and a shorter name sits in the middle of it: icons, names and the
+-- lines under them then line up along a row.
+local NAME_Y = 22 -- under the picture's height
+local NAME = math.ceil(Theme.Size.Body * 1.25) * 2
+local BLURB_Y = NAME_Y + NAME + 2
+-- What a card needs besides its width and its picture: the name, then up to two
+-- lines under it.
+local TEXT = BLURB_Y + math.ceil(Theme.Size.Label * 1.3) * 2 + 8
 
--- A long name is set smaller, so it is never cut short on a narrow card.
-local function nameSize(name: string): number
-	return if #name >= 19 then Theme.Size.Tag elseif #name >= 15 then Theme.Size.Label else Theme.Size.Body
+local function title(card: Instance, name: string, icon: number, fade: number, color: string)
+	Kit.text(name, Theme.Size.Body, {
+		Name = "Game",
+		Position = UDim2.fromOffset(Theme.Gap.xs, icon + NAME_Y),
+		Size = UDim2.new(1, -Theme.Gap.s, 0, NAME),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = true,
+		FontFace = Theme.Title,
+		Theme = { TextColor3 = color },
+		TextTransparency = fade,
+		Parent = card,
+	})
 end
 
 function GameCard.height(icon: number): number
@@ -100,19 +116,17 @@ function GameCard.new(
 		Position = UDim2.new(0.5, 0, 0, Theme.Gap.l),
 		Parent = card,
 	})
-	local function line(text: string, size: number, y: number, props: Kit.Props, rows: number?)
-		props.Position = UDim2.fromOffset(Theme.Gap.xs, y)
-		props.Size = UDim2.new(1, -Theme.Gap.s, 0, math.ceil(size * 1.3) * (rows or 1))
-		props.TextXAlignment = Enum.TextXAlignment.Center
-		props.Parent = card
-		Kit.text(text, size, props)
-	end
-	line(info.name, nameSize(info.name), icon + 28, { FontFace = Theme.Title })
-	line(info.blurb, Theme.Size.Label, icon + 52, {
-		Theme = { TextColor3 = "quiet" },
-		TextWrapped = true,
+	title(card, info.name, icon, 0, "text")
+	Kit.text(info.blurb, Theme.Size.Label, {
+		Name = "Blurb",
+		Position = UDim2.fromOffset(Theme.Gap.xs, icon + BLURB_Y),
+		Size = UDim2.new(1, -Theme.Gap.s, 0, math.ceil(Theme.Size.Label * 1.3) * 2),
+		TextXAlignment = Enum.TextXAlignment.Center,
 		TextYAlignment = Enum.TextYAlignment.Top,
-	}, 2)
+		TextWrapped = true,
+		Theme = { TextColor3 = "quiet" },
+		Parent = card,
+	})
 	GameCard.star(app, info.id, maid, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.fromScale(1, 0),
@@ -146,8 +160,8 @@ function GameCard.soon(info: Types.GameInfo, width: number, icon: number, parent
 		})
 	end
 	line("Mark", "?", Theme.Size.Display, Theme.Gap.l + icon // 2 - 26, 0.6)
-	line("Game", info.name, nameSize(info.name), icon + 28, 0.35)
-	line("Soon", "Coming soon", Theme.Size.Label, icon + 53, 0.2)
+	title(card, info.name, icon, 0.35, "onBrand")
+	line("Soon", "Coming soon", Theme.Size.Label, icon + BLURB_Y, 0.2)
 	return card
 end
 

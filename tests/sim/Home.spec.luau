@@ -190,6 +190,56 @@ return function(t)
 		t.ok(a:find({ Name = "Find a match" }), "back on the picker")
 	end)
 
+	local TABLET = Vector2.new(834, 1112)
+	for _, size in { { "small", Vector2.new(320, 568) }, { "tablet", TABLET }, { "pc", PC } } do
+		t.test(`every game name is one size and lines up, {size[1]}`, function()
+			local world, _, a = boot(size[2])
+			-- Every card built on the screen that is showing.
+			local function check(where: string)
+				a:shot(`names-{size[1]}-{where}`)
+				local heights, lines, count = {}, {}, 0
+				for _, label in a.player.PlayerGui:GetDescendants() do
+					local card = label.Parent
+					if
+						label.Name ~= "Game"
+						or not label:IsA("TextLabel")
+						or not card:FindFirstChild("Star")
+					then
+						continue
+					end
+					count += 1
+					local name = `{where}: {label.Text}`
+					t.eq(label.TextSize, 16, name)
+					t.ok(label.TextFits, `{name} is cut short`)
+					local blurb = card:FindFirstChild("Blurb")
+					t.ok(blurb.TextFits, `{name}: its line is cut short`)
+					heights[label.AbsoluteSize.Y] = true
+					lines[blurb.AbsolutePosition.Y - label.AbsolutePosition.Y] = true
+					t.ok(
+						blurb.AbsolutePosition.Y + blurb.AbsoluteSize.Y
+							<= card.AbsolutePosition.Y + card.AbsoluteSize.Y,
+						`{name} runs off its card`
+					)
+				end
+				t.ok(count > 4, `{where}: only {count} cards`)
+				for what, seen in { name = heights, line = lines } do
+					local n = 0
+					for _ in seen do
+						n += 1
+					end
+					t.eq(n, 1, `{where}: {what} places differ`)
+				end
+			end
+			check("home")
+			tap(world, a, "SeeAll")
+			check("all")
+			-- The long ones take two lines.
+			a:type(a:find({ Name = "Search" }), "tic")
+			world:advance(1)
+			check("search")
+		end)
+	end
+
 	for _, size in { { "phone", PHONE }, { "pc", PC }, { "big", BIG } } do
 		for _, look in { "dark", "light" } do
 			t.test(`icon pictures on {size[1]} {look}`, function()

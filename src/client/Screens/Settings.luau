@@ -5,6 +5,7 @@ local Leaderboard = require(script.Parent.Leaderboard)
 local Prices = require(script.Parent.Prices)
 local Reset = require(script.Parent.Reset)
 local WhatsNew = require(script.Parent.WhatsNew)
+local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 local Layout = require(script.Parent.Parent.Core.Layout)
 local Net = require(script.Parent.Parent.Core.Net)
 local Store = require(script.Parent.Parent.Core.Store)
@@ -113,6 +114,14 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 			task.spawn(Net.call, "Settings", { clearSeen = true })
 		end
 	end, 5)
+	-- The one place that says how XP is earned.
+	heading(second, "How to Play", 6)
+	Common.lines(
+		Xp.howLine(),
+		Theme.Size.Label,
+		"text",
+		{ Name = "XpInfo", LayoutOrder = 7, Parent = second }
+	)
 
 	local third = Common.panel(right, 8, 3)
 	local news = line(third, `Version {WhatsNew.latest()}`, 1, 140)

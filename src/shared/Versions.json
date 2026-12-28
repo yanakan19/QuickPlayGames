@@ -1,5 +1,17 @@
 [
 	{
+		"version": "1.6",
+		"date": "28 December 2026",
+		"title": "Full House",
+		"notes": [
+			"New: Checkers, Reversi, Mancala and Minesweeper Race",
+			"New: Reaction Duel and Memory Match",
+			"New: Emoji Riddles, Mystery Animal and Word Rescue",
+			"Game names are easier to read",
+			"Cleaner menus: XP is explained in Settings"
+		]
+	},
+	{
 		"version": "1.5",
 		"date": "28 December 2026",
 		"title": "Smoother Play",

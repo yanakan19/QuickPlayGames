@@ -12,8 +12,10 @@ t.test("a real person's game pays far more than the computer", function()
 end)
 
 t.test("the words shown say what is paid", function()
-	t.eq(Xp.peopleLine(), "Real players: up to 60 XP a game")
-	t.eq(Xp.soloLine(), "CPU and practice: 5 XP, 100 a day at most")
+	t.eq(
+		Xp.howLine(),
+		"XP: real players give up to 60 a game, and 25 more for the day's first. CPU and practice give 5, up to 100 a day."
+	)
 end)
 
 t.test("nothing sold gives XP", function()

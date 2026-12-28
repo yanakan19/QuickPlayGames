@@ -32,18 +32,17 @@ return function(t)
 		{ "Basketball" },
 		{ "TowerClimb" },
 		{ "ColourSort" },
-		-- group MemoryMatch
+		{ "MemoryMatch", "ReactionDuel" },
 		{ "Checkers" },
 		{ "Reversi" },
 		{ "Archery", "Knockout" },
-		-- group EmojiRiddles
-		-- group MysteryAnimal
+		{ "EmojiRiddles" },
+		{ "MysteryAnimal" },
 		{ "WordBits" },
 		{ "WordCross" },
-		-- group WordRescue
+		{ "WordRescue" },
 		{ "Minesweeper" },
 		{ "AirHockey", "BlockTower" },
-		-- group ReactionDuel
 		{ "Mancala" },
 	}
 
@@ -178,7 +177,7 @@ return function(t)
 		end
 
 		-- The home screen behind the match is counted too, and grows with each new game.
-		t.ok(sizes[#IDS] < 3600, "the screen keeps growing: " .. table.concat(sizes, " "))
+		t.ok(sizes[#IDS] < 4500, "the screen keeps growing: " .. table.concat(sizes, " "))
 		print("instances on screen after each match: " .. table.concat(sizes, " "))
 
 		for _, seen in { "1You", "1Opponent", "2You", "2Opponent" } do
