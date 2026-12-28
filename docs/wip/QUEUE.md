@@ -1,6 +1,6 @@
 # Work queue (26 December 2026)
 
-Rules from the owner: **one Sonnet agent at a time** (usage is tight). Carry on after a usage limit. Unfinished work is in `ui.patch` and `fix.patch` here; both apply to commit 1d8076a (`git apply`). Common rules: RULES.md.
+Rules from the owner: **at most two Sonnet agents at a time** (owner, 28 December). Carry on after a usage limit. Unfinished work is in `ui.patch` and `fix.patch` here; both apply to commit 1d8076a (`git apply`). Common rules: RULES.md.
 
 ## 1. Games (DONE, merged in e9c57ce; full check run after)
 In order: Air Hockey (puck visibly slides and hits), Tank Duel (shots seen firing and landing), Knockout (same check as Air Hockey), Cup Pong flick and Aim (slower shots, visible re-rack, clock not charged), Penalty Shootout (kick, dive, goal or save animations).
@@ -16,7 +16,7 @@ In order: Air Hockey (puck visibly slides and hits), Tank Duel (shots seen firin
 - More XP for live games against real people, written where relevant; never sold.
 - CPU picture: a robot face (drawn, coral). Real players' Roblox headshots on their side, blue/coral ring.
 
-## 3. New games, after 1 and 2
+## 3. New games (running now beside the UI, worktree w/new)
 Shuffleboard and Word Bits (resume docs/paused patches), then Basketball and Tower Climb (new: need catalogue and icons).
 
 ## 4. Then
