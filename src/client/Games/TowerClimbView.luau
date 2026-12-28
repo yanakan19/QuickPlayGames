@@ -334,7 +334,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		local scale = math.min(size.X / WIDE, (size.Y - BUTTONS) / TALL)
 		local w, h = math.floor(scale * WIDE), math.floor(scale * TALL)
-		local y = math.max(0, (size.Y - h - BUTTONS) // 2)
+		-- Centre what is drawn: the top 4 units are bare and the buttons end at 52.
+		local y = math.floor((size.Y - h - 52 - 4 * scale) / 2)
 		field.Size = UDim2.fromOffset(w, h)
 		field.Position = UDim2.fromOffset(size.X // 2, y)
 		local wide = math.min(size.X - 8, math.max(w, 300))
