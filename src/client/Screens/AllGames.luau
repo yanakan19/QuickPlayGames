@@ -19,7 +19,7 @@ local GROUP_NAMES = { "All", "Board", "Brain", "Arcade" }
 
 local AllGames = {}
 
-function AllGames.open(app: any, group: string?, sort: string?)
+function AllGames.open(app: any, group: string?, sort: string?, typing: boolean?)
 	Router.push("AllGames", "side", function(screen)
 		local column = Common.page(screen.frame, Layout.PAGE + Theme.Gap.l * 2, 16)
 		Common.titleBar(column, "All Games", screen.close, 1)
@@ -55,7 +55,7 @@ function AllGames.open(app: any, group: string?, sort: string?)
 		end
 		local search = Kit.new("TextBox", {
 			Name = "Search",
-			PlaceholderText = "Search games",
+			PlaceholderText = "Search for a Game",
 			Position = UDim2.fromOffset(40, 0),
 			Size = UDim2.new(1, -52, 1, 0),
 			BackgroundTransparency = 1,
@@ -203,6 +203,9 @@ function AllGames.open(app: any, group: string?, sort: string?)
 			query = string.lower((string.gsub(search.Text, "^%s*(.-)%s*$", "%1")))
 			refresh()
 		end))
+		if typing then
+			search:CaptureFocus()
+		end
 		-- A new favourite moves up only in the Favourites order.
 		screen.maid:add(Store.watch("profile", function()
 			if chosenSort == "favourites" then

@@ -12,7 +12,7 @@ local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 
-local PHONE_BAR = 75
+local PHONE_BAR = 68
 local WIDE_BAR = 84
 local NAMES = { "Play", "Social", "Profile", "Settings" }
 
@@ -21,12 +21,13 @@ local Shell = {}
 export type Shell = { frame: Frame, show: (name: string) -> (), current: () -> string }
 
 -- Small tab pictures made of frames, on a 20 px grid. `hole` is the colour behind.
-local function glyph(name: string, ink: Theme.Token, hole: Theme.Token): GuiObject
-	local picture = Icons.ui(string.lower(name), 20, ink)
+local function glyph(name: string, ink: Theme.Token, hole: Theme.Token, size: number): GuiObject
+	local picture = Icons.ui(string.lower(name), size, ink)
 	if picture then
 		return picture
 	end
 	local root = Kit.group({ Size = UDim2.fromOffset(20, 20) })
+	Kit.new("UIScale", { Scale = size / 20, Parent = root })
 	local function part(
 		x: number,
 		y: number,
@@ -125,7 +126,7 @@ function Shell.build(parent: Frame, app: any): Shell
 					{ Kit.stack("x", 8, Enum.HorizontalAlignment.Center) }
 				)
 				local ink: Theme.Token = if on then "onAccent" else "text"
-				local icon = glyph(name, ink, if on then "accent" else "card")
+				local icon = glyph(name, ink, if on then "accent" else "card", 20)
 				icon.LayoutOrder = 1
 				icon.Parent = row
 				Kit.text(name, 20, {
@@ -143,27 +144,21 @@ function Shell.build(parent: Frame, app: any): Shell
 					Size = UDim2.new(1 / #NAMES, 0, 1, -3),
 					Parent = bar,
 				}))
+				-- Icons only; the button's name says what each one is.
 				local pill = Kit.new("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0),
-					Position = UDim2.new(0.5, 0, 0, 9),
-					Size = UDim2.fromOffset(56, 32),
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Size = UDim2.fromOffset(68, 48),
 					Corner = 1,
 					BackgroundTransparency = if on then 0 else 1,
 					Theme = { BackgroundColor3 = "accent" },
 					Parent = button,
 				})
-				local icon = glyph(name, if on then "onAccent" else "quiet", if on then "accent" else "card")
+				local icon =
+					glyph(name, if on then "onAccent" else "quiet", if on then "accent" else "card", 32)
 				icon.AnchorPoint = Vector2.new(0.5, 0.5)
 				icon.Position = UDim2.fromScale(0.5, 0.5)
 				icon.Parent = pill
-				Kit.text(name, 12, {
-					Position = UDim2.fromOffset(0, 45),
-					Size = UDim2.new(1, 0, 0, 18),
-					TextXAlignment = Enum.TextXAlignment.Center,
-					FontFace = Theme.Bold,
-					Theme = { TextColor3 = if on then "text" else "quiet" },
-					Parent = button,
-				})
 				Common.tappable(button, function()
 					show(name)
 				end)

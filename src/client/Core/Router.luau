@@ -205,9 +205,12 @@ function Router.sheet(
 	local this = { name = name, frame = holder, maid = Maid.new(), alive = true } :: Screen
 	local entered = false
 
+	-- What the popup's header needs above the list, once there is one.
+	local above = 0
+
 	local function target(): (UDim2, UDim2)
 		local area = Layout.size()
-		local height = list.AbsoluteContentSize.Y + 44
+		local height = above + list.AbsoluteContentSize.Y + (if above > 0 then 32 else 44)
 		if Layout.wide() or centred then
 			local width = if centred then math.min(480, area.X - 32) else 460
 			height = math.min(height, area.Y - 40 - kept)
@@ -227,7 +230,7 @@ function Router.sheet(
 			Motion.to(panel, seconds, { Position = position, Size = size })
 		end
 		-- Keep the scrolled area clear of the overhang.
-		scroll.Size = UDim2.new(1, 0, 1, if Layout.wide() or centred then 0 else -24)
+		scroll.Size = UDim2.new(1, 0, 1, (if Layout.wide() or centred then 0 else -24) - above)
 	end
 
 	function this.close()
@@ -260,6 +263,20 @@ function Router.sheet(
 
 	sheet = this
 	build(content, this)
+	-- A header (title and close button) stays put; only what is under it scrolls.
+	for _, child in content:GetChildren() do
+		if child:IsA("Frame") and child:GetAttribute("Head") then
+			local tall = child.Size.Y.Offset
+			above = 16 + tall + 4
+			child.Position = UDim2.fromOffset(20, 16)
+			child.Size = UDim2.new(1, -40, 0, tall)
+			child.Parent = panel
+			scroll.Position = UDim2.fromOffset(0, above)
+			local padding = content:FindFirstChildOfClass("UIPadding") :: UIPadding
+			padding.PaddingTop = UDim.new(0, 8)
+			break
+		end
+	end
 	replace = function()
 		if entered then
 			place(0.18)

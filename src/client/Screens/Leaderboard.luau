@@ -148,27 +148,51 @@ local function pickGame(chosen: (string) -> ())
 	end)
 end
 
+local SPLIT = 23 -- between two groups of filters side by side
+local TALL = 36 -- a filter
+
 function Screen.build(parent: Frame, app: any, maid: Maid.Maid, oneRow: boolean)
 	local column = Kit.group({
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0),
 		Parent = parent,
 	}, { Kit.new("UISizeConstraint", { MaxSize = Vector2.new(if oneRow then 800 else WIDTH, math.huge) }) })
-	-- Rows of filters, 12 showing between them; or the three side by side.
-	local step = 44 + Common.apart(Theme.Gap.m)
-	local function place(row: number, from: number, share: number): (UDim2, UDim2)
-		if oneRow then
-			local inside = 32 + 2 * Common.apart(Theme.Gap.s)
-			return UDim2.new(from, 16 + math.round(from * (2 * Common.apart(Theme.Gap.s) - inside)), 0, 3),
-				UDim2.new(share, -math.round(share * inside), 0, 44)
+	-- Small filters, centred and only as wide as their words: a row each, or all
+	-- three side by side.
+	local SCOPE_NAMES, PERIOD_NAMES = { "Friends", "Everyone" }, { "Today", "This Week", "All Time" }
+	local step = TALL + Common.apart(Theme.Gap.s)
+	local widths =
+		{ Common.smallWidth(SCOPE_NAMES), Common.smallWidth(PERIOD_NAMES), if oneRow then 160 else 200 }
+	local total = widths[1] + widths[2] + widths[3] + 2 * SPLIT
+	local function place(row: number): (UDim2, UDim2)
+		local size = UDim2.fromOffset(widths[row + 1], TALL)
+		if not oneRow then
+			return UDim2.new(0.5, -widths[row + 1] // 2, 0, 3 + row * step), size
 		end
-		return UDim2.fromOffset(16, 3 + row * step), UDim2.new(1, -32, 0, 44)
+		local before = -total // 2
+		for i = 1, row do
+			before += widths[i] + SPLIT
+		end
+		return UDim2.new(0.5, before, 0, 3), size
 	end
-	local function controls(row: number, from: number, share: number): Frame
-		local position, size = place(row, from, share)
+	local function controls(row: number): Frame
+		local position, size = place(row)
 		return Kit.group({ Position = position, Size = size, Parent = column })
 	end
-	local top = if oneRow then 44 + Common.apart(Theme.Gap.m) else 3 * step
+	-- Side by side, a line between each two groups keeps them apart.
+	if oneRow then
+		for i = 1, 2 do
+			local position = place(i)
+			Kit.new("Frame", {
+				Name = "Divider" .. i,
+				Position = position + UDim2.fromOffset(-(SPLIT + 3) // 2, 4),
+				Size = UDim2.fromOffset(3, TALL - 8),
+				Theme = { BackgroundColor3 = "line" },
+				Parent = column,
+			})
+		end
+	end
+	local top = if oneRow then step else 3 * step
 	local list = Kit.new("ScrollingFrame", {
 		Position = UDim2.fromOffset(0, top),
 		Size = UDim2.new(1, 0, 1, -top - ROW - 24),
@@ -271,19 +295,19 @@ function Screen.build(parent: Frame, app: any, maid: Maid.Maid, oneRow: boolean)
 		end))
 	end
 
-	Common.pills(controls(0, 0, 0.3), { "Friends", "Everyone" }, scope, function(i)
+	Common.pills(controls(0), SCOPE_NAMES, scope, function(i)
 		scope = i
 		load()
-	end)
-	Common.pills(controls(1, 0.3, 0.45), { "Today", "This Week", "All Time" }, period, function(i)
+	end, nil, nil, true)
+	Common.pills(controls(1), PERIOD_NAMES, period, function(i)
 		period = i
 		load()
-	end)
+	end, nil, nil, true)
 	local function title(): string
 		return if board == "all" then "All Games" else Games.title(board)
 	end
 	local choose: TextButton
-	local boardPosition, boardSize = place(2, 0.75, 0.25)
+	local boardPosition, boardSize = place(2)
 	choose = Common.button(title(), "plain", function()
 		pickGame(function(id)
 			board = id
@@ -294,7 +318,8 @@ function Screen.build(parent: Frame, app: any, maid: Maid.Maid, oneRow: boolean)
 		Name = "Board",
 		Position = boardPosition,
 		Size = boardSize,
-		TextSize = Theme.Size.Body,
+		TextSize = Theme.Size.Label,
+		TextTruncate = Enum.TextTruncate.AtEnd,
 		Parent = column,
 	})
 	-- A small "v" to say there is a list.

@@ -23,6 +23,7 @@ Images.sheets = {
 	["play-pool"] = "rbxassetid://97892681549085",
 	["play-sea"] = "rbxassetid://105274657637288",
 	["play-soil"] = "rbxassetid://72642912571088", -- Tank Duel's ground, a tile that repeats (play-tanks.js)
+	["welcome"] = "", -- What's New's banner, 4 : 1 (welcome.png)
 	["play-tanks"] = "rbxassetid://105553696282050",
 	["shapes-1"] = "rbxassetid://119325753099998", -- Country Shapes' outlines: 4 x 4 cells of 256 px (shapes.js)
 	["shapes-2"] = "rbxassetid://71585037491006",

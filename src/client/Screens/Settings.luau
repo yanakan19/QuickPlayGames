@@ -1,12 +1,12 @@
 --!strict
 -- The Settings tab. Every change works at once and is saved.
 local Common = require(script.Parent.Common)
+local GameGuide = require(script.Parent.GameGuide)
 local Leaderboard = require(script.Parent.Leaderboard)
 local Prices = require(script.Parent.Prices)
 local Reset = require(script.Parent.Reset)
 local SoundControls = require(script.Parent.SoundControls)
 local WhatsNew = require(script.Parent.WhatsNew)
-local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 local Layout = require(script.Parent.Parent.Core.Layout)
 local Net = require(script.Parent.Parent.Core.Net)
 local Store = require(script.Parent.Parent.Core.Store)
@@ -87,8 +87,8 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 	end)
 	SoundControls(first, 3)
 	switch(first, "Vibration", "haptics", 4)
-	switch(first, "Less movement", "lessMovement", 5)
-	switch(first, "Colour-blind symbols", "colourBlind", 6)
+	switch(first, "Less Movement", "lessMovement", 5)
+	switch(first, "Colour-Blind Symbols", "colourBlind", 6)
 
 	local second = Common.panel(right, 8, 2)
 	heading(second, "Who Can Invite Me", 1)
@@ -101,10 +101,10 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 		end,
 		{ LayoutOrder = 2 }
 	)
-	switch(second, "Show me on leaderboards", "leaderboards", 3)
-	switch(second, "Quick messages from opponents", "quickMessages", 4)
+	switch(second, "Show Me on Leaderboards", "leaderboards", 3)
+	switch(second, "Quick Messages from Opponents", "quickMessages", 4)
 	-- Off: it never opens by itself. Switched on again, every game shows it anew.
-	Common.switch(second, "How to Play popups", current().howTo ~= false, function(on)
+	Common.switch(second, "How to Play Popups", current().howTo ~= false, function(on)
 		local settings: any = table.clone(current() :: any)
 		settings.howTo = on
 		if on then
@@ -115,16 +115,32 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 			task.spawn(Net.call, "Settings", { clearSeen = true })
 		end
 	end, 5)
-	-- The one place that says how XP is earned.
-	heading(second, "How to Play", 6)
-	Common.lines(
-		Xp.howLine(),
-		Theme.Size.Label,
-		"text",
-		{ Name = "XpInfo", LayoutOrder = 7, Parent = second }
-	)
+	local guide =
+		Kit.group({ Size = UDim2.new(1, 0, 0, 48 + Theme.Outline * 2), LayoutOrder = 6, Parent = second })
+	Common.button("Game Guide", "soft", GameGuide.open, {
+		Name = "GameGuide",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, Theme.Outline),
+		Size = UDim2.fromOffset(220, 48),
+		Parent = guide,
+	})
 
-	local third = Common.panel(right, 8, 3)
+	-- Wide: under both columns, in the middle of the page.
+	local under: Instance = right
+	if wide then
+		under = Kit.group({
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			LayoutOrder = 1,
+			Parent = column,
+		})
+	end
+	local third = Common.panel(under, 8, 3)
+	if wide then
+		third.AnchorPoint = Vector2.new(0.5, 0)
+		third.Position = UDim2.fromScale(0.5, 0)
+		third.Size = UDim2.new(0.5, -Common.apart(Theme.Gap.l) / 2, 0, 0)
+	end
 	local news = line(third, `Version {WhatsNew.latest()}`, 1, 140)
 	Common.button("What's New", "plain", function()
 		WhatsNew.open()

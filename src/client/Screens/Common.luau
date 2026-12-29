@@ -127,6 +127,41 @@ function Common.backButton(onClick: () -> (), props: Kit.Props?): TextButton
 	return button
 end
 
+-- A header in a page's column is taken out of the scrolling list, so that it and
+-- its button stay put while the page under it moves.
+local function pin(column: Instance, row: Frame)
+	local scroll = column.Parent
+	if not scroll or not scroll:IsA("ScrollingFrame") then
+		return
+	end
+	local screen = scroll.Parent :: Instance
+	local padding = column:FindFirstChildOfClass("UIPadding") :: UIPadding
+	local limit = column:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
+	local top = padding.PaddingTop.Offset
+	local tall = top + row.Size.Y.Offset + Theme.Outline
+	local head = Kit.group({
+		Name = "Header",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.new(1, 0, 0, tall),
+		Parent = screen,
+	}, { Kit.pad(16, 0) })
+	local width = Kit.new("UISizeConstraint", { MaxSize = limit.MaxSize, Parent = head })
+	limit:GetPropertyChangedSignal("MaxSize"):Connect(function()
+		width.MaxSize = limit.MaxSize
+	end)
+	local below = Kit.group({
+		Name = "Below",
+		Position = UDim2.fromOffset(0, tall),
+		Size = UDim2.new(1, 0, 1, -tall),
+		Parent = screen,
+	})
+	padding.PaddingTop = UDim.new(0, Theme.Gap.s)
+	scroll.Parent = below
+	row.Position = UDim2.fromOffset(0, top)
+	row.Parent = head
+end
+
 function Common.header(parent: Instance, title: string, onBack: () -> (), order: number?): Frame
 	local row = Kit.group({ Size = UDim2.new(1, 0, 0, 48), LayoutOrder = order or 0, Parent = parent })
 	Common.backButton(onBack, { Position = UDim2.fromOffset(0, 2), Parent = row })
@@ -136,6 +171,7 @@ function Common.header(parent: Instance, title: string, onBack: () -> (), order:
 		TextXAlignment = CENTER,
 		Parent = row,
 	})
+	pin(parent, row)
 	return row
 end
 
@@ -540,25 +576,37 @@ function Common.nameTag(
 	return row, label
 end
 
+-- How wide a row of small pills is, for those who place it.
+function Common.smallWidth(labels: { string }): number
+	local width = BETWEEN * (#labels - 1)
+	for _, label in labels do
+		width += #label * 7 + 20
+	end
+	return width
+end
+
 -- Separate outlined choices: sort, group, rounds, CPU level. `compact` sizes each to
--- its words; otherwise they share the width. Returns a function that moves the highlight.
+-- its words, and `small` does so lower and in smaller words, for filters under tabs; otherwise they share the width. Returns a function that moves the highlight.
 function Common.pills(
 	parent: Instance,
 	labels: { string },
 	selected: number?,
 	onPick: (number) -> (),
 	props: Kit.Props?,
-	compact: boolean?
+	compact: boolean?,
+	small: boolean?
 ): (number) -> ()
+	compact = compact or small
+	local tall = if small then 36 else 44
 	local weights, total, width = {}, 0, 0
 	for i, label in labels do
 		weights[i] = #label + 4
 		total += weights[i]
-		width += #label * 9 + 32
+		width += if small then #label * 7 + 20 else #label * 9 + 32
 	end
 	local all: Kit.Props = {
 		Size = if compact
-			then UDim2.fromOffset(width + BETWEEN * (#labels - 1), 44)
+			then UDim2.fromOffset(width + BETWEEN * (#labels - 1), tall)
 			else UDim2.new(1, 0, 0, 44),
 		Parent = parent,
 	}
@@ -582,7 +630,7 @@ function Common.pills(
 			Name = label,
 			Text = label,
 			-- A long word sharing a narrow row is set a size down.
-			TextSize = if long then Theme.Size.Label else Theme.Size.Body,
+			TextSize = if long or small then Theme.Size.Label else Theme.Size.Body,
 			FontFace = Theme.Title,
 			Corner = Theme.Corner.button,
 			Theme = { BackgroundColor3 = "card", TextColor3 = "text" },
@@ -590,8 +638,9 @@ function Common.pills(
 		})
 		if compact then
 			button.Position = UDim2.fromOffset(before, 0)
-			button.Size = UDim2.fromOffset(#label * 9 + 32, 44)
-			before += #label * 9 + 32 + BETWEEN
+			local own = if small then #label * 7 + 20 else #label * 9 + 32
+			button.Size = UDim2.fromOffset(own, tall)
+			before += own + BETWEEN
 		else
 			button.Position = UDim2.new(before / total, (i - 1) * BETWEEN - before / total * gaps, 0, 0)
 			button.Size = UDim2.new(weights[i] / total, -weights[i] / total * gaps, 1, 0)
@@ -623,6 +672,7 @@ function Common.titleBar(
 		Size = UDim2.new(1, -62 - (right or 0), 1, 0),
 		Parent = row,
 	})
+	pin(parent, row)
 	return row
 end
 
@@ -677,6 +727,7 @@ function Common.popup(
 )
 	Router.sheet(name, function(content, sheet)
 		local head = Kit.group({ Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 0, Parent = content })
+		head:SetAttribute("Head", true)
 		Kit.text(title, Theme.Size.Title, {
 			Size = UDim2.new(1, -52, 1, 0),
 			Parent = head,

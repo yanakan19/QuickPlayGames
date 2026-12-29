@@ -186,6 +186,7 @@ function GamePage.open(app: any, gameId: string)
 		local picture = if short then 48 else 96
 		local tall = if short then 44 else 52
 		local top = Kit.group({ Size = UDim2.new(1, 0, 0, picture), LayoutOrder = 1, Parent = content })
+		top:SetAttribute("Head", true)
 		Icons.draw(base, picture, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.fromScale(0.5, 0),
@@ -219,13 +220,14 @@ function GamePage.open(app: any, gameId: string)
 			Common.centered(info.blurb, 14, "quiet", { LayoutOrder = 3, Parent = content })
 		end
 
+		local between = if short then 8 else 16
 		local body = Kit.group({
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			LayoutOrder = 5,
 			Parent = content,
 		}, {
-			Kit.stack("y", if short then 8 else 16, Enum.HorizontalAlignment.Center),
+			Kit.stack("y", between, Enum.HorizontalAlignment.Center),
 			Kit.pad(Theme.Gap.xs),
 		})
 		local drawn = sheet.maid:add(Maid.new())
@@ -299,7 +301,7 @@ function GamePage.open(app: any, gameId: string)
 			end))
 
 			if Games.solo(id) then
-				add(Common.button("Practise", "plain", function()
+				add(Common.button("Practice", "plain", function()
 					app.play("practice", id)
 				end, { Name = "Practice", LayoutOrder = 8, Parent = body }))
 			elseif Games.hasCpu(id) then
@@ -309,10 +311,12 @@ function GamePage.open(app: any, gameId: string)
 						app.play("cpu", id, "medium")
 					end, { Name = "Medium", LayoutOrder = 8, Parent = body }))
 				else
+					-- Play sits as far under the levels as the buttons above are apart.
+					local y = 26 + 44 + between
 					local box = add(
-						Kit.group({ Size = UDim2.new(1, 0, 0, 86 + tall), LayoutOrder = 8, Parent = body })
+						Kit.group({ Size = UDim2.new(1, 0, 0, y + tall), LayoutOrder = 8, Parent = body })
 					)
-					Kit.text("Practise against the CPU", 14, {
+					Kit.text("Practice against the CPU", 14, {
 						Size = UDim2.new(1, 0, 0, 18),
 						Theme = { TextColor3 = "quiet" },
 						Parent = box,
@@ -325,7 +329,7 @@ function GamePage.open(app: any, gameId: string)
 						app.play("cpu", id, string.lower(LEVELS[chosenLevels[id] or 2]))
 					end, {
 						Name = "PlayCpu",
-						Position = UDim2.fromOffset(0, 82),
+						Position = UDim2.fromOffset(0, y),
 						Size = UDim2.new(1, 0, 0, tall),
 						Parent = box,
 					})

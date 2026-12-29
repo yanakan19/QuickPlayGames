@@ -153,7 +153,7 @@ return function(t)
 
 				tap(world, c, "Settings", 2)
 				seen("settings")
-				local row = c:find({ Name = "How to Play popups" })
+				local row = c:find({ Name = "How to Play Popups" })
 				c:reveal(row)
 				c:tap(row)
 				world:advance(0.5)

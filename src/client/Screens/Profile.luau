@@ -20,7 +20,7 @@ local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 
 local FIRST = 5 -- matches listed before "Show all"
-local TOP = 3 -- games listed before "Show all"
+local TOP = 5 -- games listed before "Show all"
 local SIDE = 1100 -- from this width the three parts sit side by side
 
 local Profile = {}
@@ -51,8 +51,15 @@ local function group(parent: Instance, gap: number, order: number?, props: Kit.P
 end
 
 -- An icon, a name and up to two lines under it.
-local function line(parent: Instance, gameId: string, order: number, detail: string, best: string?): Frame
-	local height = if best then 64 else 48
+local function line(
+	parent: Instance,
+	gameId: string,
+	order: number,
+	detail: string,
+	best: string?,
+	even: boolean?
+): Frame
+	local height = if best or even then 64 else 48
 	local row = Kit.group({ Size = UDim2.new(1, 0, 0, height), LayoutOrder = order, Parent = parent })
 	Icons.draw(gameId, 44, { Position = UDim2.fromOffset(0, 2), Parent = row })
 	local function text(value: string, y: number, size: number, token: Theme.Token): TextLabel
@@ -93,11 +100,12 @@ local function whole(name: string, title: string, count: number, add: (parent: F
 	end)
 end
 
-local function byGame(parent: Instance, profile: Types.Profile, order: number)
+-- `even`: beside Player History, so both cards have rows of one height.
+local function byGame(parent: Instance, profile: Types.Profile, order: number, even: boolean)
 	local stats = profile.stats
-	Common.section(parent, "Games", order)
+	Common.section(parent, "Game Statistics", order)
 	if next(stats.games) == nil then
-		Common.empty(parent, "No records yet", "Play someone and it shows up here.", order + 1)
+		Common.empty(parent, "No records yet", "Play someone and it shows up here.", order + 1).Name = "Card"
 		return
 	end
 	-- The most played first.
@@ -123,31 +131,32 @@ local function byGame(parent: Instance, profile: Types.Profile, order: number)
 		if Common.played(split.cpu) > 0 then
 			table.insert(parts, `CPU {split.cpu.w} - {split.cpu.l}`)
 		end
-		line(to, id, at, table.concat(parts, " · "), best(profile, id))
+		line(to, id, at, table.concat(parts, " · "), best(profile, id), even and to.Name == "ByGame")
 	end
-	local panel = Common.panel(parent, 16, order + 1)
+	local panel = Common.panel(parent, if even then 8 else 16, order + 1)
 	panel.Name = "ByGame"
 	for i = 1, math.min(TOP, #list) do
 		add(panel, i)
 	end
 	if #list > TOP then
 		Common.button(`Show all ({#list})`, "plain", function()
-			whole("GamesAll", "Games", #list, add)
+			whole("GamesAll", "Game Statistics", #list, add)
 		end, { Name = "ByGameMore", LayoutOrder = 1000, Size = UDim2.new(1, 0, 0, 44), Parent = panel })
 	end
 end
 
-local function recent(app: any, parent: Instance, profile: Types.Profile, order: number)
+local function recent(app: any, parent: Instance, profile: Types.Profile, order: number, even: boolean)
 	Common.section(parent, "Player History", order)
 	if #profile.history == 0 then
-		Common.empty(parent, "No matches yet", "The last 50 matches are listed here.", order + 1)
+		Common.empty(parent, "No matches yet", "The last 50 matches are listed here.", order + 1).Name =
+			"Card"
 		return
 	end
 	local function add(to: Instance, i: number)
 		local entry = profile.history[i]
 		local row = Kit.new("TextButton", {
 			Name = "Match",
-			Size = UDim2.new(1, 0, 0, 48),
+			Size = UDim2.new(1, 0, 0, if even and to.Name == "RecentList" then 64 else 48),
 			BackgroundTransparency = 1,
 			LayoutOrder = i,
 			Parent = to,
@@ -190,7 +199,7 @@ local function recent(app: any, parent: Instance, profile: Types.Profile, order:
 			end)
 		end
 	end
-	local panel = Common.panel(parent, 16, order + 1)
+	local panel = Common.panel(parent, if even then 8 else 16, order + 1)
 	panel.Name = "RecentList"
 	for i = 1, math.min(FIRST, #profile.history) do
 		add(panel, i)
@@ -342,6 +351,25 @@ end
 
 local WIDTHS = { 560, 960, 1224 + 32 }
 
+-- Keeps the two list cards as tall as each other, however little is in one.
+local function level(a: GuiObject, b: GuiObject)
+	local least = {}
+	for _, card in { a, b } do
+		table.insert(least, Kit.new("UISizeConstraint", { Parent = card }))
+	end
+	local function match()
+		local tall = math.max(a.AbsoluteSize.Y, b.AbsoluteSize.Y)
+		for _, limit in least do
+			if limit.MinSize.Y < tall then
+				limit.MinSize = Vector2.new(0, tall)
+			end
+		end
+	end
+	a:GetPropertyChangedSignal("AbsoluteSize"):Connect(match)
+	b:GetPropertyChangedSignal("AbsoluteSize"):Connect(match)
+	match()
+end
+
 -- Fills `holder` for the width there is.
 local function render(app: any, holder: Frame, profile: Types.Profile, mine: boolean)
 	local columns = mode()
@@ -353,13 +381,13 @@ local function render(app: any, holder: Frame, profile: Types.Profile, mine: boo
 		end
 	end
 	local function lists(parent: Instance)
-		byGame(parent, profile, 6)
+		byGame(parent, profile, 6, columns == 3)
 	end
 
 	if columns == 1 then
 		local column = group(holder, Common.apart(Theme.Gap.l))
 		cards(column)
-		recent(app, column, profile, 4)
+		recent(app, column, profile, 4, false)
 		lists(column)
 		return
 	end
@@ -385,8 +413,13 @@ local function render(app: any, holder: Frame, profile: Types.Profile, mine: boo
 		before += share
 	end
 	cards(places[1])
-	recent(app, places[2], profile, 4)
+	recent(app, places[2], profile, 4, columns == 3)
 	lists(places[columns])
+	if columns == 3 then
+		local history = places[2]:FindFirstChild("RecentList") or places[2]:FindFirstChild("Card")
+		local records = places[3]:FindFirstChild("ByGame") or places[3]:FindFirstChild("Card")
+		level(history :: GuiObject, records :: GuiObject)
+	end
 end
 
 local function load(app: any, column: Frame, userId: number, maid: Maid.Maid, name: string?)

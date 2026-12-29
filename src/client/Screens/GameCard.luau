@@ -161,7 +161,7 @@ function GameCard.soon(info: Types.GameInfo, width: number, icon: number, parent
 	end
 	line("Mark", "?", Theme.Size.Display, Theme.Gap.l + icon // 2 - 26, 0.6)
 	title(card, info.name, icon, 0.35, "onBrand")
-	line("Soon", "Coming soon", Theme.Size.Label, icon + BLURB_Y, 0.2)
+	line("Soon", "Coming Soon", Theme.Size.Label, icon + BLURB_Y, 0.2)
 	return card
 end
 

@@ -109,6 +109,7 @@ function HowTo.open(gameId: string): Router.Screen
 	local lines: { string } = if info then info.howTo else {}
 	return Router.sheet("HowTo", function(content, sheet)
 		local head = Kit.group({ Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 0, Parent = content })
+		head:SetAttribute("Head", true)
 		Kit.text("How to Play", Theme.Size.Title, { Size = UDim2.new(1, -52, 1, 0), Parent = head })
 		HowTo.close(head, sheet.close)
 		local pictures = LINES[gameId] or {}

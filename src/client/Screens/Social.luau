@@ -14,6 +14,7 @@ local KEEP = 60 -- seconds a friend's flairs are kept
 local WIDTH = 560
 local SIDE = 1100 -- from this width friends and leaderboard sit side by side
 local FRIENDS = 440 -- the friends pane there
+local MAIN = 52 -- the height of the two main tabs
 
 local Screen = {}
 
@@ -157,11 +158,26 @@ local function sideBySide(parent: Frame, app: any, maid: Maid.Maid)
 		Size = UDim2.new(1, -32, 1, -16),
 		Parent = parent,
 	}, { Kit.new("UISizeConstraint", { MaxSize = Vector2.new(1224, math.huge) }) }))
-	local friends = Kit.group({ Name = "Friends", Size = UDim2.new(0, FRIENDS, 1, 0), Parent = both })
+	-- The two halves are headed as large, as the tabs are on narrower screens.
+	for i, title in { "Friends", "Leaderboard" } do
+		Common.centered(title, Theme.Size.Title, nil, {
+			Position = if i == 1 then UDim2.new() else UDim2.fromOffset(FRIENDS + Theme.Gap.l, 0),
+			Size = if i == 1
+				then UDim2.fromOffset(FRIENDS, 40)
+				else UDim2.new(1, -FRIENDS - Theme.Gap.l, 0, 40),
+			Parent = both,
+		})
+	end
+	local friends = Kit.group({
+		Name = "Friends",
+		Position = UDim2.fromOffset(0, 48),
+		Size = UDim2.new(0, FRIENDS, 1, -48),
+		Parent = both,
+	})
 	local board = Kit.group({
 		Name = "Board",
-		Position = UDim2.fromOffset(FRIENDS + Theme.Gap.l, 0),
-		Size = UDim2.new(1, -FRIENDS - Theme.Gap.l, 1, 0),
+		Position = UDim2.fromOffset(FRIENDS + Theme.Gap.l, 48),
+		Size = UDim2.new(1, -FRIENDS - Theme.Gap.l, 1, -48),
 		Parent = both,
 	})
 	friendsView(friends, app, maid)
@@ -172,13 +188,13 @@ local function tabbed(parent: Frame, app: any, maid: Maid.Maid)
 	local top = maid:add(Kit.group({
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, Theme.Gap.m),
-		Size = UDim2.new(1, -32, 0, 44),
+		Size = UDim2.new(1, -32, 0, MAIN),
 		Parent = parent,
 	}, { Kit.new("UISizeConstraint", { MaxSize = Vector2.new(WIDTH - 32, math.huge) }) }))
 	-- 12 show between the tabs and what is under them.
 	local body = maid:add(Kit.group({
-		Position = UDim2.fromOffset(0, 71),
-		Size = UDim2.new(1, 0, 1, -71),
+		Position = UDim2.fromOffset(0, MAIN + 27),
+		Size = UDim2.new(1, 0, 1, -MAIN - 27),
 		ClipsDescendants = true,
 		Parent = parent,
 	}))
@@ -193,7 +209,13 @@ local function tabbed(parent: Frame, app: any, maid: Maid.Maid)
 			Leaderboard.build(holder, app, inner, false)
 		end
 	end
-	Common.pills(top, { "Friends", "Leaderboard" }, page, show)
+	-- The two main tabs: one size of words, larger than anything under them.
+	Common.pills(top, { "Friends", "Leaderboard" }, page, show, { Size = UDim2.fromScale(1, 1) })
+	for _, button in top:GetDescendants() do
+		if button:IsA("TextButton") then
+			button.TextSize = Theme.Size.Heading
+		end
+	end
 	show(page)
 end
 

@@ -809,8 +809,8 @@ function app.openGame(gameId: string)
 	GamePage.open(app, gameId)
 end
 
-function app.allGames(group: string?, sort: string?)
-	AllGames.open(app, group, sort)
+function app.allGames(group: string?, sort: string?, typing: boolean?)
+	AllGames.open(app, group, sort, typing)
 end
 
 -- The star answers at once and goes back if the server says no.

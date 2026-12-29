@@ -86,12 +86,12 @@ function Search.open(app: any, gameIds: { string }, since: number): Search
 			Parent = card,
 		}, { Kit.stack("y", 8), Kit.pad(Theme.Gap.xs) })
 		Common.centered(
-			if solo then "Nobody yet. Practise instead?" else "Nobody yet. Play the CPU instead?",
+			if solo then "Nobody yet. Practice instead?" else "Nobody yet. Play the CPU instead?",
 			16,
 			nil,
 			{ LayoutOrder = 1, Parent = offer }
 		)
-		Common.button(if solo then "Practise" else "Play the CPU", "plain", function()
+		Common.button(if solo then "Practice" else "Play the CPU", "plain", function()
 			app.cancelQueue()
 			app.playCpu(gameIds[1], "medium")
 		end, { Name = "PlayCpuInstead", LayoutOrder = 2, Parent = offer })

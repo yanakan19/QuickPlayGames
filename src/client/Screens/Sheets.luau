@@ -50,6 +50,7 @@ local FRIENDS = 3 -- shown under "Friends Online"
 -- A popup's title with a close button at its right.
 local function titled(content: Frame, title: string, sheet: Router.Screen)
 	local head = Kit.group({ Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 0, Parent = content })
+	head:SetAttribute("Head", true)
 	Kit.text(title, 28, { Size = UDim2.new(1, -52, 1, 0), Parent = head })
 	HowTo.close(head, sheet.close)
 end

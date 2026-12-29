@@ -123,7 +123,7 @@ return function(t)
 		end
 	end
 
-	t.test("three most played, then all; head to head only once you have played", function()
+	t.test("five most played, then all; head to head only once you have played", function()
 		local world, server, c, out = boot(Vector2.new(320, 568))
 		local other = server:join({ UserId = 7, Name = "Sam", viewport = PHONE })
 		world:advance(3)
@@ -132,6 +132,7 @@ return function(t)
 			data.games.Darts = { w = 1, l = 0, d = 0, streak = 0, bestStreak = 1 }
 			data.games.Pool = { w = 40, l = 1, d = 0, streak = 0, bestStreak = 1 }
 			data.games.Filler = { w = 2, l = 0, d = 0, streak = 0, bestStreak = 1 }
+			data.games.Reversi = { w = 0, l = 1, d = 0, streak = 0, bestStreak = 0 }
 			local day = math.floor(os.time() / 86400)
 			for i, id in { "Game2048", "StackUp", "Sudoku", "Backwords" } do
 				data.marks[id .. "/practice"] = { all = 10, today = 10, day = day, n = i }
@@ -150,13 +151,13 @@ return function(t)
 			table.sort(list)
 			return list
 		end
-		t.eq(rows("ByGame"), { "8 Ball Pool", "Chess", "Mini Golf" })
+		t.eq(rows("ByGame"), { "8 Ball Pool", "Chess", "Darts", "Filler", "Mini Golf" })
 		t.ok(not c:find({ Name = "Practice" }), "no practice section")
 		t.ok(out.data.marks["Game2048/practice"], "the bests are kept")
-		t.eq(c:find({ Name = "ByGameMore" }).Text, "Show all (5)")
+		t.eq(c:find({ Name = "ByGameMore" }).Text, "Show all (6)")
 		t.ok(not c:find({ Name = "HeadToHead" }), "not on your own")
 		tap(world, c, "ByGameMore")
-		t.eq(#rows("ByGame"), 3, "the card stays as it was")
+		t.eq(#rows("ByGame"), 5, "the card stays as it was")
 		local all = c:find({ Name = "GamesAll" })
 		t.ok(all, c:tree())
 		for _, id in { "Darts", "Filler" } do

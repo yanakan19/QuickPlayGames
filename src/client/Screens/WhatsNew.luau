@@ -3,6 +3,7 @@
 local Common = require(script.Parent.Common)
 local Net = require(script.Parent.Parent.Core.Net)
 local Store = require(script.Parent.Parent.Core.Store)
+local Images = require(script.Parent.Parent.Ui.Images)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 
@@ -14,16 +15,52 @@ function WhatsNew.latest(): string
 	return Versions[1].version
 end
 
-function WhatsNew.open()
-	Common.popup("WhatsNewSheet", "What's New", function(content)
+-- The wide picture at the top. Until it is uploaded, one is drawn in its place.
+local function banner(content: Frame)
+	local id = (Images.sheets :: { [string]: string })["welcome"] or ""
+	local art: GuiObject = Kit.new(if id == "" then "Frame" else "ImageLabel", {
+		Name = "Banner",
+		Size = UDim2.new(1, 0, 0, 96),
+		Corner = 16,
+		LayoutOrder = 1,
+		Theme = { BackgroundColor3 = "accent" },
+		Parent = content,
+	})
+	if id ~= "" then
+		(art :: ImageLabel).Image = id
+	else
+		for i, line in { "Quick Play Games", "1v1 games. Start in seconds." } do
+			Common.centered(line, if i == 1 then Theme.Size.Title else Theme.Size.Label, "onAccent", {
+				AnchorPoint = Vector2.new(0, 0.5),
+				Position = UDim2.new(0, 0, 0.5, if i == 1 then -10 else 18),
+				Parent = art,
+			})
+		end
+	end
+	-- Four wide to one high, whatever the popup's width.
+	local function shape()
+		if art.AbsoluteSize.X > 0 then
+			art.Size = UDim2.new(1, 0, 0, math.round(art.AbsoluteSize.X / 4))
+		end
+	end
+	art:GetPropertyChangedSignal("AbsoluteSize"):Connect(shape)
+	shape()
+end
+
+-- `welcome` when it opens by itself; from Settings it keeps the button's name.
+function WhatsNew.open(welcome: boolean?)
+	Common.popup("WhatsNewSheet", if welcome then "Welcome Back" else "What's New", function(content)
+		banner(content)
 		for i, entry in Versions do
-			local block = Kit.group({
+			local block = Kit.new("Frame", {
 				Name = "Version" .. entry.version,
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
-				LayoutOrder = i,
+				Corner = 16,
+				LayoutOrder = i + 1,
+				Theme = { BackgroundColor3 = "well" },
 				Parent = content,
-			}, { Kit.stack("y", Theme.Gap.xs) })
+			}, { Kit.stack("y", Theme.Gap.xs), Kit.pad(Theme.Gap.l, Theme.Gap.m) })
 			Common.lines(entry.title, Theme.Size.Heading, nil, { LayoutOrder = 1, Parent = block })
 			Common.lines(`Version {entry.version} · {entry.date}`, Theme.Size.Label, "quiet", {
 				LayoutOrder = 2,
@@ -63,7 +100,7 @@ function WhatsNew.start(free: () -> boolean)
 		until free()
 		-- They may have opened it from Settings while we waited.
 		if (Store.get("settings") :: any).whatsNew ~= WhatsNew.latest() then
-			WhatsNew.open()
+			WhatsNew.open(true)
 			seen()
 		end
 	end)
