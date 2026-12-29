@@ -2,7 +2,7 @@
 word captions are timed from the audio.
 usage: python diary_voice.py MODEL_DIR   (k.onnx, voices.bin; pip install kokoro-onnx soundfile faster-whisper)
 Writes day1-voice.wav and day1-voice.json, which day1.js picks up."""
-import difflib, json, pathlib, re, sys
+import difflib, json, os, pathlib, re, sys
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 from kokoro_onnx import Kokoro
@@ -15,13 +15,31 @@ DAY1 = [
     ("next", "so tell me, which one should I add next?"),
 ]
 VOICE, SPEED = "af_heart", 1.17
+# MALE=1: the story videos' narrator (docs/story/town/voice.py): short sentences, one at a time, small gaps
+MALE = bool(os.environ.get("MALE"))
+if MALE:
+    DAY1 = [
+        ("day", "This is day one of my first Roblox game."),
+        ("empty", "And there are no characters. At all."),
+        ("games", "Just quick one on one games."),
+        ("next", "Which one should I add next?"),
+    ]
+    VOICE, SPEED = "am_puck", 0.95
 here = pathlib.Path(__file__).parent
 models = pathlib.Path(sys.argv[1])
 tts = Kokoro(str(models / "k.onnx"), str(models / "voices.bin"))
 ears = WhisperModel("small.en", compute_type="int8")
 
-said, rate = tts.create(" ".join(line for _, line in DAY1), voice=VOICE, speed=SPEED, lang="en-us",
-                        sentence_pause=0.1, clause_pause=0.0)
+if MALE:
+    parts = []
+    for sentence in re.findall(r"[^.!?]+[.!?]", " ".join(line for _, line in DAY1)):
+        one, rate = tts.create(sentence.strip(), voice=VOICE, speed=SPEED, lang="en-us")
+        loud = np.nonzero(np.abs(one) > 0.01)[0]
+        parts += [one[max(0, loud[0] - 500) : loud[-1] + 1500], np.zeros(int(rate * 0.12), dtype=np.float32)]
+    said = np.concatenate(parts)
+else:
+    said, rate = tts.create(" ".join(line for _, line in DAY1), voice=VOICE, speed=SPEED, lang="en-us",
+                            sentence_pause=0.1, clause_pause=0.0)
 loud = np.nonzero(np.abs(said) > 0.01)[0]
 said = said[max(0, loud[0] - int(0.05 * rate)) : loud[-1] + int(0.1 * rate)]
 # no breath longer than LONGEST: the middle of a longer silence is cut out
