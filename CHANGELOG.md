@@ -2,6 +2,15 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.8: Game On
+
+29 December 2026
+
+- 10 new games, including Hangman and Fruit Slicer
+- Music, sound levels, search and favourites
+- New looks for Basketball, Mancala and more
+- A new in-game menu, and lots of fixes
+
 ## 1.7: Smooth Moves
 
 29 December 2026
