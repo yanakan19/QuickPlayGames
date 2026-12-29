@@ -45,11 +45,28 @@ function LineBoard.slab(parent: Instance): Frame
 	return slab
 end
 
--- Yours carries a ring, theirs a diamond, so colour is never the only clue.
+-- A plain dent in the middle of a piece, the same for both sides.
+function LineBoard.divot(parent: Instance, scale: number, zindex: number?): Frame
+	return circle(parent, UDim2.fromScale(scale, scale), {
+		Name = "Divot",
+		ZIndex = zindex or 2,
+		BackgroundColor3 = Color3.new(),
+		BackgroundTransparency = 0.82,
+	})
+end
+
+-- With colour-blind symbols on, yours carries a ring and theirs a diamond.
 -- `trimmed` discs are the Shop's set: eight gold studs round the edge (not a ring,
 -- which marks the last move). Their own colour and mark stay, so whose they are
 -- never changes.
-function LineBoard.disc(mine: boolean, size: UDim2, parent: Instance, name: string, trimmed: boolean?): Frame
+function LineBoard.disc(
+	mine: boolean,
+	size: UDim2,
+	parent: Instance,
+	name: string,
+	trimmed: boolean?,
+	symbols: boolean?
+): Frame
 	local token: Theme.Token = if mine then "you" else "opp"
 	local disc = circle(parent, size, { Name = name, Theme = { BackgroundColor3 = token } })
 	Kit.new("UIGradient", {
@@ -68,7 +85,9 @@ function LineBoard.disc(mine: boolean, size: UDim2, parent: Instance, name: stri
 			})
 		end
 	end
-	if mine then
+	if not symbols then
+		LineBoard.divot(disc, 0.54)
+	elseif mine then
 		local ring = circle(
 			disc,
 			UDim2.fromScale(0.52, 0.52),

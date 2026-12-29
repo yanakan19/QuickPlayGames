@@ -130,7 +130,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		band.Position, band.Size = at(x, y + 8 * s), span(14 * s, 0.7 * s)
 	end
 
-	-- The ball: yours is blue with a dot, theirs coral with a diamond.
+	-- The ball: yours blue, theirs coral; with colour-blind symbols, a dot and a diamond.
 	local ball = box("Ball", BALL_X, BALL_Y, 1, 1, 12)
 	ball.BackgroundTransparency = 1
 	local skin = Kit.new("Frame", { Size = UDim2.fromScale(1, 1), Corner = 100, ZIndex = 12, Parent = ball })
@@ -145,11 +145,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	})
 	local round = Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = mark })
 
+	if ctx.colourBlind ~= true then
+		mark.BackgroundColor3 = Color3.new()
+		mark.BackgroundTransparency = 0.82
+	end
 	local function dress(owner: number)
 		local me = owner == seat
+		local plain = me or ctx.colourBlind ~= true
 		Theme.bind(skin, { BackgroundColor3 = if me then "you" else "opp" })
-		mark.Rotation = if me then 0 else 45
-		round.CornerRadius = UDim.new(if me then 1 else 0, 0)
+		mark.Rotation = if plain then 0 else 45
+		round.CornerRadius = UDim.new(if plain then 1 else 0, 0)
 	end
 	-- `size` is across in court units; behind = true once it is falling through the hoop.
 	local function placeBall(x: number, y: number, size: number, behind: boolean?)

@@ -8,6 +8,7 @@ local Confetti = require(script.Parent.Confetti)
 local FinishedBoard = require(script.Parent.FinishedBoard)
 local HowTo = require(script.Parent.HowTo)
 local MatchBars = require(script.Parent.MatchBars)
+local MatchMenu = require(script.Parent.MatchMenu)
 local MatchText = require(script.Parent.MatchText)
 local Result = require(script.Parent.Result)
 local Score = require(script.Parent.Score)
@@ -319,23 +320,20 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			-- No time limit: with the other run over and beaten, leaving keeps the win.
 			local free = untimed()
 			local won = session.online and free ~= nil and free.won == true
+			local stay: Sheets.Choice = { name = "Stay", label = "Keep Playing" }
+			-- What quitting does, as the server records it (Records, Matches.forfeit).
+			local rounds = if session.state and session.state.series
+				then " The whole match is lost, not only this round."
+				else ""
 			if party then
 				if ending then
 					return -- the lobby is back in a moment
 				end
-				local waiting = if won
-					then "You have already won this game."
-					elseif free then `{them.name} is waiting.`
-					else `The clock keeps running: {them.name} is waiting.`
-				Sheets.choose("Leave the game?", waiting, {
-					{ name = "Stay", label = "Keep Playing" },
-					{
-						name = "LeaveGame",
-						label = "Leave Game",
-						run = function()
-							task.spawn(app.lobbyCall, "LobbyForfeit", {})
-						end,
-					},
+				local line = if won
+					then "You have already won this game, and leaving it keeps the win."
+					else `Leave Game forfeits this game: it counts as a loss, and {them.name} wins it in the lobby. `
+						.. `Your win streak ends and you get no XP.{rounds}`
+				Sheets.leaving(line .. " Leave Lobby does the same and takes you out of the lobby.", stay, {
 					{
 						name = "LeaveLobby",
 						label = "Leave Lobby",
@@ -343,6 +341,12 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 							app.leaveLobby()
 						end,
 					},
+				}, {
+					name = "LeaveGame",
+					label = "Leave Game",
+					run = function()
+						task.spawn(app.lobbyCall, "LobbyForfeit", {})
+					end,
 				})
 				return
 			end
@@ -350,20 +354,19 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				back()
 				return
 			end
-			Sheets.confirm(
-				"Leave the match?",
-				if won
-					then "You have already won, and leaving keeps the win."
-					elseif session.online then `It counts as a loss, and {them.name} wins.`
-					else "This game will not be saved.",
-				if warmup == "room"
-					then "Back to Room"
-					elseif warmup == "lobby" then "Back to Lobby"
-					elseif warmup == "queue" then "Back to Search"
-					else "Leave Match",
-				"Keep Playing",
-				back
-			)
+			local line = if won
+				then "You have already won, and leaving keeps the win."
+				elseif session.online then "Quitting now forfeits this game. It counts as a loss, "
+					.. `and {them.name} wins. Your win streak ends and you get no XP.{rounds}`
+				elseif solo then "This practice game will not be saved. It costs you nothing."
+				else "This game against the CPU will not be saved: no loss, and your streak stays."
+			if warmup and not session.online then
+				line ..= if warmup == "room"
+					then " You go back to your room."
+					elseif warmup == "lobby" then " You go back to the lobby."
+					else " You go back to your search."
+			end
+			Sheets.leaving(line, stay, {}, { name = "Confirm", label = "Leave Game", run = back })
 		end
 		screen.back = leave
 		local leaveButton = Common.backButton(leave, { Name = "Leave", Corner = 16, Parent = page })
@@ -380,6 +383,28 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		Kit.outline(helpButton)
 		Common.tappable(helpButton, function()
 			HowTo.open(session.gameId)
+		end)
+		-- Three lines, at the end of the bottom bar: the players and the sound.
+		local menuButton = Kit.new("TextButton", {
+			Name = "Menu",
+			Size = UDim2.fromOffset(44, 44),
+			Corner = 16,
+			Theme = { BackgroundColor3 = "card" },
+			Parent = page,
+		})
+		Kit.outline(menuButton)
+		for i = -1, 1 do
+			Kit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.new(0.5, 0, 0.5, i * 7),
+				Size = UDim2.fromOffset(20, 3),
+				Corner = 1,
+				Theme = { BackgroundColor3 = "text" },
+				Parent = menuButton,
+			})
+		end
+		Common.tappable(menuButton, function()
+			MatchMenu.open(session, ending == nil)
 		end)
 
 		-- Reactions, against people only.
@@ -461,7 +486,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				local panel = Kit.new("Frame", {
 					Name = "Tray",
 					AnchorPoint = Vector2.new(1, 1),
-					Position = UDim2.new(1, 0, 0, -8),
+					Position = UDim2.new(1, 112, 0, -8), -- the screen's right edge
 					Size = UDim2.fromOffset(6 * 48 + 12, if pack then 156 else 60),
 					Corner = if pack then 24 else 1,
 					ZIndex = 6,
@@ -554,9 +579,10 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				lobbyBar.Size = UDim2.fromOffset(spots.width, 44)
 			end
 			myBar.frame.Position = UDim2.fromOffset(x, spots.bottom)
-			myBar.frame.Size = UDim2.fromOffset(spots.width - (if react then 60 else 0), bar)
+			myBar.frame.Size = UDim2.fromOffset(spots.width - 52 - (if react then 60 else 0), bar)
+			menuButton.Position = UDim2.fromOffset(x + spots.width - 44, spots.bottom + button)
 			if react then
-				react.Position = UDim2.fromOffset(x + spots.width - 52, spots.bottom + (bar - 52) // 2)
+				react.Position = UDim2.fromOffset(x + spots.width - 104, spots.bottom + (bar - 52) // 2)
 			end
 			area.Position = UDim2.fromOffset(spots.area.Min.X, spots.area.Min.Y)
 			area.Size = UDim2.fromOffset(spots.area.Width, spots.area.Height)
@@ -1044,7 +1070,13 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 	screen.maid:add(function()
 		session.destroy()
 		local open = Router.sheetName()
-		if open == "Result" or open == "Confirm" or open == "Opponent" or open == "HowTo" then
+		if
+			open == "Result"
+			or open == "Confirm"
+			or open == "Opponent"
+			or open == "HowTo"
+			or open == "MatchMenu"
+		then
 			Router.dismiss()
 		end
 	end)

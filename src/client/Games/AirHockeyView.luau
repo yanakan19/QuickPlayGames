@@ -107,22 +107,27 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				ZIndex = 4,
 				Parent = board,
 			})
+			-- Theirs has a square knob painted on: a round handle goes over it.
+			if not mine and ctx.colourBlind ~= true then
+				Pictures.cover(art, false, 0.5, 0.46, 0.49, 4)
+			end
 			return art
 		end
 		local token: Theme.Token = if mine then "you" else "opp"
 		local body = dot(name, Physics.MALLET, token, board, 4)
 		Kit.new("UIStroke", { Thickness = 3, Theme = { Color = "edge" }, Parent = body })
-		-- a round knob for you, a square one for them
+		-- a round handle; with colour-blind symbols, theirs is square
+		local round = mine or ctx.colourBlind ~= true
 		local knob = Kit.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(if mine then 0.46 else 0.4, if mine then 0.46 else 0.4),
+			Size = UDim2.fromScale(if round then 0.46 else 0.4, if round then 0.46 else 0.4),
 			BorderSizePixel = 0,
 			ZIndex = 4,
 			Theme = { BackgroundColor3 = "onColor" },
 			Parent = body,
 		})
-		Kit.new("UICorner", { CornerRadius = UDim.new(if mine then 1 else 0.15, 0), Parent = knob })
+		Kit.new("UICorner", { CornerRadius = UDim.new(if round then 1 else 0.15, 0), Parent = knob })
 		return body
 	end
 

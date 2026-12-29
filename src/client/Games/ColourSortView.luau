@@ -154,7 +154,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				Parent = body,
 			})
 			local parts, ring = {}, nil
-			for _, shape in SHAPES[colour] do
+			for _, shape in if ctx.colourBlind == true then SHAPES[colour] else {} do
 				local part: Frame = Kit.new("Frame", {
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(shape[1], shape[2]),

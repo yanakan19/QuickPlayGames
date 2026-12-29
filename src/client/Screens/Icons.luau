@@ -75,9 +75,6 @@ function drawings.FourInARow(root)
 		for c, who in row do
 			local x, y = 16 + (c - 1) * 22.7, 22 + (r - 1) * 20
 			dot(root, x, y, 16.5, if who == "" then "card" else who :: any)
-			if r == 4 then
-				dot(root, x, y, 6, "onColor")
-			end
 		end
 	end
 end
@@ -576,7 +573,7 @@ function drawings.Checkers(root, s)
 	dot(root, 25, 75, 38, "you")
 	ring(root, 25, 75, 19, "onColor", 2.5 * s)
 	dot(root, 50, 50, 38, "opp")
-	box(root, 50, 50, 14, 14, "onColor", 0.12, 45)
+	ring(root, 50, 50, 19, "onColor", 2.5 * s)
 	dot(root, 75, 25, 26, "you")
 end
 
@@ -682,7 +679,6 @@ function drawings.Knockout(root, s)
 	box(root, 52, 48, 22, 5, "you", 0.5, -40)
 	dot(root, 73, 30, 24, "opp")
 	ring(root, 73, 30, 24, "text", 2 * s)
-	box(root, 73, 30, 8, 8, "card", 0, 45)
 end
 
 function drawings.AirHockey(root)
@@ -693,7 +689,7 @@ function drawings.AirHockey(root)
 	dot(root, 40, 72, 28, "you")
 	dot(root, 40, 72, 10, "onColor")
 	dot(root, 61, 28, 26, "opp")
-	box(root, 61, 28, 9, 9, "onColor", 0.15)
+	dot(root, 61, 28, 10, "onColor")
 	dot(root, 58, 52, 14, "ink")
 end
 
@@ -775,10 +771,6 @@ function drawings.Filler(root)
 		for c, token in row do
 			local x, y = 17 + (c - 1) * 22, 17 + (r - 1) * 22
 			box(root, x, y, 20.5, 20.5, token, 0.16)
-			-- each side's ground is marked by shape too
-			if (r == 4 and c == 1) or (r == 1 and c == 4) then
-				dot(root, x, y, 7, "onColor")
-			end
 		end
 	end
 end

@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local LineBoard = require(script.Parent.LineBoard)
 local Pictures = require(script.Parent.Pictures)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
@@ -170,6 +171,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if pictures then
 			you = Pictures.new("puckYou", { ZIndex = 8, Parent = holder })
 			opp = Pictures.new("puckOpp", { ZIndex = 8, Parent = holder })
+			if ctx.colourBlind ~= true then
+				-- The picture's ring or diamond is covered by a plain dent.
+				Pictures.cover(you, true, 0.5, 0.5, 0.48, 9)
+				Pictures.cover(opp, false, 0.5, 0.5, 0.48, 9)
+			end
 		else
 			local function disc(token: Theme.Token): Frame
 				local frame = box(holder, token, 8, mix(token, token, 0), 1)
@@ -178,13 +184,18 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				return frame
 			end
 			local a = disc("you")
-			local mark = box(a, "Mark", 9, nil, 1)
-			mark.Size = UDim2.fromScale(0.42, 0.42)
-			outline(mark, 3, white)
 			local b = disc("opp")
-			local diamond = box(b, "Mark", 9, white)
-			diamond.Size = UDim2.fromScale(0.38, 0.38)
-			diamond.Rotation = 45
+			if ctx.colourBlind == true then
+				local mark = box(a, "Mark", 9, nil, 1)
+				mark.Size = UDim2.fromScale(0.42, 0.42)
+				outline(mark, 3, white)
+				local diamond = box(b, "Mark", 9, white)
+				diamond.Size = UDim2.fromScale(0.38, 0.38)
+				diamond.Rotation = 45
+			else
+				LineBoard.divot(a, 0.5, 9)
+				LineBoard.divot(b, 0.5, 9)
+			end
 			you, opp = a, b
 		end
 		you.Visible, opp.Visible = mine, not mine

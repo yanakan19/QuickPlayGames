@@ -27,7 +27,6 @@ type Picture = (tile: Frame) -> ()
 
 local function drop(tile: Frame)
 	shape(tile, 32, 16, 18, 18, "you")
-	shape(tile, 32, 16, 8, 8, "onColor")
 	shape(tile, 32, 36, 4, 14, "text")
 	shape(tile, 28, 40, 4, 12, "text").Rotation = -45
 	shape(tile, 36, 40, 4, 12, "text").Rotation = 45

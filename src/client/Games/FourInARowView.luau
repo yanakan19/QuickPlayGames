@@ -83,7 +83,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local function newDisc(seat: number, position: UDim2, parent: Instance, name: string): Frame
 		local style = if ctx.styles then ctx.styles[seat] else nil
 		local trimmed = style ~= nil and style.discs == true
-		local disc = LineBoard.disc(seat == ctx.seat, sized(DISC), parent, name, trimmed)
+		local disc =
+			LineBoard.disc(seat == ctx.seat, sized(DISC), parent, name, trimmed, ctx.colourBlind == true)
 		disc.Position = position
 		return disc
 	end

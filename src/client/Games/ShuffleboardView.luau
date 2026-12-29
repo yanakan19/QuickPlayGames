@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local LineBoard = require(script.Parent.LineBoard)
 local Pictures = require(script.Parent.Pictures)
 local Replay = require(script.Parent.Replay)
 local Sound = require(script.Parent.Parent.Ui.Sound)
@@ -175,7 +176,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- Pucks ----------------------------------------------------------------
 
-	-- Yours have a round middle, theirs a diamond.
+	-- With colour-blind symbols, yours have a round middle, theirs a diamond.
 	local function makePuck(owner: number): Frame
 		local me = owner == seat
 		local puck = Kit.new("Frame", {
@@ -192,7 +193,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				ZIndex = 8,
 				Parent = puck,
 			})
-			Pictures.new(if me then "shufflePuckYou" else "shufflePuckOpp", { ZIndex = 9, Parent = puck })
+			local art =
+				Pictures.new(if me then "shufflePuckYou" else "shufflePuckOpp", { ZIndex = 9, Parent = puck })
+			if ctx.colourBlind ~= true then
+				Pictures.cover(art, me, 0.5, 0.5, 0.42, 10)
+			end
 		else
 			local function disc(size: number, z: number, corner: number): Frame
 				return Kit.new("Frame", {
@@ -208,9 +213,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			rim.BackgroundColor3 = WHITE
 			Kit.new("UIStroke", { Thickness = 1, Theme = { Color = "edge" }, Parent = rim })
 			Theme.bind(disc(0.72, 10, 1), { BackgroundColor3 = if me then "you" else "opp" })
-			local mark = disc(if me then 0.28 else 0.25, 11, if me then 1 else 0)
-			mark.BackgroundColor3 = WHITE
-			mark.Rotation = if me then 0 else 45
+			if ctx.colourBlind == true then
+				local mark = disc(if me then 0.28 else 0.25, 11, if me then 1 else 0)
+				mark.BackgroundColor3 = WHITE
+				mark.Rotation = if me then 0 else 45
+			else
+				LineBoard.divot(puck, 0.34, 11)
+			end
 		end
 		return puck
 	end

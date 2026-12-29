@@ -63,11 +63,12 @@ local function icon(parent: Instance, kind: "tick" | "cross", token: Theme.Token
 	return holder
 end
 
--- A coral diamond: them, by shape as well as colour.
-local function diamond(parent: Instance, props: Kit.Props): Frame
+-- A coral spot: them. With colour-blind symbols it is a diamond.
+local function diamond(parent: Instance, props: Kit.Props, symbols: boolean): Frame
 	local all: Kit.Props = {
 		Size = UDim2.fromOffset(9, 9),
-		Rotation = 45,
+		Rotation = if symbols then 45 else 0,
+		Corner = if symbols then nil else 1,
 		Theme = { BackgroundColor3 = "opp" },
 		Parent = parent,
 	}
@@ -103,7 +104,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Visible = false,
 		Parent = root,
 	})
-	diamond(them, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 8, 0.5, 0) })
+	diamond(
+		them,
+		{ AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 8, 0.5, 0) },
+		ctx.colourBlind == true
+	)
 	Kit.text("They got it", Theme.Size.Tag, {
 		Position = UDim2.fromOffset(18, 0),
 		Size = UDim2.new(1, -18, 1, 0),
@@ -231,7 +236,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.new(0, 11, 0.5, 0),
 				Visible = false,
-			}),
+			}, ctx.colourBlind == true),
 		}
 		button.Activated:Connect(function()
 			choose(i)

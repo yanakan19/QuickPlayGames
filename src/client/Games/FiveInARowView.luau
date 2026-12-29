@@ -105,7 +105,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local overlay = Kit.group({ Name = "Overlay", ZIndex = 5, Parent = square })
 
 	local function newStone(seat: number, cell: number, parent: Instance, name: string): Frame
-		local stone = LineBoard.disc(seat == ctx.seat, sized(0.88), parent, name)
+		local stone =
+			LineBoard.disc(seat == ctx.seat, sized(0.88), parent, name, nil, ctx.colourBlind == true)
 		stone.Position = home(cell)
 		return stone
 	end

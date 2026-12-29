@@ -321,6 +321,36 @@ function Sheets.choose(title: string, line: string, choices: { Choice })
 	end, nil, true)
 end
 
+-- Back inside a game. The first choice stays; the one that leaves the game is
+-- red and at the bottom.
+function Sheets.leaving(line: string, stay: Choice, others: { Choice }, leave: Choice)
+	Router.sheet("Confirm", function(content, sheet)
+		local head = Kit.group({
+			Size = UDim2.new(1, 0, 0, 0),
+			AutomaticSize = Enum.AutomaticSize.Y,
+			LayoutOrder = 1,
+			Parent = content,
+		}, { Kit.stack("y", 8) })
+		Common.centered("Leaving the Game?", 28, nil, { Name = "LeaveTitle", LayoutOrder = 1, Parent = head })
+		Common.centered(line, 14, "quiet", { Name = "LeaveLine", LayoutOrder = 2, Parent = head })
+		sheet.primary = sheet.close
+		local function add(choice: Choice, kind: Kit.ButtonKind, order: number): TextButton
+			return Common.button(choice.label, kind, function()
+				sheet.close()
+				if choice.run then
+					choice.run()
+				end
+			end, { Name = choice.name, LayoutOrder = order, Parent = content })
+		end
+		add(stay, "primary", 3)
+		for i, choice in others do
+			add(choice, "soft", 3 + i)
+		end
+		local red = add(leave, "soft", 10)
+		Theme.bind(red, { BackgroundColor3 = "close", TextColor3 = "onClose" })
+	end, nil, true)
+end
+
 -- "Are you sure?": `no` keeps things as they are, `yes` goes ahead.
 function Sheets.confirm(title: string, line: string, yes: string, no: string, onYes: () -> ()): Router.Screen
 	return Router.sheet("Confirm", function(content, sheet)

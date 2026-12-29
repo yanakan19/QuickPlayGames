@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 
 local Common = require(script.Parent.Common)
+local Store = require(script.Parent.Parent.Core.Store)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Flairs = require(game:GetService("ReplicatedStorage").Shared.Flairs)
@@ -34,7 +35,7 @@ local function circle(size: number, token: Theme.Token, parent: Instance): Frame
 	})
 end
 
--- The same marks as the pieces: a ring for you, a diamond for them.
+-- Like the pieces: a plain dent, or with colour-blind symbols a ring and a diamond.
 function MatchBars.mark(mine: boolean, size: number, parent: Instance): Frame
 	local token: Theme.Token = if mine then "you" else "opp"
 	local mark = Kit.new("Frame", {
@@ -45,7 +46,10 @@ function MatchBars.mark(mine: boolean, size: number, parent: Instance): Frame
 		Parent = parent,
 	})
 	Kit.outline(mark).Thickness = 2
-	if mine then
+	local settings = Store.get("settings")
+	if not (settings and settings.colourBlind == true) then
+		circle(size // 3, "text", mark).BackgroundTransparency = 0.75
+	elseif mine then
 		circle(size // 3, token, circle(size // 2, "onColor", mark))
 	else
 		local diamond = circle(size // 3, "onColor", mark)

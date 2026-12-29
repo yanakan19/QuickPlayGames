@@ -128,8 +128,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		places[i] = { frame = frame, stroke = stroke, count = count, stones = {} }
 	end
 
-	-- A circle for theirs would look like yours: their store gets a diamond.
-	for _, i in { 7, 14 } do
+	-- Colour-blind symbols: a circle on your store, a diamond on theirs.
+	for _, i in if ctx.colourBlind == true then { 7, 14 } else {} do
 		Kit.new("Frame", {
 			Name = "Shape",
 			AnchorPoint = Vector2.new(0.5, 0.5),

@@ -62,11 +62,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		disc.owner = owner
 		local own = owner == seat
 		Theme.bind(disc.face, { BackgroundColor3 = if own then "you" else "opp" })
-		disc.mark.Size = if own then UDim2.fromScale(0.62, 0.62) else UDim2.fromScale(0.45, 0.45)
-		disc.mark.Rotation = if own then 0 else 45
+		-- Without colour-blind symbols, both sides have the same faint inner ring.
+		local plain = own or ctx.colourBlind ~= true
+		disc.mark.Size = if plain then UDim2.fromScale(0.62, 0.62) else UDim2.fromScale(0.45, 0.45)
+		disc.mark.Rotation = if plain then 0 else 45
 		local corner = disc.mark:FindFirstChildOfClass("UICorner")
 		if corner then
-			corner.CornerRadius = UDim.new(if own then 1 else 0, 0)
+			corner.CornerRadius = UDim.new(if plain then 1 else 0, 0)
+		end
+		local line = disc.mark:FindFirstChildOfClass("UIStroke")
+		if line then
+			line.Transparency = if ctx.colourBlind == true then 0 else 0.65
 		end
 	end
 

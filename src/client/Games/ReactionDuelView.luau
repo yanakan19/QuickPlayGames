@@ -25,8 +25,8 @@ local function centred(parent: Instance, name: string, size: number, height: num
 	})
 end
 
--- A time with its owner's mark: a disc for you, a diamond for them.
-local function row(parent: Instance, name: string, mine: boolean, order: number)
+-- A time with its owner's mark: a disc, or theirs a diamond with colour-blind symbols.
+local function row(parent: Instance, name: string, mine: boolean, order: number, symbols: boolean)
 	local frame = Kit.new("Frame", {
 		Name = name,
 		Size = UDim2.new(1, -32, 0, 46),
@@ -39,8 +39,8 @@ local function row(parent: Instance, name: string, mine: boolean, order: number)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0, 24, 0.5, 0),
 		Size = UDim2.fromOffset(if mine then 16 else 13, if mine then 16 else 13),
-		Rotation = if mine then 0 else 45,
-		Corner = if mine then 1 else nil,
+		Rotation = if mine or not symbols then 0 else 45,
+		Corner = if mine or not symbols then 1 else nil,
 		Theme = { BackgroundColor3 = if mine then "you" else "opp" },
 		Parent = frame,
 	})
@@ -148,8 +148,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local big = centred(content, "Word", Theme.Size.Display, 48, 2)
 	big.FontFace = Theme.Title
 	local under = centred(content, "Under", 16, 22, 3)
-	local mineRow, mineValue = row(content, "Mine", true, 4)
-	local theirRow, theirValue = row(content, "Theirs", false, 5)
+	local mineRow, mineValue = row(content, "Mine", true, 4, ctx.colourBlind == true)
+	local theirRow, theirValue = row(content, "Theirs", false, 5, ctx.colourBlind == true)
 
 	-- What the panel is showing: its colour, shape, word and the line under it.
 	local function show(kind: string, word: string, note: string)

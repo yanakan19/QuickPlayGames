@@ -144,4 +144,28 @@ function Pictures.new(name: string, props: { [string]: any }): ImageLabel
 	return label
 end
 
+-- Covers the shape painted in the middle of a puck or mallet with a plain round
+-- dent in its own colour. `x`, `y` and `size` are shares of the picture.
+function Pictures.cover(art: GuiObject, mine: boolean, x: number, y: number, size: number, z: number)
+	local light = Color3.fromHex(if mine then "6FAAF8" else "F7877D")
+	local dark = Color3.fromHex(if mine then "2F74E0" else "E04A3A")
+	local disc = Kit.new("Frame", {
+		Name = "Cover",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromScale(size, size),
+		Corner = 1,
+		ZIndex = z,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = art,
+	})
+	Kit.new("UIGradient", { Rotation = 60, Color = ColorSequence.new(light, dark), Parent = disc })
+	Kit.new("UIStroke", {
+		Thickness = 1.5,
+		Color = Color3.fromHex(if mine then "153F8A" else "8A2015"),
+		Transparency = 0.4,
+		Parent = disc,
+	})
+end
+
 return Pictures

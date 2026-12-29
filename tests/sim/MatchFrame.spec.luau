@@ -241,15 +241,89 @@ return function(t)
 			t.ok(react.AbsoluteSize.X >= 44)
 			s.c:shot(`frame-{size[1]}-online`)
 			tap(s, "Leave")
-			t.ok(s.c:findText("Leave the match?"))
-			t.ok(s.c:findText("It counts as a loss, and Sam wins."), s.c:tree())
+			t.ok(s.c:findText("Leaving the Game?"))
+			t.ok(s.find("LeaveLine").Text:find("It counts as a loss, and Sam wins.", 1, true), s.c:tree())
 			s.c:shot(`frame-{size[1]}-leave`)
 			tap(s, "Stay")
-			t.ok(not s.c:findText("Leave the match?"))
+			t.ok(not s.c:findText("Leaving the Game?"))
 			t.eq(s.asked, nil)
 			tap(s, "Leave")
 			tap(s, "Confirm")
 			t.eq(s.asked, "mainMenu")
+		end
+	end)
+
+	t.test("the menu button: stats and sound, covering nothing", function()
+		for _, size in SIZES do
+			local s = boot(size[2], if size[1] == "pc" or size[1] == "tablet" then "light" else "dark")
+			s.seen({ "FourInARow", "Chess" })
+			for _, online in { false, true } do
+				s.open("FourInARow", { online = online })
+				local menu = s.find("Menu")
+				t.ok(menu.AbsoluteSize.X >= 44 and menu.AbsoluteSize.Y >= 44)
+				t.ok(menu.AbsolutePosition.X + menu.AbsoluteSize.X <= size[2].X, "on screen")
+				local bar, area = s.find("You"), s.find("GameArea")
+				t.ok(
+					menu.AbsolutePosition.X >= bar.AbsolutePosition.X + bar.AbsoluteSize.X,
+					"clear of the bar"
+				)
+				t.ok(
+					menu.AbsolutePosition.Y >= area.AbsolutePosition.Y + area.AbsoluteSize.Y,
+					"clear of the board"
+				)
+				local react = s.find("React")
+				if react then
+					t.ok(react.AbsolutePosition.X + react.AbsoluteSize.X <= menu.AbsolutePosition.X)
+					tap(s, "React")
+					local tray = s.find("Tray")
+					t.ok(tray.AbsolutePosition.X >= 0, "tray on screen")
+					t.ok(tray.AbsolutePosition.X + tray.AbsoluteSize.X <= size[2].X, "tray on screen")
+					tap(s, "React")
+				end
+				tap(s, "Menu", 1)
+				t.ok(s.find("MyStats") and s.find("TheirStats"), s.c:tree())
+				t.ok(s.find("SoundControls"))
+				t.ok(s.find("Live"), "says the game goes on")
+				s.c:shot(`frame-{size[1]}-menu-{online}`)
+				tap(s, "Close")
+				t.ok(not s.find("MyStats"))
+				tap(s, "Leave", 1)
+				s.c:shot(`frame-{size[1]}-leaving-{online}`)
+				tap(s, "Stay")
+				s.close()
+			end
+		end
+	end)
+
+	t.test("discs carry shapes only with colour-blind symbols", function()
+		for _, on in { false, true } do
+			local s = boot(SIZES[1][2], "light")
+			local ids = {
+				"FourInARow",
+				"FiveInARow",
+				"Reversi",
+				"Checkers",
+				"Shuffleboard",
+				"Knockout",
+				"AirHockey",
+				"ColourConnect",
+				"ColourSort",
+			}
+			s.seen(ids)
+			s.c:run(function()
+				local settings = table.clone(s.Store.get("settings"))
+				settings.colourBlind = on
+				s.Store.set("settings", settings)
+			end)
+			for _, id in ids do
+				s.open(id)
+				if id == "FourInARow" then
+					tap(s, "Column4", 3)
+					t.eq(s.find("Divot") == nil, on, "a plain dent without symbols")
+				end
+				s.c:shot(`marks-{id}-{on}`)
+				s.close()
+			end
 		end
 	end)
 

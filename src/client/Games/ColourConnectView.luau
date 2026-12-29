@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local LineBoard = require(script.Parent.LineBoard)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
@@ -128,7 +129,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		for n = 1, 2 do
 			local frame = piece(`Dot{colour}_{n}`, 3, 1)
 			local parts, ring = {}, nil
-			for _, shape in SHAPES[colour] do
+			-- Without colour-blind symbols a dot is just its colour, with a faint dent.
+			if ctx.colourBlind ~= true then
+				LineBoard.divot(frame, 0.45, 4)
+			end
+			for _, shape in if ctx.colourBlind == true then SHAPES[colour] else {} do
 				local part = Kit.new("Frame", {
 					AnchorPoint = Vector2.new(0.5, 0.5),
 					Position = UDim2.fromScale(shape[1], shape[2]),

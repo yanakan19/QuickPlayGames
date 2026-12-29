@@ -123,14 +123,22 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		disc(0.53, colour) -- the edge of the disc, for some depth
 		local top = disc(0.47, colour)
-		local mark = part(top, 0.5, 0.5, if own then 0.68 else 0.5, if own then 0.68 else 0.5)
+		-- Without colour-blind symbols, both sides have the same faint inner ring.
+		local symbols = ctx.colourBlind == true
+		local plain = own or not symbols
+		local mark = part(top, 0.5, 0.5, if plain then 0.68 else 0.5, if plain then 0.68 else 0.5)
 		mark.Name = "Mark"
 		mark.BackgroundTransparency = 1
-		mark.Rotation = if own then 0 else 45
-		if own then
+		mark.Rotation = if plain then 0 else 45
+		if plain then
 			Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = mark })
 		end
-		Kit.new("UIStroke", { Thickness = 2, Theme = { Color = "onColor" }, Parent = mark })
+		Kit.new("UIStroke", {
+			Thickness = 2,
+			Transparency = if symbols then 0 else 0.6,
+			Theme = { Color = "onColor" },
+			Parent = mark,
+		})
 		if math.abs(value) == 2 then
 			local crown = part(top, 0.5, 0.5, 1, 1)
 			crown.Name = "Crown"

@@ -109,15 +109,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Theme.bind(pole, { BackgroundColor3 = "text" })
 		local flag = box("Flag", x + 7, ROOF - 8, 6, 4, 4)
 		Theme.bind(flag, { BackgroundColor3 = if me then "you" else "opp" })
-		-- yours is round, theirs a diamond
+		-- both round; with colour-blind symbols, theirs is a diamond
+		local circle = me or ctx.colourBlind ~= true
 		local climber = box(if me then "MyClimber" else "TheirClimber", x, BASE, 7, 7, 6)
 		climber.BackgroundTransparency = 1
 		local body = Kit.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(if me then 1 else 0.8, if me then 1 else 0.8),
-			Rotation = if me then 0 else 45,
-			Corner = if me then 100 else 3,
+			Size = UDim2.fromScale(if circle then 1 else 0.8, if circle then 1 else 0.8),
+			Rotation = if circle then 0 else 45,
+			Corner = if circle then 100 else 3,
 			ZIndex = 6,
 			Theme = { BackgroundColor3 = if me then "you" else "opp" },
 			Parent = climber,

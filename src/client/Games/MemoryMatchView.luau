@@ -206,7 +206,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return mine and not pending and not showing and not current.done and current.turn == ctx.seat
 	end
 
-	-- A ring for you, a diamond for them, on a card that has been won.
+	-- A spot on a card that has been won; theirs is a diamond with colour-blind symbols.
 	local function claim(card: Card, seat: number)
 		local yours = seat == ctx.seat
 		local token: Theme.Token = if yours then "you" else "opp"
@@ -215,17 +215,18 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if card.badge then
 			return
 		end
+		local plain = yours or ctx.colourBlind ~= true
 		local badge = Kit.new("Frame", {
 			Name = "Badge",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.83, 0.83),
 			Size = UDim2.fromScale(0.2, 0.2),
-			Rotation = if yours then 0 else 45,
+			Rotation = if plain then 0 else 45,
 			Theme = { BackgroundColor3 = token },
 			ZIndex = 3,
 			Parent = card.face,
 		})
-		if yours then
+		if plain then
 			Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = badge })
 		end
 		card.badge = badge

@@ -76,13 +76,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Theme = { BackgroundColor3 = token },
 			Parent = frame,
 		})
-		-- Told apart by shape too: a dot for yours, a diamond for theirs.
+		-- With colour-blind symbols: a dot for yours, a diamond for theirs.
+		local plain = token == "you" or ctx.colourBlind ~= true
 		Kit.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromOffset(6, 6),
-			Rotation = if token == "you" then 0 else 45,
-			Corner = if token == "you" then 1 else nil,
+			Rotation = if plain then 0 else 45,
+			Corner = if plain then 1 else nil,
 			Theme = { BackgroundColor3 = "onColor" },
 			Parent = badge,
 		})
