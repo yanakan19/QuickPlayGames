@@ -7,6 +7,8 @@ const REPO = path.resolve(__dirname, "../../..");
 const WORK = path.resolve(process.argv[2] || path.join(os.tmpdir(), "quick-play-games-day1"));
 const SHOTS = path.join(WORK, "shots");
 const FPS = 30, STEP = 1 / 30;
+// DIARY=1: only the voiced diary, in the dark theme (use its own work folder)
+const DIARY = !!process.env.DIARY;
 
 const SPEC = String.raw`--!nocheck
 return function(t)
@@ -18,7 +20,7 @@ return function(t)
 		world:advance(3)
 		a:run(function()
 			local found = game:GetService("Players").LocalPlayer.PlayerScripts:FindFirstChild("Theme", true)
-			require(found).set("light")
+			require(found).set("__THEME__")
 		end)
 		world:advance(0.3)
 		return world, a
@@ -157,7 +159,7 @@ return function(t)
 end
 `;
 
-const STAGES = ["home", "popup", "four", "chess", "ttt", "cup"];
+const STAGES = DIARY ? ["home", "chess", "ttt"] : ["home", "popup", "four", "chess", "ttt", "cup"];
 function capture(stage) {
   const copy = path.join(WORK, stage);
   fs.rmSync(copy, { recursive: true, force: true });
@@ -178,7 +180,7 @@ function capture(stage) {
   edit("deviceScaleFactor: 1", "deviceScaleFactor: 2");
   edit(" + btn(12, 44) + btn(64, 44)", "");
   // only this stage's test
-  const spec = SPEC.replace("__STAGE__", stage).replace("return function(t)",
+  const spec = SPEC.replace("__THEME__", DIARY ? "dark" : "light").replace("__STAGE__", stage).replace("return function(t)",
     `return function(real)\n\tlocal t = setmetatable({ test = function(n, f) if n == "${stage}" then real.test(n, f) end end }, { __index = real })`);
   fs.writeFileSync(path.join(copy, "tests/sim/Trailer.spec.luau"), spec);
   return new Promise((ok, no) => cp.execFile(path.join(copy, "tools/shot.sh"), ["/Trailer"],
@@ -203,9 +205,10 @@ h1{position:absolute;top:120px;left:60px;right:60px;font:400 76px/1.15 L}
 // scenes: [title, frame files]. Each fades into the next, on the phone and the title.
 const FADE = 0.45;
 async function video(browser, out, scenes, words = []) {
+  const dark = out.includes("diary");
   const tab = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await tab.setContent(shell().replace('<img id="s">', '<img id="a"><img id="s">')
-    + "<div id=\"w\"></div><style>.phone img{position:absolute;inset:0}h1 span{display:block}#w{position:absolute;left:0;right:0;top:1330px;font:400 108px L;color:#ffee00;-webkit-text-stroke:20px #000;paint-order:stroke fill}</style>");
+    + (dark ? "<style>body{background:linear-gradient(165deg,#3b1d8f 0%,#1a0f3d 45%,#0d0820 100%);color:#fff}h1 u{color:#ffd84d;text-decoration-color:#ff5c8a}.phone{border-color:#7b5cff;background:#140c2e;box-shadow:0 0 90px rgba(123,92,255,.55)}</style>" : "") + "<div id=\"w\"></div><style>.phone img{position:absolute;inset:0}h1 span{display:block}#w{position:absolute;left:0;right:0;top:1330px;font:400 108px L;color:#ffee00;-webkit-text-stroke:20px #000;paint-order:stroke fill}</style>");
   await tab.evaluate(() => document.fonts.ready);
   const ff = cp.spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
@@ -255,7 +258,7 @@ async function video(browser, out, scenes, words = []) {
   const browser = await chromium.launch();
   const game = path.join(__dirname, "day1-gameplay.mp4"), diary = path.join(__dirname, "day1-diary.mp4");
   const cup = of("cup"), half = Math.floor(cup.length / 2);
-  await video(browser, game, [["Can you clear all 10 cups?", cup.slice(0, 120)], ["Cup Pong<br>on your phone", cup.slice(120)]]);
+  if (!DIARY) await video(browser, game, [["Can you clear all 10 cups?", cup.slice(0, 120)], ["Cup Pong<br>on your phone", cup.slice(120)]]);
   const cut = (stage, seconds) => of(stage).slice(0, Math.round(seconds * FPS));
   const spoken = path.join(__dirname, "day1-voice.json");
   const voice = fs.existsSync(spoken) ? JSON.parse(fs.readFileSync(spoken, "utf8")) : [];
@@ -263,17 +266,17 @@ async function video(browser, out, scenes, words = []) {
   const scenes = [
     ["My first Roblox game has <u>zero characters</u>", cut("home", lasts("home", 4.2))],
     ["No running around.<br>Pick a game and play", cut("four", lasts("four", 4.6))],
-    ["Small games,<br>one screen each", cut("chess", lasts("chess", 4.4))],
+    ["<span style='color:#7de8ff'>Small games</span>,<br>one screen each", cut("chess", lasts("chess", 4.4))],
     ["Choose a level,<br>press Play", cut("popup", lasts("popup", 4.2))],
     ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + Math.round(lasts("cup", 4) * FPS))],
-    ["Which game should<br>I add next?", cut("ttt", lasts("ttt", 4))],
+    ["Which game should<br><span style='color:#ffd84d'>I add next?</span>", cut("ttt", lasts("ttt", 4))],
   ];
   // a voiced diary is kept to the scenes she speaks over
   const order = ["home", "four", "chess", "popup", "cup", "ttt"];
   await video(browser, diary, voice.length ? voice.map((v) => scenes[order.indexOf(v.stage)]) : scenes, voice.flatMap((v) => v.words));
   await browser.close();
-  await addEnd(game, game);
-  await addEnd(diary, diary);
+  if (!DIARY) await addEnd(game, game);
+  await addEnd(diary, diary, true);
   if (voice.length) {
     const silent = diary.replace(".mp4", ".silent.mp4");
     fs.renameSync(diary, silent);
