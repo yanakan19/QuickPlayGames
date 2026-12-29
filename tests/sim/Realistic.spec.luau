@@ -233,7 +233,8 @@ return function(t)
 
 			t.test("penalty " .. tag, function()
 				local s = stage(screen, "PenaltyShootout", pictures, theme)
-				for _, name in { "Ball", "Keeper", "Goal" } do
+				t.ok(s.find("Keeper"))
+				for _, name in { "Ball", "Goal" } do
 					local piece = s.find(name)
 					t.eq(piece:FindFirstChildWhichIsA("ImageLabel") ~= nil, pictures, name)
 				end

@@ -737,13 +737,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if size.X < 1 or size.Y < 1 then
 			return
 		end
-		local room = size.Y - BAR
-		scale = math.min(size.X / WIDE, (room - 2 * ROW) / TALL)
+		-- the board sits in the middle, with as much room over it as Launch takes under it
+		scale = math.min(size.X / WIDE, (size.Y - 2 * BAR - 2 * ROW) / TALL)
 		local w, h = math.floor(scale * WIDE), math.floor(scale * TALL)
 		field.Size = UDim2.fromOffset(w, h)
-		field.Position = UDim2.fromOffset(size.X // 2, room // 2)
+		field.Position = UDim2.fromOffset(size.X // 2, size.Y // 2)
 		launch.Size = UDim2.fromOffset(math.min(size.X - 8, 320), BAR - 6)
-		local top, left = (room - h) // 2 - ROW, (size.X - w) // 2
+		local top, left = (size.Y - h) // 2 - ROW, (size.X - w) // 2
 		for owner = 1, 2 do
 			local frame = rows[owner].frame
 			frame.Position = UDim2.fromOffset(left + 4, if owner == seat then top + ROW + h else top)
@@ -754,7 +754,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		round.Position = UDim2.fromOffset(left + w // 2, top + ROW + h)
 		round.Size = goal.Size
 		-- over the far throwing line, which holds nothing while you aim
-		hint.Position = UDim2.fromOffset(size.X // 2, room // 2 - math.floor(scale * 58))
+		hint.Position = UDim2.fromOffset(size.X // 2, size.Y // 2 - math.floor(scale * 58))
 		local textSize = math.clamp(math.floor(scale * 7.5), 13, 34)
 		for _, label in numbers do
 			label.TextSize = textSize
