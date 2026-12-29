@@ -1,7 +1,7 @@
 --!strict
--- Your six pits run along the bottom, theirs along the top, the two stores lie
--- between. Stones go counter-clockwise: right along your row, into your store,
--- left along theirs. Everything here counts places from your side (1..6 your
+-- A wooden board held upright. Your six pits run down the left, your store is at
+-- the bottom, theirs run up the right and their store is at the top, so stones go
+-- counter-clockwise. Everything here counts places from your side (1..6 your
 -- pits, 7 your store), whichever seat you are.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local Pictures = require(script.Parent.Pictures)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Rules = require(ReplicatedStorage.Shared.Games.Mancala.Rules)
@@ -16,35 +17,71 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local View = {}
 
-local PIT_WIDTH, PIT_HEIGHT = 0.15, 0.33
-local STORE_WIDTH, STORE_HEIGHT = 0.485, 0.19
-local STONE: { Theme.Token } = { "brand", "good", "near" }
+-- wood, glass and slate keep their own colours in both themes
+local WOOD = Color3.fromRGB(222, 198, 150)
+local WOOD_EDGE = Color3.fromRGB(140, 108, 68)
+local HOLLOW = Color3.fromRGB(196, 165, 114)
+local INK = Color3.fromRGB(84, 62, 34)
+local SLATE = Color3.fromRGB(96, 108, 116)
+local CHALK = Color3.fromRGB(246, 248, 250)
+local GLASS = { Color3.fromRGB(58, 108, 205), Color3.fromRGB(52, 57, 68), Color3.fromRGB(192, 197, 206) }
+local ROOM, STORE_ROOM = 15, 36 -- stones drawn; the count says the rest
 
 type Place = {
 	frame: Frame,
 	stroke: UIStroke,
 	count: TextLabel,
-	stones: { Frame },
+	stones: { GuiObject },
 }
 
 local function isStore(i: number): boolean
 	return i % 7 == 0
 end
 
--- The middle of a place, in fractions of the board.
-local function centre(i: number): (number, number)
-	if i == 7 then
-		return 0.75, 0.475
-	elseif i == 14 then
-		return 0.25, 0.475
-	elseif i < 7 then
-		return (i - 0.5) / 6, 1 - PIT_HEIGHT / 2
+-- Where stone `n` of a place lies, in fractions of it: a heap that grows outwards.
+local function spotOf(i: number, n: number): UDim2
+	if isStore(i) then
+		local x, y = (n * 0.618 + i * 0.13) % 1, (n * 0.755 + 0.4) % 1
+		return UDim2.fromScale(0.5 + (x - 0.5) * 0.66, 0.5 + (y - 0.5) * 0.44)
 	end
-	return (13.5 - i) / 6, PIT_HEIGHT / 2
+	local turn, out = n * 2.4 + i, 0.095 * math.sqrt(n - 0.4)
+	return UDim2.fromScale(0.5 + math.cos(turn) * out, 0.5 + math.sin(turn) * out)
 end
 
-local function at(i: number): UDim2
-	return UDim2.fromScale(centre(i))
+-- One glass pebble and the shadow under it.
+local function pebble(kind: number, props: { [string]: any }): GuiObject
+	if Pictures.has("mancala-bits") then
+		return Pictures.new("pebble" .. kind, props)
+	end
+	local parent = props.Parent
+	props.Parent = nil
+	props.BackgroundTransparency = 1
+	local holder = Kit.new("Frame", props) :: Frame
+	local function disc(x: number, y: number, w: number, h: number, colour: Color3, see: number): Frame
+		return Kit.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(x, y),
+			Size = UDim2.fromScale(w, h),
+			BackgroundColor3 = colour,
+			BackgroundTransparency = see,
+			Corner = 1,
+			ZIndex = props.ZIndex or 1,
+			Parent = holder,
+		}) :: Frame
+	end
+	disc(0.56, 0.6, 0.82, 0.8, Color3.fromRGB(60, 40, 16), 0.55)
+	local body = disc(0.47, 0.46, 0.82, 0.78, Color3.new(1, 1, 1), 0)
+	Kit.new("UIGradient", {
+		Rotation = 60,
+		Color = ColorSequence.new(
+			GLASS[kind]:Lerp(Color3.new(1, 1, 1), 0.3),
+			GLASS[kind]:Lerp(Color3.new(), 0.45)
+		),
+		Parent = body,
+	})
+	disc(0.34, 0.3, 0.22, 0.14, Color3.new(1, 1, 1), 0.25)
+	holder.Parent = parent
+	return holder
 end
 
 function View.mount(ctx: Types.ViewContext): Types.GameView
@@ -74,12 +111,40 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return out
 	end
 
-	local root = maid:add(Kit.group({
-		Name = "Mancala",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Parent = ctx.parent,
-	}, { Kit.new("UIAspectRatioConstraint", { AspectRatio = 1 }) }))
+	local root = maid:add(Kit.group({ Name = "Mancala", Parent = ctx.parent }))
+	Kit.new("Frame", {
+		Name = "Backdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = SLATE,
+		Corner = 16,
+		ZIndex = 0,
+		Parent = root,
+	})
+
+	local shadow = Kit.new("Frame", {
+		Name = "BoardShadow",
+		BackgroundColor3 = Color3.new(),
+		BackgroundTransparency = 0.7,
+		Corner = 14,
+		Parent = root,
+	}) :: Frame
+	local board: GuiObject
+	if Pictures.has("mancala-board") then
+		board = Pictures.new("mancalaBoard", { Name = "Board", Parent = root })
+	else
+		board = Kit.new("Frame", {
+			Name = "Board",
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Corner = 12,
+			Parent = root,
+		}) :: Frame
+		Kit.new("UIGradient", {
+			Rotation = 25,
+			Color = ColorSequence.new(WOOD:Lerp(Color3.new(1, 1, 1), 0.25), WOOD:Lerp(WOOD_EDGE, 0.3)),
+			Parent = board,
+		})
+		Kit.new("UIStroke", { Thickness = 2, Color = WOOD_EDGE, Parent = board })
+	end
 
 	local places: { Place } = {}
 	for i = 1, 14 do
@@ -88,99 +153,119 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local frame: Frame = Kit.new("Frame", {
 			Name = "Place" .. i,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = at(i),
-			Size = if store
-				then UDim2.fromScale(STORE_WIDTH, STORE_HEIGHT)
-				else UDim2.fromScale(PIT_WIDTH, PIT_HEIGHT),
-			Corner = if store then 24 else 20,
-			Theme = { BackgroundColor3 = if ours then "youSoft" else "oppSoft" },
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			Corner = 1,
 			Parent = root,
 		})
+		if Pictures.has("mancala-bits") then
+			frame.BackgroundTransparency = 1
+			Pictures.new(if store then "mancalaStore" else "mancalaPit", { Name = "Hollow", Parent = frame })
+		else
+			-- carved: shaded under the top lip, lit on the far side
+			Kit.new("UIGradient", {
+				Rotation = 65,
+				Color = ColorSequence.new(HOLLOW:Lerp(INK, 0.4), HOLLOW:Lerp(Color3.new(1, 1, 1), 0.35)),
+				Parent = frame,
+			})
+		end
 		local stroke: UIStroke = Kit.new("UIStroke", {
-			Thickness = 1.5,
-			Theme = { Color = if ours then "you" else "opp" },
+			Thickness = 3,
+			Transparency = 1,
+			Theme = { Color = "you" },
 			Parent = frame,
 		})
-		local count: TextLabel = Kit.text("0", if store then Theme.Size.Title else Theme.Size.Heading, {
+		local count: TextLabel = Kit.text("0", 16, {
 			Name = "Count",
 			FontFace = Theme.Title,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = if i == 7
-				then UDim2.fromScale(0.72, 0.36)
-				elseif i == 14 then UDim2.fromScale(0, 0.36)
-				elseif ours then UDim2.fromScale(0, 0.76)
-				else UDim2.fromScale(0, 0.02),
-			Size = if store then UDim2.fromScale(0.28, 0.62) else UDim2.fromScale(1, 0.22),
-			ZIndex = 2,
+			AnchorPoint = Vector2.new(if ours then 1 else 0, 0.5),
+			Theme = {},
+			TextColor3 = INK,
+			ZIndex = 3,
 			Parent = frame,
 		})
 		if store then
-			Kit.text(if ours then "You" else "Them", Theme.Size.Label, {
-				Name = "Owner",
-				FontFace = Theme.Title,
-				TextXAlignment = Enum.TextXAlignment.Center,
-				Position = UDim2.fromScale(if ours then 0.72 else 0, 0.06),
-				Size = UDim2.fromScale(0.28, 0.3),
-				Theme = { TextColor3 = if ours then "you" else "opp" },
-				Parent = frame,
-			})
+			-- A badge at the store's end, in its owner's colour.
+			count.AnchorPoint = Vector2.new(if ours then 0 else 1, 0.5)
+			count.Position = UDim2.new(if ours then 0 else 1, 0, 0.5, 0)
+			count.BackgroundTransparency = 0
+			Theme.bind(count, { BackgroundColor3 = if ours then "you" else "opp", TextColor3 = "onColor" })
+			Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = count })
+		else
+			count.Position = UDim2.new(if ours then 0 else 1, if ours then -1 else 1, 0.5, 0)
+			count.TextXAlignment = if ours then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
 		end
 		places[i] = { frame = frame, stroke = stroke, count = count, stones = {} }
 	end
 
-	-- Colour-blind symbols: a circle on your store, a diamond on theirs.
-	for _, i in if ctx.colourBlind == true then { 7, 14 } else {} do
-		Kit.new("Frame", {
-			Name = "Shape",
+	-- Who has which side, beside it. Theirs is a diamond, so colour is not the only sign.
+	local function chip(ours: boolean): Frame
+		local frame: Frame = Kit.new("Frame", {
+			Name = if ours then "YouChip" else "ThemChip",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(if i == 7 then 0.96 else 0.04, 0.88),
-			Size = UDim2.fromOffset(8, 8),
-			Rotation = if i == 7 then 0 else 45,
-			Corner = if i == 7 then 1 else 0,
-			Theme = { BackgroundColor3 = if i == 7 then "you" else "opp" },
-			Parent = places[i].frame,
+			Size = UDim2.fromOffset(62, 24),
+			Corner = 1,
+			Theme = { BackgroundColor3 = if ours then "you" else "opp" },
+			Parent = root,
 		})
+		-- a circle for you and a diamond for them, with colour-blind symbols
+		Kit.new("Frame", {
+			Visible = ctx.colourBlind == true,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.fromOffset(8, 8),
+			Rotation = if ours then 0 else 45,
+			Corner = if ours then 1 else nil,
+			Theme = { BackgroundColor3 = "onColor" },
+			Parent = frame,
+		})
+		Kit.text(if ours then "You" else "Them", 13, {
+			Position = UDim2.fromOffset(21, 0),
+			Size = UDim2.new(1, -23, 1, 0),
+			FontFace = Theme.Title,
+			Theme = { TextColor3 = "onColor" },
+			Parent = frame,
+		})
+		return frame
 	end
+	local youChip, themChip = chip(true), chip(false)
+
+	local stoneSize, storeStone = 16, 16
 
 	-- Stones are made as they are first needed and then kept.
-	local function stoneAt(i: number, n: number): Frame
+	local function stoneAt(i: number, n: number): GuiObject
 		local spot = places[i]
 		local stone = spot.stones[n]
 		if stone then
 			return stone
 		end
-		local x: number, y: number, width: number
-		if isStore(i) then
-			local column, row = (n - 1) % 8, (n - 1) // 8
-			x = (if i == 7 then 0.09 else 0.35) + column * 0.08
-			y = 0.22 + row * 0.28
-			width = 0.07
-		else
-			local column, row = (n - 1) % 3, (n - 1) // 3
-			x = 0.22 + column * 0.28
-			y = (if i < 7 then 0.13 else 0.33) + row * 0.135
-			width = 0.25
-		end
-		stone = Kit.new("Frame", {
+		local px = if isStore(i) then storeStone else stoneSize
+		local kind = (n * 5 + i) % 7
+		stone = pebble(if kind < 3 then 1 elseif kind < 6 then 2 else 3, {
 			Name = "Stone",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(x, y),
-			Size = UDim2.fromScale(width, width),
-			SizeConstraint = Enum.SizeConstraint.RelativeXY,
-			Corner = 1,
-			Theme = { BackgroundColor3 = STONE[(n + i) % 3 + 1] },
+			Position = spotOf(i, n),
+			Size = UDim2.fromOffset(px, px),
+			Visible = false,
+			ZIndex = 2,
 			Parent = spot.frame,
-		}, { Kit.square() })
+		})
 		spot.stones[n] = stone
 		return stone
 	end
 
-	local function fill(i: number)
+	-- A `dropped` stone arrives from the hand, over the middle, and settles in place.
+	local function fill(i: number, dropped: boolean?)
 		local spot = places[i]
 		local n = shown[i]
-		local room = if isStore(i) then 24 else 15
+		local room = if isStore(i) then STORE_ROOM else ROOM
 		for k = 1, math.min(n, room) do
-			stoneAt(i, k).Visible = true
+			local stone = stoneAt(i, k)
+			if dropped and (k == n or not stone.Visible) then
+				stone.Position = UDim2.fromScale(0.5, 0.5)
+				Motion.to(stone, 0.22, { Position = spotOf(i, k) })
+			end
+			stone.Visible = true
 		end
 		for k = n + 1, #spot.stones do
 			spot.stones[k].Visible = false
@@ -194,12 +279,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
-	local note: TextLabel = Kit.text("", Theme.Size.Body, {
+	local note: TextLabel = Kit.text("", 14, {
 		Name = "Note",
 		FontFace = Theme.Title,
+		AnchorPoint = Vector2.new(0.5, 0.5),
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Position = UDim2.fromScale(0, 0.575),
-		Size = UDim2.fromScale(1, 0.09),
+		TextWrapped = true,
+		TextTruncate = Enum.TextTruncate.None,
+		Theme = {},
+		TextColor3 = CHALK,
+		ZIndex = 4,
 		Parent = root,
 	})
 
@@ -211,7 +300,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Visible = false,
 			Parent = root,
 		}, {
-			Kit.new("UICorner", { CornerRadius = UDim.new(0, 22) }),
+			Kit.new("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			Kit.new("UIStroke", { Thickness = 4, Theme = { Color = "accent" } }),
 		})
 		return frame
@@ -221,31 +310,112 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local function showRing(frame: Frame, i: number?)
 		frame.Visible = i ~= nil
 		if i then
-			local size = places[i].frame.Size
-			frame.Position = at(i)
-			frame.Size = size + UDim2.fromOffset(4, 4)
+			frame.Position = places[i].frame.Position
+			frame.Size = places[i].frame.Size + UDim2.fromOffset(4, 4)
 		end
 	end
 
 	-- The stones being carried, with how many are left.
-	local hand: Frame = Kit.new("Frame", {
+	local hand: Frame = Kit.group({
 		Name = "Hand",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(34, 34),
-		Corner = 1,
 		ZIndex = 5,
 		Visible = false,
-		Theme = { BackgroundColor3 = "ink" },
 		Parent = root,
 	})
-	local carried: TextLabel = Kit.text("", Theme.Size.Body, {
+	local held: { GuiObject } = {}
+	for k, offset in { { 0.3, 0.4 }, { 0.62, 0.34 }, { 0.48, 0.62 }, { 0.72, 0.62 }, { 0.3, 0.68 } } do
+		held[k] = pebble((k - 1) % 3 + 1, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(offset[1], offset[2]),
+			Size = UDim2.fromScale(0.45, 0.45),
+			ZIndex = 5,
+			Parent = hand,
+		})
+	end
+	local carried: TextLabel = Kit.text("", 14, {
 		FontFace = Theme.Title,
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 5,
-		Theme = { TextColor3 = "onInk" },
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.95, 0.1),
+		Size = UDim2.fromOffset(22, 20),
+		BackgroundTransparency = 0,
+		ZIndex = 6,
+		Theme = { BackgroundColor3 = "ink", TextColor3 = "onInk" },
 		Parent = hand,
 	})
+	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = carried })
+	local function carry(count: number)
+		carried.Text = tostring(count)
+		for k, stone in held do
+			stone.Visible = k <= count
+		end
+	end
+
+	-- Layout: the pits take at least a fingertip each, the stores what is left.
+	local left, width, top, pitch = 0, 0, 0, 44
+	local function centre(i: number): UDim2
+		return places[i].frame.Position
+	end
+
+	local function arrange()
+		local w, h = root.AbsoluteSize.X, root.AbsoluteSize.Y
+		if w <= 0 or h <= 0 then
+			return
+		end
+		width = math.floor(math.max(132, math.min(w - 148, h * 0.44)))
+		left = math.floor((w - width) / 2)
+		pitch = math.max(44, math.floor(h * 0.122))
+		local store = math.floor((h - 6 * pitch - 12) / 2)
+		if store < 24 then
+			store = 24
+			pitch = math.floor((h - 60) / 6)
+		end
+		local tall = 2 * store + 6 * pitch + 12
+		local y0 = math.floor((h - tall) / 2)
+		top = y0 + 6 + store
+		local across = math.floor(math.min(pitch - 3, width * 0.4 - 4))
+		stoneSize = math.floor(across * 0.42)
+		storeStone = math.floor(math.min(stoneSize, store * 0.6))
+
+		board.Position, board.Size = UDim2.fromOffset(left, y0), UDim2.fromOffset(width, tall)
+		shadow.Position, shadow.Size = UDim2.fromOffset(left + 6, y0 + 7), UDim2.fromOffset(width, tall)
+		local text = math.clamp(across // 3, 14, 24)
+		for i, spot in places do
+			local ours = i <= 7
+			if isStore(i) then
+				local y = if ours then top + 6 * pitch + store / 2 else y0 + 6 + store / 2
+				spot.frame.Position = UDim2.fromOffset(w / 2, y)
+				spot.frame.Size = UDim2.fromOffset(math.floor(width * 0.84), store - 2)
+				local badge = math.clamp(store - 8, 18, 30)
+				spot.count.Size = UDim2.fromOffset(badge + 6, badge)
+			else
+				local row = if ours then i else 14 - i
+				local x = left + width * (if ours then 0.3 else 0.7)
+				spot.frame.Position = UDim2.fromOffset(x, top + (row - 0.5) * pitch)
+				spot.frame.Size = UDim2.fromOffset(across, across)
+				spot.count.Size = UDim2.fromOffset(math.floor(width * 0.3 - across / 2) - 1, text + 4)
+			end
+			spot.count.TextSize = text
+			local px = if isStore(i) then storeStone else stoneSize
+			for _, stone in spot.stones do
+				stone.Size = UDim2.fromOffset(px, px)
+			end
+		end
+		hand.Size = UDim2.fromOffset(across, across)
+
+		youChip.Position = UDim2.fromOffset(left / 2, top + 4.5 * pitch)
+		themChip.Position = UDim2.fromOffset(w - left / 2, top + 1.5 * pitch)
+		note.Position = UDim2.fromOffset(w - left / 2, top + 4 * pitch)
+		note.Size = UDim2.fromOffset(left - 10, 110)
+		for pit = 1, 6 do
+			local button = root:FindFirstChild("Pit" .. pit) :: GuiObject?
+			if button then
+				button.Position = UDim2.fromOffset(left, top + (pit - 1) * pitch)
+				button.Size = UDim2.fromOffset(width // 2, pitch)
+			end
+		end
+	end
 
 	local function canPlay(): boolean
 		return mine
@@ -263,7 +433,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			pit = nil
 		end
 		for i = 1, 6 do
-			places[i].stroke.Thickness = if canPlay() and shown[i] > 0 then 3.5 else 1.5
+			places[i].stroke.Transparency = if canPlay() and shown[i] > 0 then 0 else 1
 		end
 		if not pit then
 			showRing(target, nil)
@@ -299,22 +469,22 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		shown[move.from] = 0
 		fill(move.from)
 		if not still then
-			hand.Position = at(move.from)
+			hand.Position = centre(move.from)
 			hand.Visible = true
-			carried.Text = tostring(total)
+			carry(total)
 		end
 		for k, i in move.path do
 			if not still then
-				Motion.to(hand, step * 0.8, { Position = at(i) }, Enum.EasingStyle.Sine)
+				Motion.to(hand, step * 0.8, { Position = centre(i) }, Enum.EasingStyle.Sine)
 				task.wait(step)
 				if stale() then
 					return
 				end
-				carried.Text = tostring(total - k)
+				carry(total - k)
 				Sound.play("place")
 			end
 			shown[i] += 1
-			fill(i)
+			fill(i, not still)
 		end
 		hand.Visible = false
 		if still then
@@ -341,10 +511,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			fill(captured.pit)
 			fill(captured.opposite)
 			if not still then
-				hand.Position = at(captured.opposite)
+				hand.Position = centre(captured.opposite)
 				hand.Visible = true
-				carried.Text = tostring(captured.count)
-				Motion.to(hand, 0.25, { Position = at(store) }, Enum.EasingStyle.Sine)
+				carry(captured.count)
+				Motion.to(hand, 0.25, { Position = centre(store) }, Enum.EasingStyle.Sine)
 				task.wait(0.28)
 				if stale() then
 					return
@@ -352,7 +522,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				hand.Visible = false
 			end
 			shown[store] += captured.count
-			fill(store)
+			fill(store, not still)
 			Sound.play(if ours then "good" else "bad")
 		elseif move.again then
 			note.Text = if ours then "Go again!" else "They go again"
@@ -446,13 +616,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function pitAt(position: Vector3): number?
-		local x = (position.X - root.AbsolutePosition.X) / math.max(1, root.AbsoluteSize.X)
-		local y = (position.Y - root.AbsolutePosition.Y) / math.max(1, root.AbsoluteSize.Y)
-		-- Letting go away from your row cancels.
-		if x < 0 or x >= 1 or y < 1 - PIT_HEIGHT - 0.03 or y > 1.05 then
+		local x = position.X - root.AbsolutePosition.X - left
+		local row = math.floor((position.Y - root.AbsolutePosition.Y - top) / pitch) + 1
+		-- Letting go away from your column cancels.
+		if x < -30 or x >= width / 2 or row < 1 or row > 6 then
 			return nil
 		end
-		return math.floor(x * 6) + 1
+		return row
 	end
 
 	local function pressed(input: InputObject): boolean
@@ -470,8 +640,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	for pit = 1, 6 do
 		local button: TextButton = Kit.new("TextButton", {
 			Name = "Pit" .. pit,
-			Position = UDim2.fromScale((pit - 1) / 6, 1 - PIT_HEIGHT),
-			Size = UDim2.fromScale(1 / 6, PIT_HEIGHT),
 			BackgroundTransparency = 1,
 			ZIndex = 6,
 			Parent = root,
@@ -517,7 +685,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		refresh()
 	end))
 
+	arrange()
 	redraw(ctx.state)
+	maid:add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		arrange()
+		showRing(source, nil)
+		showRing(target, nil)
+	end))
 
 	local function update(state: any, events: { Types.Event })
 		current = state

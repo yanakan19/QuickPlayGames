@@ -3,10 +3,12 @@
 -- goal: the shooter taps where to kick, the keeper where to dive, and a second
 -- button locks it in. The server's kick is played back the same to both.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local Person = require(script.Parent.Parent.Ui.Person)
 local Pictures = require(script.Parent.Pictures)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
@@ -14,22 +16,226 @@ local Rules = require(ReplicatedStorage.Shared.Games.PenaltyShootout.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local STRIP, BAR = 54, 48 -- the strip equals the button and its gap, so the board is centred
-local KICK = 0.9 -- the ball's flight, slow enough to follow
+local RUNUP = 0.65 -- the kicker's steps to the ball
+local KICK = 0.65 -- the ball's flight
 local REBOUND = 0.55 -- and a saved ball coming back off the gloves
 local BEAT = 0.8 -- the result, looked at before the next kick
 local DOTS = 10 -- shots shown for each side; older ones drop off in sudden death
 
--- The five spots across the goal (0 to 1) and up it, and how the keeper leans.
+-- The five spots across the goal (0 to 1) and up it.
 local SPOTS = {
-	{ x = 1 / 6, y = 0.75, tilt = -55 },
-	{ x = 5 / 6, y = 0.75, tilt = 55 },
-	{ x = 1 / 6, y = 0.25, tilt = -82 },
-	{ x = 5 / 6, y = 0.25, tilt = 82 },
-	{ x = 1 / 2, y = 0.5, tilt = 0 },
+	{ x = 1 / 6, y = 0.75 },
+	{ x = 5 / 6, y = 0.75 },
+	{ x = 1 / 6, y = 0.25 },
+	{ x = 5 / 6, y = 0.25 },
+	{ x = 1 / 2, y = 0.5 },
 }
 
 type Shade = () -> Color3
 type Mark = { root: Frame, disc: Frame, rim: UIStroke, crossA: Frame, crossB: Frame }
+
+local pose, blend = Person.pose, Person.blend
+
+-- The keeper, who faces us. Dives are written going right and mirrored for left.
+local READY = pose({
+	armL = -48,
+	elbowL = -20,
+	armR = 48,
+	elbowR = 20,
+	legL = -22,
+	kneeL = -2,
+	legR = 22,
+	kneeR = 2,
+	squash = 0.25,
+})
+local CROUCH = pose({
+	armL = -40,
+	elbowL = -75,
+	armR = 40,
+	elbowR = 75,
+	legL = -38,
+	kneeL = 8,
+	legR = 38,
+	kneeR = -8,
+	squash = 0.8,
+	lean = 4,
+})
+local HIGH = pose({
+	turn = -55,
+	armL = 172,
+	elbowL = 178,
+	armR = 164,
+	elbowR = 176,
+	legL = -30,
+	kneeL = 35,
+	legR = 12,
+	kneeR = 8,
+	head = 6,
+})
+local LOW = pose({
+	turn = -96,
+	armL = 178,
+	elbowL = 184,
+	armR = 150,
+	elbowR = 172,
+	legL = -10,
+	kneeL = -4,
+	legR = 42,
+	kneeR = -30,
+	head = 10,
+})
+local CATCH = pose({
+	armL = -72,
+	elbowL = 108,
+	armR = 72,
+	elbowR = -108,
+	legL = -30,
+	kneeL = 12,
+	legR = 30,
+	kneeR = -12,
+	squash = 0.2,
+})
+local LAND = pose({
+	turn = -92,
+	armL = 160,
+	elbowL = 200,
+	armR = 118,
+	elbowR = 160,
+	legL = -20,
+	kneeL = 40,
+	legR = 30,
+	kneeR = -20,
+})
+local KNEEL = pose({
+	turn = -30,
+	armL = -20,
+	elbowL = 10,
+	armR = 55,
+	elbowR = 10,
+	legL = -15,
+	kneeL = 75,
+	legR = 40,
+	kneeR = 0,
+	squash = 0.5,
+})
+local CHEER = pose({
+	armL = -150,
+	elbowL = -195,
+	armR = 150,
+	elbowR = 195,
+	legL = -12,
+	legR = 12,
+})
+local SLUMP = pose({
+	head = 0,
+	lean = 3,
+	armL = -38,
+	elbowL = 45,
+	armR = 38,
+	elbowR = -45,
+	legL = -12,
+	legR = 12,
+	squash = 0.12,
+})
+
+-- The kicker, seen from behind, kicking with the right foot.
+local WAIT = pose({ armL = -16, elbowL = -8, armR = 16, elbowR = 8, legL = -9, legR = 9 })
+local STEP = {
+	pose({
+		armL = -55,
+		elbowL = -110,
+		armR = 30,
+		elbowR = 60,
+		legL = -4,
+		kneeL = 0,
+		legR = 34,
+		kneeR = -28,
+		squash = 0.45,
+		lean = 8,
+	}),
+	pose({
+		armL = -30,
+		elbowL = -60,
+		armR = 55,
+		elbowR = 110,
+		legL = -34,
+		kneeL = 28,
+		legR = 4,
+		kneeR = 0,
+		squash = 0.45,
+		lean = 8,
+	}),
+}
+local PLANT = pose({
+	armL = -108,
+	elbowL = -125,
+	armR = 58,
+	elbowR = 25,
+	legL = -20,
+	kneeL = -6,
+	legR = 52,
+	kneeR = 128,
+	lean = -10,
+	squash = 0.15,
+})
+local STRIKE = pose({
+	armL = -88,
+	elbowL = -70,
+	armR = 35,
+	elbowR = -10,
+	legL = -18,
+	kneeL = -4,
+	legR = -6,
+	kneeR = -18,
+	lean = -6,
+})
+local THROUGH = pose({
+	armL = -55,
+	elbowL = -20,
+	armR = -35,
+	elbowR = -85,
+	legL = -12,
+	kneeL = -6,
+	legR = -66,
+	kneeR = -40,
+	lean = 12,
+	squash = 0.2,
+})
+local JOY = pose({
+	armL = -140,
+	elbowL = -170,
+	armR = 140,
+	elbowR = 170,
+	legL = -16,
+	legR = 16,
+})
+local OHNO = pose({
+	head = 0,
+	armL = -122,
+	elbowL = -235,
+	armR = 122,
+	elbowR = 235,
+	legL = -8,
+	legR = 8,
+})
+
+local function mirror(p: Person.Pose): Person.Pose
+	local out = table.clone(p)
+	out.turn, out.lean, out.head = -p.turn, -p.lean, -p.head
+	out.armL, out.armR, out.elbowL, out.elbowR = -p.armR, -p.armL, -p.elbowR, -p.elbowL
+	out.legL, out.legR, out.kneeL, out.kneeR = -p.legR, -p.legL, -p.kneeR, -p.kneeL
+	return out
+end
+
+local function ease(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- How far through the part of `t` between `a` and `b`, eased.
+local function span(t: number, a: number, b: number): number
+	return ease((t - a) / (b - a))
+end
 
 local View = {}
 
@@ -265,35 +471,25 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = ripple })
 	local rippleRim = outline(ripple, 2, white)
 
-	-- The keeper: the gloves are at its position, the shirt hangs below.
-	local keeper = box(scene, "Keeper", 10)
-	local keeperArt: { [number]: GuiObject } = {}
-	for side, token in { "you", "opp" } :: { Theme.Token } do
-		if pictures then
-			keeperArt[side] = Pictures.new(if side == 1 then "keeperYou" else "keeperOpp", {
-				Name = "Art" .. side,
-				ZIndex = 10,
-				Parent = keeper,
-			})
-		else
-			local body = Kit.group({ Name = "Art" .. side, ZIndex = 10, Parent = keeper })
-			keeperArt[side] = body
-			local function part(x: number, y: number, w: number, h: number, shade: Shade, z: number): Frame
-				local frame = box(body, "Part", z, shade, 8)
-				frame.Position = UDim2.fromScale(x, y)
-				frame.Size = UDim2.fromScale(w, h)
-				outline(frame, 1.5, mix("edge", 0))
-				return frame
-			end
-			local shirt = mix(token, 0)
-			part(0.25, 0.46, 0.18, 0.34, mix(token, 0.2), 10).Rotation = 25
-			part(0.75, 0.46, 0.18, 0.34, mix(token, 0.2), 10).Rotation = -25
-			part(0.5, 0.74, 0.46, 0.5, shirt, 11)
-			part(0.27, 0.22, 0.32, 0.3, white, 12).Rotation = -12
-			part(0.73, 0.22, 0.32, 0.3, white, 12).Rotation = 12
-			part(0.29, 0.36, 0.26, 0.08, shirt, 13)
-			part(0.71, 0.36, 0.26, 0.08, shirt, 13)
-		end
+	-- The two people. The keeper stands in the goal, the kicker behind the ball.
+	local WHITE = Color3.fromRGB(240, 242, 248)
+	local keeper = Person.new(scene, "Keeper", 10, {
+		shirt = Theme.color("opp"),
+		shorts = Color3.fromRGB(34, 36, 48),
+		socks = Color3.fromRGB(34, 36, 48),
+		gloves = WHITE,
+		longSleeves = true,
+		hair = Color3.fromRGB(52, 34, 24),
+	})
+	local kicker = Person.new(scene, "Kicker", 12, {
+		shirt = Theme.color("you"),
+		shorts = WHITE,
+		socks = WHITE,
+		behind = true,
+	})
+	local function dress(shooterIsMe: boolean)
+		kicker.dress(Theme.color(if shooterIsMe then "you" else "opp"))
+		keeper.dress(Theme.color(if shooterIsMe then "opp" else "you"))
 	end
 
 	-- The ball, with a shadow that stays on the ground.
@@ -382,10 +578,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	-- The goal mouth in the scene's pixels: middle, ground line, width, height.
 	local mid, ground, gw, gh, ballHome, ballSize = 0, 0, 0, 0, Vector2.zero, 0
 
-	local function pointOf(x: number, y: number): Vector2
-		return Vector2.new(mid + x * gw / 2, ground - y * gh)
-	end
-
 	local function spotPoint(i: number): Vector2
 		local spot = SPOTS[i]
 		return Vector2.new(mid + (spot.x - 0.5) * gw, ground - spot.y * gh)
@@ -395,14 +587,42 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return state.shooter == seat
 	end
 
-	local function placeKeeper(p: Vector2)
-		at(keeper, p.X, p.Y)
-	end
-
 	local function placeBall(p: Vector2, size: number, floor: number)
 		at(ball, p.X, p.Y, size, size)
 		at(shadow, p.X, floor, size * 1.2, size * 0.45)
 	end
+
+	local function keeperTall(): number
+		return gh * 0.86
+	end
+
+	local function kickerTall(): number
+		return math.min(gh * 1.05, scene.Size.Y.Offset * 0.42)
+	end
+
+	-- The keeper's hips when standing on the line in `p`.
+	local function standing(p: Person.Pose, x: number, floor: number, tall: number): Vector2
+		local j = Person.joints(p, tall)
+		return Vector2.new(x, floor - math.max(j.footL.Y, j.footR.Y) - tall * 0.03)
+	end
+
+	local function keeperAt(p: Person.Pose, x: number?)
+		keeper.draw(p, standing(p, x or mid, ground, keeperTall()), keeperTall())
+	end
+
+	-- Where the kicker's hips are as the right boot meets the ball.
+	local function atBall(): Vector2
+		local tall = kickerTall()
+		return ballHome - Person.joints(STRIKE, tall).footR + Vector2.new(-tall * 0.03, tall * 0.02)
+	end
+
+	local function kickerAt(p: Person.Pose, offset: Vector2)
+		local tall = kickerTall()
+		kicker.draw(p, atBall() + offset * tall, tall)
+	end
+
+	-- Back from the ball, waiting.
+	local BACK = Vector2.new(-0.42, 0.04)
 
 	local function canChoose(): boolean
 		return state.phase == "aim" and not playing and not locked and not state.over and not state.done
@@ -424,15 +644,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local function paintAim()
 		local aiming = state.phase == "aim" and not playing and not state.done
 		local mine = shooting()
-		local side = if mine then 2 else 1 -- the keeper's colour
-		for i, art in keeperArt do
-			art.Visible = i == side
-		end
 		if not playing then
-			keeperArt[side].Rotation = 0
+			dress(mine)
 			placeBall(ballHome, ballSize, ballHome.Y + ballSize * 0.45)
 			ball.Visible, shadow.Visible = true, true
-			placeKeeper(Vector2.new(mid, ground - gh * 0.55))
+			keeperAt(READY)
+			kickerAt(WAIT, BACK)
 		end
 		paintSpots(aiming)
 
@@ -518,6 +735,108 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return Vector2.new(x, ground + (ballHome.Y - ground) * 0.55), ballSize * 0.75
 	end
 
+	-- The dive to spot `n`: the pose at full stretch and where the hips are then.
+	local function dive(n: number): (Person.Pose, Vector2)
+		local spot, to = SPOTS[n], spotPoint(n)
+		local p = if n == 5 then CATCH elseif n <= 2 then HIGH else LOW
+		if spot.x < 0.5 then
+			p = mirror(p)
+		end
+		local j = Person.joints(p, keeperTall())
+		local hips = to - (j.handL + j.handR) / 2
+		-- never through the floor
+		hips = Vector2.new(hips.X, math.min(hips.Y, ground - keeperTall() * 0.1))
+		return p, hips
+	end
+
+	-- The keeper `t` of the way through the ball's flight: a crouch, a push off
+	-- the line, then the stretch.
+	local function keeperFlight(n: number, t: number)
+		local tall = keeperTall()
+		local full, to = dive(n)
+		if t < 0.22 then
+			keeperAt(blend(READY, CROUCH, span(t, 0, 0.22)))
+			return
+		end
+		local k = span(t, 0.22, 0.96)
+		local from = standing(CROUCH, mid, ground, tall)
+		local hop = math.sin(math.pi * k) * tall * (if n == 5 then 0.14 else 0.08)
+		keeper.draw(blend(CROUCH, full, ease(k * 1.5)), from:Lerp(to, k) - Vector2.new(0, hop), tall)
+	end
+
+	-- After the ball: the fall, the slide on the grass, up again, and what they
+	-- make of it. `s` is in seconds.
+	local function keeperAfter(n: number, saved: boolean, s: number)
+		local tall = keeperTall()
+		local full, from = dive(n)
+		local feeling = if saved then CHEER else SLUMP
+		local way = if SPOTS[n].x < 0.5 then -1 else 1
+		if n == 5 then
+			local down = standing(CROUCH, mid, ground, tall)
+			if s < 0.3 then
+				local k = span(s, 0, 0.3)
+				keeper.draw(blend(full, CROUCH, k), from:Lerp(down, k), tall)
+			else
+				keeperAt(blend(CROUCH, feeling, span(s, 0.35, 0.75)))
+			end
+			return
+		end
+		local land = if way < 0 then mirror(LAND) else LAND
+		local kneel = if way < 0 then mirror(KNEEL) else KNEEL
+		local floor = Vector2.new(from.X + way * tall * 0.08, ground - tall * 0.09)
+		local slid = floor + Vector2.new(way * tall * 0.14, 0)
+		slid = Vector2.new(math.clamp(slid.X, tall * 0.5, scene.Size.X.Offset - tall * 0.5), slid.Y)
+		local up = math.clamp(slid.X, mid - gw * 0.38, mid + gw * 0.38)
+		if s < 0.3 then
+			local k = math.clamp(s / 0.3, 0, 1)
+			keeper.draw(blend(full, land, ease(k)), from:Lerp(floor, k * k), tall)
+		elseif s < 0.6 then
+			local k = math.clamp((s - 0.3) / 0.3, 0, 1)
+			keeper.draw(land, floor:Lerp(slid, 1 - (1 - k) * (1 - k)), tall)
+		elseif s < 0.95 then
+			local k = span(s, 0.6, 0.95)
+			keeper.draw(blend(land, kneel, k), slid:Lerp(standing(kneel, up, ground, tall), k), tall)
+		else
+			local k = span(s, 0.95, 1.3)
+			local p = blend(kneel, feeling, k)
+			keeper.draw(p, standing(p, up, ground, tall), tall)
+		end
+	end
+
+	-- The kicker `t` of the way through the run-up: two strides, the plant, the swing.
+	local function kickerRun(t: number)
+		local where = BACK:Lerp(Vector2.zero, ease(t / 0.8))
+		local p
+		if t < 0.22 then
+			p = blend(WAIT, STEP[1], span(t, 0, 0.22))
+		elseif t < 0.44 then
+			p = blend(STEP[1], STEP[2], span(t, 0.22, 0.44))
+		elseif t < 0.74 then
+			p = blend(STEP[2], PLANT, span(t, 0.44, 0.74))
+		else
+			-- the leg whips through, quickest at the ball
+			local k = math.clamp((t - 0.74) / 0.26, 0, 1)
+			p = blend(PLANT, STRIKE, k * k)
+		end
+		local bob = if t < 0.6 then math.abs(math.sin(t / 0.22 * math.pi)) * 0.04 else 0
+		kickerAt(p, where - Vector2.new(0, bob))
+	end
+
+	local function kickerAfter(scored: boolean, s: number)
+		if s < 0.25 then
+			local k = span(s, 0, 0.25)
+			kickerAt(blend(STRIKE, THROUGH, k), Vector2.new(0.04 * k, -0.04 * math.sin(math.pi * k)))
+		elseif s < 0.65 then
+			local k = span(s, 0.25, 0.65)
+			kickerAt(blend(THROUGH, WAIT, k), Vector2.new(0.04, 0))
+		else
+			local k = span(s, 0.65, 1)
+			local p = blend(WAIT, if scored then JOY else OHNO, k)
+			local jump = if scored then math.abs(math.sin(math.max(0, s - 0.8) * 7)) * 0.07 else 0
+			kickerAt(p, Vector2.new(0.04, -jump))
+		end
+	end
+
 	-- Shows one kick: the same numbers for both players. Yields.
 	local function playKick(record: any)
 		run += 1
@@ -526,10 +845,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return alive and run == this
 		end
 		local mine = record.shooter == seat
-		local side = if mine then 2 else 1
-		for i, art in keeperArt do
-			art.Visible = i == side
-		end
+		dress(mine)
 		for _, frame in { cue, hint, banner } :: { GuiObject } do
 			frame.Visible = false
 		end
@@ -538,18 +854,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		button.BackgroundTransparency = 0.5
 
 		local target = spotPoint(record.spot)
-		local hands = spotPoint(record.dive)
-		local home = Vector2.new(mid, ground - gh * 0.55)
-		local tilt = SPOTS[record.dive].tilt
 		local small = ballSize * 0.55
 		local floor = ground - 2
+		local scored = record.outcome == "goal"
 
 		local function frame(t: number)
-			local k = math.clamp((t - 0.15) / 0.7, 0, 1)
-			k = 1 - (1 - k) * (1 - k)
-			local g = home:Lerp(hands, k)
-			at(keeper, g.X, g.Y)
-			keeperArt[side].Rotation = if pictures then tilt * k else 0
+			keeperFlight(record.dive, t)
+			kickerAfter(scored, t * KICK)
 			local b = ballHome:Lerp(target, t)
 			local arc = math.sin(math.pi * t) * gh * 0.18
 			placeBall(
@@ -559,28 +870,44 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			)
 		end
 
-		ball.Visible, shadow.Visible = true, true
-		ripple.Visible = false
-		if Motion.reduced() then
-			frame(1)
-			local p, size = rest(record)
-			placeBall(p, size, if record.outcome == "goal" then floor else p.Y + size * 0.45)
-		else
-			Sound.play("place")
+		-- Plays `step` with the time passed, for `seconds`.
+		local function over(seconds: number, step: (number) -> ())
 			local started = os.clock()
 			while current() do
-				local t = math.min(1, (os.clock() - started) / KICK)
-				frame(t)
-				if t >= 1 then
+				local past = math.min(seconds, os.clock() - started)
+				step(past)
+				if past >= seconds then
 					break
 				end
 				task.wait()
 			end
 		end
+
+		ball.Visible, shadow.Visible = true, true
+		ripple.Visible = false
+		if Motion.reduced() then
+			local full, hips = dive(record.dive)
+			keeper.draw(full, hips, keeperTall())
+			kickerAt(THROUGH, Vector2.zero)
+			local p, size = rest(record)
+			placeBall(p, size, if scored then floor else p.Y + size * 0.45)
+		else
+			over(RUNUP, function(past)
+				kickerRun(past / RUNUP)
+				keeperAt(blend(READY, CROUCH, 0.25 * math.abs(math.sin(past * 9))))
+			end)
+			if not current() then
+				return
+			end
+			Sound.play("place")
+			over(KICK, function(past)
+				frame(past / KICK)
+			end)
+		end
 		if not current() then
 			return
 		end
-		local good = (record.outcome == "goal") == mine
+		local good = scored == mine
 		Sound.play(if good then "good" else "bad")
 		banner.Text = words(record.outcome, mine)
 		banner.TextColor3 = Theme.color(if good then "you" else "opp")
@@ -595,7 +922,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 
 		local p, size = rest(record)
-		if record.outcome == "goal" then
+		if scored then
 			-- the net takes it: a ring spreads and the ball drops to the ground
 			ripple.Visible = true
 			at(ripple, target.X, target.Y, small, small)
@@ -603,9 +930,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Motion.to(ripple, REBOUND, { Size = UDim2.fromOffset(small * 4, small * 4) })
 			Motion.to(rippleRim, REBOUND, { Transparency = 1 }, Enum.EasingStyle.Linear)
 		end
-		local started = os.clock()
-		while current() do
-			local t = math.min(1, (os.clock() - started) / REBOUND)
+		over(REBOUND + BEAT, function(past)
+			local t = math.min(1, past / REBOUND)
 			if record.outcome == "save" then
 				-- off the gloves, one hop, on to the grass
 				local hop = math.sin(math.pi * t) * gh * 0.3
@@ -618,15 +944,20 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			else
 				placeBall(target:Lerp(p, t * t), size, floor)
 			end
-			if t >= 1 then
-				break
-			end
-			task.wait()
-		end
-		if current() then
-			task.wait(BEAT)
-		end
+			keeperAfter(record.dive, record.outcome == "save", past)
+			kickerAfter(scored, past + KICK)
+		end)
 	end
+
+	-- While they choose, the keeper breathes on bent knees and the kicker shifts.
+	maid:add(RunService.Heartbeat:Connect(function()
+		if playing or state.phase ~= "aim" or state.done or Motion.reduced() or gw == 0 then
+			return
+		end
+		local t = os.clock()
+		keeperAt(blend(READY, CROUCH, 0.14 + 0.12 * math.sin(t * 3.2)), mid + math.sin(t * 1.6) * gw * 0.012)
+		kickerAt(blend(WAIT, STEP[1], 0.04 + 0.04 * math.sin(t * 2.4)), BACK)
+	end))
 
 	-- Updates -------------------------------------------------------------------
 
@@ -656,12 +987,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local record = state.history[#state.history]
 			cue.Visible, hint.Visible = false, false
 			paintSpots(false)
-			local side = if record.shooter == seat then 2 else 1
-			for i, art in keeperArt do
-				art.Visible = i == side
-			end
-			keeperArt[side].Rotation = if pictures then SPOTS[record.dive].tilt else 0
-			placeKeeper(spotPoint(record.dive))
+			dress(record.shooter == seat)
+			keeperAfter(record.dive, record.outcome == "save", REBOUND + BEAT)
+			kickerAfter(record.outcome == "goal", KICK + REBOUND + BEAT)
 			local p, size = rest(record)
 			placeBall(p, size, if record.outcome == "goal" then ground - 2 else p.Y + size * 0.45)
 			button.Visible = not state.done
@@ -693,11 +1021,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		at(spotMark, mid, ballHome.Y + ballSize * 0.45, ballSize * 0.5, ballSize * 0.18)
 		at(cue, mid, 18)
 		at(hint, mid, height - 15)
-		at(banner, mid, ground + (ballHome.Y - ground) * 0.5)
-		local tall = gh * 0.85
-		keeper.Size = UDim2.fromOffset(tall * 180 / 250, tall)
-		keeper.AnchorPoint = Vector2.new(0.5, 0.22)
-
+		at(banner, mid, math.max(26, ground - gh - 30)) -- clear of both people
 		-- a corner's touch area is half the goal high, but never too small to tap
 		local high = math.max(44, gh / 2)
 		local across = math.max(30, math.min(gh * 0.46, gw / 3 * 0.8))

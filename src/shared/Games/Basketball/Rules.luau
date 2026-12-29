@@ -23,8 +23,8 @@ export type State = {
 }
 
 local EXTRA = 10 -- balls each at most after a level game, then it is a draw
-local RIM = 0.11 -- how far off across still drops in
-local DEEP = 0.055 -- and how far off in strength
+local RIM = 0.125 -- how far off across still drops in
+local DEEP = 0.065 -- and how far off in strength
 
 local Rules = { turnSeconds = 20, EXTRA = EXTRA, RIM = RIM, DEEP = DEEP }
 

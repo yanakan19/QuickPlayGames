@@ -36,8 +36,8 @@ local Rules = {
 	-- The platform's half width in each volley; the last stays.
 	HALVES = { 50, 45, 40, 35, 31, 27, 24, 21 },
 	VOLLEYS = 8,
-	REVEAL = 0.8, -- the arrows are shown before anything moves
-	SETTLE = 1.6, -- shrinking and a moment to take it in
+	REVEAL = 1.3, -- the arrows grow out and are looked at before anything moves
+	SETTLE = 2.6, -- a rest, the fallen sinking, then the ice drawing in
 }
 
 local COLUMNS = { -27, -9, 9, 27 }

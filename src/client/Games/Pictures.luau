@@ -110,6 +110,27 @@ for n, side in { "You", "Opp" } do
 	boat("SubmarineSunk", 368, 2, 3)
 	boat("PatrolSunk", 736, 2, 2)
 end
+-- Mancala's own two sheets (make-mancala.js)
+local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
+	return { sheet = "mancala-" .. sheet, x = x, y = y, w = w, h = h }
+end
+pieces.mancalaBoard = mancala("board", 0, 0, 512, 1024)
+pieces.mancalaPit = mancala("bits", 0, 0, 384, 384)
+pieces.mancalaStore = mancala("bits", 0, 400, 960, 360)
+for n = 1, 3 do
+	pieces["pebble" .. n] = mancala("bits", 400 + (n - 1) * 144, 0, 128, 128)
+end
+-- Basketball's own two sheets (make-basketball.js)
+local function basket(sheet: string, x: number, y: number, w: number, h: number): Piece
+	return { sheet = "basket-" .. sheet, x = x, y = y, w = w, h = h }
+end
+pieces.basketCourt = basket("court", 0, 0, 788, 1024)
+pieces.basketBall = basket("bits", 0, 0, 256, 256)
+pieces.basketLight = basket("bits", 272, 0, 256, 256)
+pieces.basketBoard = basket("bits", 0, 280, 640, 440)
+pieces.basketNet = basket("bits", 560, 740, 400, 260)
+pieces.basketRimFront = basket("bits", 0, 740, 440, 100)
+pieces.basketRimBack = basket("bits", 0, 850, 440, 100)
 pieces.seaHit = piece("sea", 0, 776, 160, 160)
 pieces.seaMiss = piece("sea", 168, 776, 160, 160)
 pieces.seaSmoke = piece("sea", 336, 776, 160, 160)

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Art = require(script.Parent.SeaBattleArt)
 local Board = require(script.Parent.SeaBattleBoard)
 local Keys = require(script.Parent.Parent.Ui.Keys)
 local Kit = require(script.Parent.Parent.Ui.Kit)
@@ -106,32 +107,47 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Parent = root,
 	})
 
-	-- Which ships are left, as little hulls.
+	-- Which ships are left, smallest first: each one the ship itself, with the
+	-- number of squares it covers. A sunk one is broken and crossed out.
 	local function strip(text: string, owner: number): Strip
 		local frame = Kit.group({ Name = if owner == seat then "MyFleet" else "TheirFleet", Parent = root })
 		local label = Kit.text(text, 13, { Theme = { TextColor3 = "quiet" }, Parent = frame })
-		local row = Kit.group({ Parent = frame }, { Kit.stack("x", 6) })
+		local row = Kit.group({ Parent = frame }, { Kit.stack("x", 4) })
 		local icons = {}
 		for i, length in FLEET do
-			icons[i] = Kit.new("Frame", {
-				Size = UDim2.fromOffset(length * 11, 10),
-				LayoutOrder = i,
-				Corner = 1,
-				Theme = { BackgroundColor3 = if owner == seat then "you" else "opp" },
-				Parent = row,
-			})
-			Kit.new("UIStroke", {
-				Thickness = 1.5,
-				Theme = { Color = if owner == seat then "you" else "opp" },
-				Parent = icons[i],
-			})
-			Kit.new("Frame", {
-				Name = "Strike",
+			icons[i] = Kit.group({ Name = "Ship" .. i, LayoutOrder = #FLEET - i, Parent = row })
+			-- the drawing has water either side of the hull, which may spill over
+			Kit.group({
+				Name = "Hull",
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.new(1, 4, 0, 2),
-				Visible = false,
-				Theme = { BackgroundColor3 = "text" },
+				Size = UDim2.fromScale(1, 1.5),
+				Parent = icons[i],
+			})
+			local cross = Kit.group({ Name = "Strike", ZIndex = 2, Visible = false, Parent = icons[i] })
+			for _, name in { "Down", "Up" } do
+				Kit.new("Frame", {
+					Name = name,
+					AnchorPoint = Vector2.new(0.5, 0.5),
+					Position = UDim2.fromScale(0.5, 0.5),
+					Corner = 1,
+					Theme = { BackgroundColor3 = "text" },
+					Parent = cross,
+				})
+			end
+			Kit.text(tostring(length), 13, {
+				Name = "Squares",
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromOffset(14, 15),
+				FontFace = Theme.Title,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				BackgroundColor3 = Color3.fromRGB(16, 20, 32),
+				BackgroundTransparency = 0.1,
+				Corner = 6,
+				ZIndex = 3,
+				Theme = {},
+				TextColor3 = Color3.new(1, 1, 1),
 				Parent = icons[i],
 			})
 		end
@@ -217,12 +233,18 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
+	local function fleetShip(owner: number, i: number, gone: boolean)
+		local icon = strips[owner].icons[i]
+		local hull = icon:FindFirstChild("Hull") :: Frame
+		Art.boat(hull, i, FLEET[i], owner == seat, if gone then "sunk" else "afloat", false);
+		(icon:FindFirstChild("Strike") :: Frame).Visible = gone
+	end
+
 	local function fleets()
 		for owner = 1, 2 do
 			local which = sunkSet(owner)
-			for i, icon in strips[owner].icons do
-				icon.BackgroundTransparency = if which[i] then 1 else 0
-				(icon:FindFirstChild("Strike") :: Frame).Visible = which[i] == true
+			for i in FLEET do
+				fleetShip(owner, i, which[i] == true)
 			end
 		end
 	end
@@ -244,12 +266,23 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
-	-- The little hulls get shorter where there is not room for them at full length.
-	local function fit(fleet: Strip, room: number)
-		local unit = math.clamp((room - 24) // 14, 4, 11)
+	-- The ships are as big as there is room for, and never so thin the number
+	-- does not fit. Returns the height the name and the row take.
+	local function fit(fleet: Strip, room: number, tall: number): number
+		local unit = math.clamp((room - 16) // 14, 8, 20)
+		local thick = math.clamp(math.min(math.floor(unit * 1.7), tall - 18), 16, 28)
 		for i, icon in fleet.icons do
-			icon.Size = UDim2.fromOffset(FLEET[i] * unit, 10)
+			local w = FLEET[i] * unit
+			icon.Size = UDim2.fromOffset(w, thick)
+			local turn = math.deg(math.atan2(thick, w))
+			local long = math.floor(math.sqrt(w * w + thick * thick))
+			for _, bar in (icon:FindFirstChild("Strike") :: Frame):GetChildren() do
+				local line = bar :: Frame
+				line.Size = UDim2.fromOffset(long, 3)
+				line.Rotation = if line.Name == "Down" then turn else -turn
+			end
 		end
+		return thick + 18
 	end
 
 	-- Layout -------------------------------------------------------------------
@@ -327,12 +360,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local small = math.min(column, side - 100)
 			put(heads[other], left, y, column, HEADER)
 			put(seas[other].frame, left, y + HEADER, small, small, seconds)
+			local tall = (side - small - 12) // 2
 			for n, owner in { them, seat } do
 				local fleet = strips[owner]
-				put(fleet.frame, left, y + HEADER + small + 12 + (n - 1) * 42, column, 34)
+				local h = fit(fleet, column, tall)
+				put(fleet.frame, left, y + HEADER + small + 12 + (n - 1) * (h + 4), column, h)
 				put(fleet.label, 0, 0, column, 16)
-				put(fleet.row, 0, 20, column, 12)
-				fit(fleet, column)
+				put(fleet.row, 0, 18, column, h - 18)
 			end
 			return
 		end
@@ -349,13 +383,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local top = y + HEADER + side + GAP
 		put(seas[other].frame, x + 2, top, below - 2, below - 2, seconds)
 		local left = x + below + 14
-		local spare = (below - 68) // 3
+		local room = width - left - 2
+		local used = 0
+		for _, owner in { them, seat } do
+			used = fit(strips[owner], room, (below - 2) // 2)
+		end
+		local spare = math.max(0, (below - 2 * used) // 3)
 		for n, owner in { them, seat } do
 			local fleet = strips[owner]
-			put(fleet.frame, left, top + spare + (n - 1) * (34 + spare), side - below - 14, 34)
-			put(fleet.label, 0, 0, side - below - 14, 16)
-			put(fleet.row, 0, 20, side - below - 14, 12)
-			fit(fleet, width - left - 2)
+			put(fleet.frame, left, top + spare + (n - 1) * (used + spare), room, used)
+			put(fleet.label, 0, 0, room, 16)
+			put(fleet.row, 0, 18, room, used - 18)
 		end
 	end
 
@@ -705,10 +743,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			for _, square in event.smoke or {} do
 				sea.smoke(square, true)
 			end
-			local icon = strips[owner].icons[ship.i]
-			icon.BackgroundTransparency = 1
-			(icon:FindFirstChild("Strike") :: Frame).Visible = true
-			Motion.pulse(icon, 2, 1.3)
+			fleetShip(owner, ship.i, true)
+			Motion.pulse(strips[owner].icons[ship.i], 2, 1.3)
 			say(
 				if shooter == seat
 					then `You sank their {FLEET[ship.i]}-square ship`

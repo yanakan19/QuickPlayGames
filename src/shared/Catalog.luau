@@ -364,7 +364,7 @@ local games: { Types.GameInfo } = {
 		category = "arcade",
 		blurb = "Angle, Power, Fire",
 		howTo = {
-			"Drag to aim the barrel, set the power, then Fire.",
+			"Drag or slide to set the angle, set the power, then Fire.",
 			"Mind the wind. Turns go you, them, them, you.",
 			"A hit or a close burst costs a life. Three and out.",
 		},
@@ -375,7 +375,7 @@ local games: { Types.GameInfo } = {
 		category = "arcade",
 		blurb = "Slide Onto the Big Numbers",
 		howTo = {
-			"Drag up to throw. Slide on the line to move.",
+			"Tap where your puck should stop, then Launch.",
 			"After eight pucks, each scores the number it is on.",
 			"Knock theirs off. First to the target wins.",
 		},

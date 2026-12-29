@@ -8,23 +8,22 @@ local UserInputService = game:GetService("UserInputService")
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local Pictures = require(script.Parent.Pictures)
 local Replay = require(script.Parent.Replay)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
-local Rules = require(ReplicatedStorage.Shared.Games.Basketball.Rules)
+local Physics = require(ReplicatedStorage.Shared.Games.Basketball.Physics)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Watch = require(ReplicatedStorage.Shared.Watch)
 
 local WIDE, TALL = 100, 130 -- court units shown
-local HEAD = 50 -- the two rows of shots
-local BALL_X, BALL_Y = 50, 112
-local ACROSS = 40 -- court units from the middle to aim 1
+local HEAD = 66 -- the two rows of shots
+local BALL_X, BALL_Y = Physics.BALL_X, Physics.BALL_Y
+local ACROSS = Physics.ACROSS
 local PULL = 60 -- court units of drag for the hardest throw
 local CANCEL = 0.12 -- a weaker drag than this is a change of mind
-local RIM_WIDE = 20 -- the rim of the nearest hoop
-local FLIGHT = 1
-local AFTER = 0.55
 local ORANGE = Color3.fromHex("F5821F")
+local SEAM = Color3.fromHex("1B0F0A")
 local WHITE = Color3.fromHex("F4F6FA")
 
 local SAID: { [string]: string } = {
@@ -80,97 +79,224 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		})
 	end
 
-	local floor = box("Floor", 50, 111, 100, 38, 1)
-	Theme.bind(floor, { BackgroundColor3 = "well" })
-	Kit.new("UICorner", { CornerRadius = UDim.new(0, 10), Parent = floor })
+	-- The hall and its wooden floor.
+	local floorLine = Physics.floor(1) - 10
+	if Pictures.has("basket-court") then
+		Pictures.new("basketCourt", { Name = "Court", ZIndex = 1, Parent = field })
+		Kit.new("UICorner", { CornerRadius = UDim.new(0, 12), Parent = field:FindFirstChild("Court") })
+	else
+		local wall = box("Court", WIDE / 2, TALL / 2, WIDE, TALL, 1)
+		wall.BackgroundColor3 = Color3.fromHex("1B264C")
+		Kit.new("UICorner", { CornerRadius = UDim.new(0, 12), Parent = wall })
+		local wood = box("Floor", WIDE / 2, (floorLine + TALL) / 2, WIDE, TALL - floorLine, 1)
+		wood.BackgroundColor3 = Color3.fromHex("CF9150")
+		Kit.new("UICorner", { CornerRadius = UDim.new(0, 12), Parent = wood })
+		for i = 1, 9 do
+			local seam = box("Plank" .. i, i * 10, (floorLine + TALL) / 2, 0.5, TALL - floorLine, 1)
+			seam.BackgroundColor3 = Color3.fromHex("8C5A2B")
+		end
+		local key = box("Key", WIDE / 2, (floorLine + 108) / 2, 40, 108 - floorLine, 1)
+		key.BackgroundColor3 = Color3.fromHex("3A5590")
+		Kit.new("UIStroke", { Thickness = 2, Color = WHITE, Parent = key })
+		local edge = box("Baseline", WIDE / 2, floorLine, WIDE, 0.8, 1)
+		edge.BackgroundColor3 = WHITE
+	end
 
-	-- The hoop: post, board, the square on it, rim and net.
+	-- A see-through frame holding the piece `picture`, or nothing to hold yet.
+	local function hoopPiece(name: string, z: number, picture: string): (Frame, boolean)
+		local frame = box(name, 50, 40, 1, 1, z)
+		frame.BackgroundTransparency = 1
+		local drawn = Pictures.has("basket-bits")
+		if drawn then
+			Pictures.new(picture, { ZIndex = z, Parent = frame })
+		end
+		return frame, drawn
+	end
+
+	-- The hoop: post, glass board, rim in two halves and the net.
 	local post = box("Post", 50, 60, 3, 40, 2)
-	Theme.bind(post, { BackgroundColor3 = "quiet" })
-	local board = box("Backboard", 50, 30, 32, 22, 3)
-	board.BackgroundColor3 = WHITE
-	Kit.new("UIStroke", { Thickness = 2, Theme = { Color = "text" }, Parent = board })
-	Kit.new("UICorner", { CornerRadius = UDim.new(0, 4), Parent = board })
-	local square = box("Square", 50, 34, 13, 10, 4)
-	square.BackgroundTransparency = 1
-	Kit.new("UIStroke", { Thickness = 2, Color = ORANGE, Parent = square })
-	local net: { Frame } = {}
-	for i = 1, 5 do
-		net[i] = box("Net" .. i, 50, 46, 0.7, 11, 9)
-		Theme.bind(net[i], { BackgroundColor3 = "quiet" })
+	post.BackgroundColor3 = Color3.fromHex("39425E")
+	local board, boardDrawn = hoopPiece("Backboard", 3, "basketBoard")
+	local net, netDrawn = hoopPiece("Net", 9, "basketNet")
+	local back = hoopPiece("RimBack", 5, "basketRimBack")
+	local front = hoopPiece("RimFront", 10, "basketRimFront")
+	if not boardDrawn then
+		board.BackgroundTransparency = 0.45
+		board.BackgroundColor3 = Color3.fromHex("CFE6FA")
+		Kit.new("UIStroke", { Thickness = 3, Color = WHITE, Parent = board })
+		Kit.new("UICorner", { CornerRadius = UDim.new(0, 4), Parent = board })
+		local square = Kit.new("Frame", {
+			Name = "Square",
+			BackgroundTransparency = 1,
+			Position = UDim2.fromScale(0.3, 0.5),
+			Size = UDim2.fromScale(0.4, 0.43),
+			ZIndex = 4,
+			Parent = board,
+		})
+		Kit.new("UIStroke", { Thickness = 2, Color = ORANGE, Parent = square })
+		for _, half in { back, front } do
+			local bar = Kit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, if half == back then 0.26 else 0.74),
+				Size = UDim2.fromScale(0.91, 0.34),
+				BackgroundColor3 = ORANGE,
+				Corner = 1,
+				ZIndex = half.ZIndex,
+				Parent = half,
+			})
+			bar.BorderSizePixel = 0
+		end
 	end
-	local band = box("NetBand", 50, 48, 10, 0.7, 9)
-	Theme.bind(band, { BackgroundColor3 = "quiet" })
-	local back = box("RimBack", 50, 39, RIM_WIDE, 1.2, 5)
-	local front = box("RimFront", 50, 41.5, RIM_WIDE, 1.8, 10)
-	for _, part in { back, front } do
-		part.BackgroundColor3 = ORANGE
-		Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = part })
+	if not netDrawn then
+		for i = -3, 3 do
+			local strand = Kit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0),
+				Position = UDim2.fromScale(0.5 + i * 0.135, 0),
+				Size = UDim2.fromScale(0.035, 1),
+				BackgroundColor3 = WHITE,
+				Rotation = i * 6,
+				ZIndex = 9,
+				Parent = net,
+			})
+			strand.BorderSizePixel = 0
+		end
+		for i, wide in { 0.78, 0.62 } do
+			local cord = Kit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, i * 0.38),
+				Size = UDim2.fromScale(wide, 0.05),
+				BackgroundColor3 = WHITE,
+				ZIndex = 9,
+				Parent = net,
+			})
+			cord.BorderSizePixel = 0
+		end
 	end
 
-	-- Where a hoop is drawn: its rim's middle and how big (farther is higher and smaller).
-	local function seen(hoop: any): (number, number, number)
-		return BALL_X + hoop.x * ACROSS, 52 - 18 * hoop.far, 1 - 0.3 * hoop.far
-	end
 	local shownHoop = { x = state.hoop.x, far = state.hoop.far }
+	local shownScale, hoopX, hoopY = 1, 50, 40
+	-- `jolt` shakes the rim, `swing` stretches the net.
+	local function hoopParts(jolt: number, swing: number)
+		local x, y, s = hoopX, hoopY, shownScale
+		back.Position, back.Size = at(x, y + jolt), span(22 * s, 5 * s)
+		front.Position, front.Size = at(x, y + jolt), span(22 * s, 5 * s)
+		net.Position = at(x, y + (6.5 + 6.5 * swing) * s + jolt)
+		net.Size = span(20 * (1 - swing * 0.35) * s, 13 * (1 + swing) * s)
+	end
 	local function drawHoop(hoop: any)
 		shownHoop = { x = hoop.x, far = hoop.far }
-		local x, y, s = seen(hoop)
-		post.Position, post.Size = at(x, (y + 92) / 2), span(2.5 * s, 92 - y)
+		hoopX, hoopY, shownScale = Physics.hoop(hoop)
+		local x, y, s = hoopX, hoopY, shownScale
+		local foot = Physics.floor(1) - 4
+		post.Position, post.Size = at(x, (y - 12 * s + foot) / 2), span(2.6 * s, foot - y + 12 * s)
 		board.Position, board.Size = at(x, y - 12 * s), span(32 * s, 22 * s)
-		square.Position, square.Size = at(x, y - 7 * s), span(13 * s, 10 * s)
-		back.Position, back.Size = at(x, y - 1.2 * s), span(RIM_WIDE * s, 1.2 * s)
-		front.Position, front.Size = at(x, y + 1.2 * s), span(RIM_WIDE * s, 1.8 * s)
-		for i, strand in net do
-			local side = (i - 3) / 2
-			strand.Position = at(x + side * 7.4 * s, y + 7 * s)
-			strand.Size = span(0.7 * s, 11 * s)
-			strand.Rotation = side * 14
-		end
-		band.Position, band.Size = at(x, y + 8 * s), span(14 * s, 0.7 * s)
+		hoopParts(0, 0)
 	end
 
-	-- The ball: yours blue, theirs coral; with colour-blind symbols, a dot and a diamond.
+	-- The ball: orange leather with black seams, ringed in its thrower's colour.
+	local shadow = box("BallShadow", BALL_X, 124, 14, 3.4, 6)
+	shadow.BackgroundColor3 = Color3.new(0, 0, 0)
+	shadow.BackgroundTransparency = 0.62
+	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = shadow })
 	local ball = box("Ball", BALL_X, BALL_Y, 1, 1, 12)
 	ball.BackgroundTransparency = 1
-	local skin = Kit.new("Frame", { Size = UDim2.fromScale(1, 1), Corner = 100, ZIndex = 12, Parent = ball })
-	Kit.new("UIStroke", { Thickness = 2, Color = WHITE, Parent = skin })
-	local mark = Kit.new("Frame", {
+	local skin = Kit.new("Frame", { Name = "Skin", Size = UDim2.fromScale(1, 1), ZIndex = 12, Parent = ball })
+	skin.BackgroundTransparency = 1
+	if Pictures.has("basket-bits") then
+		Pictures.new("basketBall", { ZIndex = 12, Parent = skin })
+		Pictures.new("basketLight", { Name = "Light", ZIndex = 13, Parent = ball })
+	else
+		skin.BackgroundTransparency = 0
+		skin.BackgroundColor3 = ORANGE
+		Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = skin })
+		Kit.new("UIStroke", { Thickness = 1, Color = SEAM, Parent = skin })
+		for _, size in { UDim2.fromScale(0.05, 1), UDim2.fromScale(1, 0.05) } do
+			local line = Kit.new("Frame", {
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = size,
+				BackgroundColor3 = SEAM,
+				ZIndex = 13,
+				Parent = skin,
+			})
+			line.BorderSizePixel = 0
+		end
+		local curve = Kit.new("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.56, 0.84),
+			BackgroundTransparency = 1,
+			Corner = 1,
+			ZIndex = 13,
+			Parent = skin,
+		})
+		Kit.new("UIStroke", { Thickness = 1.5, Color = SEAM, Parent = curve })
+	end
+	local ring = Kit.new("Frame", {
+		Name = "Ring",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.28, 0.28),
-		BackgroundColor3 = WHITE,
-		ZIndex = 13,
+		Size = UDim2.new(1, 4, 1, 4),
+		BackgroundTransparency = 1,
+		Corner = 1,
+		ZIndex = 14,
 		Parent = ball,
 	})
-	local round = Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = mark })
+	local rim = Kit.new("UIStroke", { Thickness = 3, Parent = ring })
 
-	if ctx.colourBlind ~= true then
-		mark.BackgroundColor3 = Color3.new()
-		mark.BackgroundTransparency = 0.82
+	-- Colour-blind symbols: their ball also carries a diamond.
+	local mark: Frame? = nil
+	if ctx.colourBlind == true then
+		mark = Kit.new("Frame", {
+			Name = "Mark",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(0.3, 0.3),
+			Rotation = 45,
+			Visible = false,
+			ZIndex = 15,
+			Theme = { BackgroundColor3 = "onColor" },
+			Parent = ball,
+		})
 	end
 	local function dress(owner: number)
-		local me = owner == seat
-		local plain = me or ctx.colourBlind ~= true
-		Theme.bind(skin, { BackgroundColor3 = if me then "you" else "opp" })
-		mark.Rotation = if plain then 0 else 45
-		round.CornerRadius = UDim.new(if plain then 1 else 0, 0)
+		Theme.bind(rim, { Color = if owner == seat then "you" else "opp" })
+		if mark then
+			mark.Visible = owner ~= seat
+		end
 	end
-	-- `size` is across in court units; behind = true once it is falling through the hoop.
-	local function placeBall(x: number, y: number, size: number, behind: boolean?)
+	-- `size` is across in court units; behind = true once it is inside the net.
+	local function placeBall(x: number, y: number, size: number, behind: boolean?, turned: number?)
 		ball.Position, ball.Size = at(x, y), span(size, size)
+		skin.Rotation = turned or 0
 		local z = if behind then 7 else 12
-		ball.ZIndex, skin.ZIndex, mark.ZIndex = z, z, z + 1
+		for _, thing in ball:GetDescendants() do
+			if thing:IsA("GuiObject") then
+				thing.ZIndex = if thing == skin or thing.Name == "" then z else z + 1
+			end
+		end
+		ball.ZIndex = z
 		ball.Visible = true
+		-- the shadow comes forward or goes back with the ball, which its size tells
+		local depth = math.clamp((Physics.BALL - size) / (Physics.BALL - 6), 0, 1)
+		local ground = Physics.floor(depth)
+		local high = math.clamp((ground - y - size / 2) / 60, 0, 0.8)
+		shadow.Position = at(x, ground)
+		shadow.Size = span(size * (1 - high * 0.5), size * 0.24 * (1 - high * 0.5))
+		shadow.BackgroundTransparency = 0.55 + high * 0.4
+		shadow.Visible = true
+	end
+	local function noBall()
+		ball.Visible, shadow.Visible = false, false
 	end
 
 	local function restBall()
 		if flying or state.done or state.turn == 0 then
-			ball.Visible = false
+			noBall()
 			return
 		end
 		dress(state.turn)
-		placeBall(BALL_X, BALL_Y, 15)
+		placeBall(BALL_X, BALL_Y, Physics.BALL)
 	end
 
 	-- Aim: an arrow from the ball, and a gauge of the strength beside it.
@@ -198,9 +324,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local tick = box("LastMark", 93, 100, 9, 0.8, 8)
 	Theme.bind(tick, { BackgroundColor3 = "text" })
 	tick.Visible = false
+	gauge.Visible = false
 
 	local function hideAim()
 		arrow.Visible, head.Visible = false, false
+		gauge.Visible, tick.Visible = false, false
 		fill.Size = UDim2.fromScale(1, 0)
 	end
 
@@ -210,7 +338,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		-- the arrow points where the ball will pass at the hoop's height
-		local _, y = seen(shownHoop)
+		local _, y = Physics.hoop(shownHoop)
 		local tx, ty = aim * ACROSS, y - BALL_Y
 		local far = math.sqrt(tx * tx + ty * ty)
 		local length = 8 + power * 40
@@ -220,6 +348,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		arrow.Rotation = math.deg(math.atan2(y1 - BALL_Y, x1 - BALL_X))
 		head.Position = at(x1, y1)
 		arrow.Visible, head.Visible = true, true
+		-- the strength gauge is only there while a throw is being aimed
+		gauge.Visible = true
+		tick.Visible = last ~= nil
 		fill.Size = UDim2.fromScale(1, power)
 	end
 
@@ -254,7 +385,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local hint = words("Hint", 13, Enum.TextXAlignment.Center)
 	hint.AnchorPoint = Vector2.new(0.5, 0.5)
 	hint.ZIndex = 20
-	Theme.bind(hint, { TextColor3 = "quiet" })
+	Theme.bind(hint, { TextColor3 = "onColor" })
+	hint.TextStrokeTransparency = 0.4
+	said.TextStrokeTransparency = 0.3
 
 	local thrownHere = false
 
@@ -340,75 +473,70 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		showHint()
 		drawHoop(event.hoop)
 		dress(owner)
-		local how, across, deep = Rules.judge(event.hoop, event.aim, event.power)
-		local made = Rules.scores(how)
-		local hx, hy, s = seen(event.hoop)
-		local rim = RIM_WIDE * s / 2
-		local size = 9 * s
-		-- where the ball arrives: inside the rim when it scores, on it or past it when not
-		local ex = hx + across * rim * 0.62
-		local ey = hy - 1
-		if how == "board" then
-			ex, ey = hx + across * rim * 0.4, hy - 9 * s
-		elseif how == "short" then
-			ey = hy + math.min(-deep * 5, 24)
-		elseif how == "long" then
-			ex, ey = hx + across * rim * 0.3, hy - math.min(5 + deep * 2.5, 18) * s
-		end
-		if how == "left" or how == "right" then
-			ex = hx + math.clamp(across * rim * 0.62, -36, 36)
+		local path = Physics.path(event.hoop, event.aim, event.power)
+		local function say()
+			said.Text = SAID[path.how] or ""
+			Theme.bind(said, { TextColor3 = if path.made then "good" else "onColor" })
+			Sound.play(if path.made then "good" else "tap")
 		end
 		Sound.play("place")
 		if Motion.reduced() then
-			placeBall(if made then hx else ex, if made then hy + 8 * s else ey, size, made)
-			task.wait(FLIGHT)
+			local first = path.legs[1]
+			placeBall(
+				if path.made then path.hx else first.x,
+				if path.made then path.hy + 8 * path.s else first.y,
+				first.size,
+				path.made
+			)
+			say()
+			task.wait(0.9)
 		else
-			if
-				not over(FLIGHT, run, function(u)
-					placeBall(
-						BALL_X + (ex - BALL_X) * u,
-						BALL_Y + (ey - BALL_Y) * u - 34 * 4 * u * (1 - u),
-						15 + (size - 15) * u,
-						false
-					)
-				end)
-			then
-				return
+			-- what the ball has met so far, and when the rim and the net last moved
+			local reached, told = 1, false
+			local jolted, swung = -1, -1
+			local began = os.clock()
+			local turned = 0
+			while still(run) do
+				local t = os.clock() - began
+				local x, y, size, behind, leg = Physics.at(path, math.min(t, path.time))
+				while reached < leg or (t >= path.time and reached == leg) do
+					local hit = path.legs[reached].hit
+					if hit == "rim" then
+						jolted = t
+						Sound.play("tap")
+					elseif hit == "board" then
+						Sound.play("tap")
+					elseif hit == "net" then
+						swung = t
+					end
+					-- the verdict lands as the ball goes through, or first hits the floor
+					if not told and (hit == "net" or hit == "floor") then
+						told = true
+						say()
+					end
+					reached += 1
+				end
+				-- backspin, slowing once it is on the floor
+				turned = -520 * math.min(t, 1.6) - 120 * math.max(0, t - 1.6)
+				placeBall(x, y, size, behind, turned)
+				local jolt = if jolted >= 0 and t - jolted < 0.3
+					then math.sin((t - jolted) * 50) * (0.3 - (t - jolted)) * 4
+					else 0
+				local swing = if swung >= 0 and t - swung < 0.45
+					then math.sin((t - swung) * 16) * (0.45 - (t - swung)) * 0.8
+					else 0
+				hoopParts(jolt, swing)
+				if t >= path.time then
+					break
+				end
+				task.wait()
 			end
 		end
-		if not still(run) then
-			return
-		end
-		said.Text = SAID[how] or ""
-		Theme.bind(said, { TextColor3 = if made then "good" else "quiet" })
-		Sound.play(if made then "good" else "tap")
-		if Motion.reduced() then
-			task.wait(AFTER)
-		elseif made then
-			over(AFTER, run, function(u)
-				-- off the board first if it went that way, then down through the net
-				local t = math.min(u * 2, 1)
-				local x, y = ex + (hx - ex) * t, ey + (hy - ey) * t
-				if u > 0.5 then
-					y = hy + (u - 0.5) * 34 * s
-				end
-				placeBall(x, y, size, u > 0.45)
-			end)
-		else
-			local away = if across < 0 then -1 else 1
-			over(AFTER, run, function(u)
-				placeBall(
-					ex + away * u * (if how == "short" then 4 else 14),
-					ey + (100 - ey) * u * u - 8 * 4 * u * (1 - u),
-					size + u * 3,
-					false
-				)
-			end)
+		if still(run) then
+			task.wait(0.1)
 		end
 		if still(run) then
-			task.wait(0.35)
-		end
-		if still(run) then
+			hoopParts(0, 0)
 			said.Text = ""
 			flying = false
 		end
@@ -425,16 +553,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		showHint()
 		drawHoop(event.hoop)
 		dress(event.seat)
-		placeBall(BALL_X, BALL_Y, 15)
+		placeBall(BALL_X, BALL_Y, Physics.BALL)
 		local shown = Replay.play("Basketball", events, current, function(sample)
 			drawAim(sample[1] / 1000, sample[2] / 1000)
 		end)
 		if not shown and current() then
 			if Motion.reduced() then
 				drawAim(event.aim, event.power)
-				task.wait(0.6)
+				task.wait(0.4)
 			else
-				over(0.6, run, function(u)
+				over(0.4, run, function(u)
 					drawAim(event.aim, event.power * u)
 				end)
 			end
@@ -469,7 +597,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			hideAim()
 			return
 		end
-		local _, y = seen(shownHoop)
+		local _, y = Physics.hoop(shownHoop)
 		shot.aim = math.clamp(v.X / -v.Y * (BALL_Y - y) / ACROSS, -1, 1)
 		shot.power = math.clamp(v.Magnitude / PULL, 0, 1)
 		drawAim(shot.aim, shot.power)
@@ -523,7 +651,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		}
 		awaiting, thrownHere, last = true, true, power
 		tick.Position = at(93, 123 - 46 * power)
-		tick.Visible = true
 		task.spawn(fly, seat, { hoop = state.hoop, aim = aim, power = power })
 		ctx.act(action)
 	end))
@@ -608,7 +735,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local from, to = shownHoop, state.hoop
 		if (from.x ~= to.x or from.far ~= to.far) and not Motion.reduced() then
 			flying = true
-			ball.Visible = false
+			noBall()
 			local run = generation
 			if
 				not over(0.4, run, function(u)

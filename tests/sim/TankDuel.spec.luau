@@ -314,10 +314,9 @@ return function(t)
 			do
 				inside(s, s.find(id))
 			end
-			for _, id in { "PowerSlider", "Fire" } do
+			for _, id in { "AngleSlider", "PowerSlider", "Fire" } do
 				t.ok(s.find(id).AbsoluteSize.Y >= 44, id .. " is too small")
 			end
-			t.ok(not s.find("AngleSlider"))
 			local zone = s.find("AimZone")
 			local tank = s.find("Tank1")
 			local from = tank.AbsolutePosition + tank.AbsoluteSize * Vector2.new(0.5, 0.54)
@@ -326,6 +325,14 @@ return function(t)
 			t.eq(#s.sent, 0, "a drag never fires")
 			t.eq(s.find("Degrees").Text, "68°")
 			s.client:shot("tanks_" .. name .. "_aim")
+			-- the angle slider and the drag keep each other in step
+			t.eq(s.find("AngleSlider"):FindFirstChild("Reading").Text, "Angle 68°")
+			local turn = s.find("AngleSlider")
+			local centre = turn.AbsolutePosition + turn.AbsoluteSize / 2
+			s.client:drag({ centre }, 0.2)
+			t.eq(s.find("Degrees").Text, "47°")
+			s.client:drag({ centre + Vector2.new((turn.AbsoluteSize.X - 20) * 0.25, 0) }, 0.2)
+			t.eq(s.find("Degrees").Text, "68°")
 			local bar = s.find("PowerSlider")
 			local mid = s.middle(bar)
 			s.client:drag({ mid, mid + Vector2.new(bar.AbsoluteSize.X, 0) }, 0.3)

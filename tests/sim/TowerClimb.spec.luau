@@ -119,12 +119,20 @@ return function(t)
 		s.act(2, { n = s.state.actions, at = 0 })
 		s.world:advance(0.5)
 		s.client:shot("climb_theirs")
-		s.world:advance(2)
+		for n = 1, 4 do
+			s.world:advance(0.15)
+			s.client:shot("climb_pose_" .. n)
+		end
+		s.world:advance(1.4)
 		t.eq(s.state.height[2], 2)
 		s.client:shot("climb_after")
 		s.act(2, { n = s.state.actions, at = 1 })
 		s.world:advance(1.3)
 		s.client:shot("climb_fall")
+		for n = 5, 7 do
+			s.world:advance(0.2)
+			s.client:shot("climb_pose_" .. n)
+		end
 		s.world:advance(2)
 		t.ok(s.find("Climb"))
 	end)

@@ -16,8 +16,8 @@ return function(t)
 		return out
 	end
 
-	local function stage(screen, theme: string, seat: number, first: number)
-		local world = t.World.new()
+	local function stage(screen, theme: string, seat: number, first: number, pictures: boolean?)
+		local world = t.World.new({ pictures = pictures })
 		local server = world:startServer()
 		local client = server:join({ UserId = 7, Name = "Tester", viewport = screen.viewport })
 		world:advance(5)
@@ -134,10 +134,19 @@ return function(t)
 		return button.AbsolutePosition + button.AbsoluteSize / 2
 	end
 
-	for _, case in { { "small", "light", SMALL }, { "phone", "dark", PHONE }, { "pc", "light", PC } } do
-		local name, theme, screen = case[1], case[2], case[3]
+	for _, case in
+		{
+			{ "small", "light", SMALL },
+			{ "phone", "dark", PHONE },
+			{ "pc", "light", PC },
+			{ "picsmall", "dark", SMALL, true },
+			{ "picphone", "dark", PHONE, true },
+			{ "picpc", "light", PC, true },
+		}
+	do
+		local name, theme, screen, pictures = case[1], case[2], case[3], case[4]
 		t.test(`{name} {theme}: taps, the CPU's replies and the end`, function()
-			local s = stage(screen, theme, 1, 1)
+			local s = stage(screen, theme, 1, 1, pictures)
 			t.ok(s.root:FindFirstChild("Note").Text == "Tap one of your pits")
 			for n = 1, 6 do
 				t.ok(pit(s, n).AbsoluteSize.X >= 44 and pit(s, n).AbsoluteSize.Y >= 44, "small target")

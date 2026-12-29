@@ -1,7 +1,9 @@
 --!strict
--- Shuffleboard from above, your end at the bottom. Drag upwards to throw (the
--- length is the strength); drag along your line, or tap it, to move the puck
--- first. A throw is replayed with the same Physics the server runs.
+-- Shuffleboard from above, your end at the bottom. Tap or drag on the board to
+-- mark where your puck should stop, then press Launch: the throw that would rest
+-- there with nothing in the way is worked out for you, and whatever is in the way
+-- is hit. Drag along your line, or tap it, to move where you throw from. A throw
+-- is replayed with the same Physics the server runs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -20,8 +22,7 @@ local Watch = require(ReplicatedStorage.Shared.Watch)
 
 local WIDE, TALL = 104, 132 -- board units shown: the board and both throwing lines
 local ROW = 22 -- the pucks still to throw, above and below
-local CANCEL = 0.05 -- a weaker drag than this is a change of mind
-local PULL = 90 -- board units of drag for the hardest throw
+local BAR = 54 -- the Launch button
 local STRIP = 52 -- a press lower than this may slide the puck along the line
 -- The painted board and its white lines look the same in both themes.
 local BLUE = Color3.fromHex("5681BA")
@@ -279,14 +280,24 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- Aim ------------------------------------------------------------------
 
-	local arrow = box("Aim", 0, 0, 1, 1, 12)
-	local head = box("AimHead", 0, 0, 3.4, 3.4, 13)
-	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = head })
-	for _, part in { arrow, head } do
-		Theme.bind(part, { BackgroundColor3 = "accent" })
-		Kit.new("UIStroke", { Thickness = 1, Theme = { Color = "edge" }, Parent = part })
-		part.Visible = false
-	end
+	-- Where the puck is meant to stop: a ring the size of a puck and a dot in it.
+	local marker = box("Target", 0, 0, Physics.RADIUS * 2.4, Physics.RADIUS * 2.4, 12)
+	marker.BackgroundTransparency = 0.75
+	marker.Visible = false
+	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = marker })
+	Theme.bind(marker, { BackgroundColor3 = "accent" })
+	local ring = Kit.new("UIStroke", { Thickness = 3, Theme = { Color = "accent" }, Parent = marker })
+	local dot = Kit.new("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.28, 0.28),
+		BackgroundColor3 = WHITE,
+		Corner = 1,
+		ZIndex = 13,
+		Parent = marker,
+	})
+	Kit.new("UIStroke", { Thickness = 1.5, Theme = { Color = "edge" }, Parent = dot })
+	local target: Vector2? = nil -- ours, as we see the board
 
 	-- Words ----------------------------------------------------------------
 
@@ -348,19 +359,30 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return mine and state.turn == seat and not flying and not awaiting and not state.done
 	end
 
-	local function showHint(strength: number?)
+	local launch: TextButton
+	local function showLaunch()
+		local ready = canThrow() and target ~= nil
+		launch.Active = ready
+		launch.AutoButtonColor = ready
+		launch.BackgroundTransparency = if ready then 0 else 0.55
+		launch.TextTransparency = if ready then 0 else 0.4
+		launch.Visible = not state.done
+	end
+
+	local function showHint()
 		local text = ""
 		if notice then
 			text = notice
-		elseif strength then
-			text = if strength >= CANCEL
-				then `Strength {math.floor(strength * 100 + 0.5)}%`
-				else "Let go to cancel"
 		elseif canThrow() and not thrownHere then
-			text = "Drag up to throw\nSlide on the line to move"
+			text = if target
+				then "Press Launch, or move the ring"
+				else "Tap where it should stop\nSlide on the line to move"
 		end
 		hint.Text = text
 		hint.Visible = text ~= ""
+		if launch then
+			showLaunch()
+		end
 	end
 
 	local function showSides()
@@ -396,34 +418,27 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function hideAim()
-		arrow.Visible, head.Visible = false, false
+		marker.Visible = false
 	end
 
-	-- (vx, vy) is the drag in board units; the throw leaves along it.
-	local function aim(vx: number, vy: number): (number, number, number)
-		local length = math.sqrt(vx * vx + vy * vy)
-		if vy > -0.1 * length or length == 0 then
-			return 0, -1, 0 -- dragged back down: not a throw
-		end
-		local dx, dy = Physics.unit(vx, vy)
-		if dy > -0.3 then
-			dx, dy = Physics.unit(if dx < 0 then -0.95 else 0.95, -0.31)
-		end
-		return dx, dy, math.clamp(length / PULL, 0, 1)
+	local function mark(x: number, y: number)
+		marker.Position = at(x, y)
+		ring.Thickness = math.max(2.5, scale * 0.9)
+		marker.Visible = true
 	end
 
-	local function drawAim(dx: number, dy: number, strength: number, x0: number, y0: number)
-		if strength < CANCEL then
-			hideAim()
-			return
-		end
-		local length = 8 + strength * 52
-		local x1, y1 = x0 + dx * length, y0 + dy * length
-		arrow.Position = at((x0 + x1) / 2, (y0 + y1) / 2)
-		arrow.Size = UDim2.fromOffset(length * scale, math.max(3, scale * 1.2))
-		arrow.Rotation = math.deg(math.atan2(dy, dx))
-		head.Position = at(x1, y1)
-		arrow.Visible, head.Visible = true, true
+	-- The throw from our line that comes to rest on `goalAt` if nothing is hit. A
+	-- very flat one is not allowed, so the puck moves along the line to suit.
+	local function solve(goalAt: Vector2): (number, number, number)
+		local up = Physics.LINE - goalAt.Y
+		lineX = math.clamp(lineX, goalAt.X - up * 3, goalAt.X + up * 3)
+		lineX = math.clamp(lineX, -Physics.REACH, Physics.REACH)
+		local dx, dy = goalAt.X - lineX, goalAt.Y - Physics.LINE
+		local far = math.sqrt(dx * dx + dy * dy)
+		dx, dy = Physics.unit(dx, dy)
+		-- the fixed steps carry a puck half a step further than the sum says
+		far -= math.sqrt(120 * far) * Physics.STEP / 2
+		return dx, dy, Physics.powerFor(far)
 	end
 
 	-- Animation ------------------------------------------------------------
@@ -495,9 +510,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return alive and generation == run
 		end
 		local far = waiting[event.seat]
+		-- as we see it their throw comes down the board, so dy is positive
 		local function show(x: number, dx: number, dy: number, strength: number)
 			place(far, x * side, -Physics.LINE * side)
-			drawAim(dx, dy, strength, x, -Physics.LINE)
+			local long = Physics.NEAR + (Physics.FAR - Physics.NEAR) * strength
+			mark(x + dx * long, -Physics.LINE + dy * long)
 		end
 		flying = true
 		showHint()
@@ -560,15 +577,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local pad = Kit.new("TextButton", {
 		Name = "Touch",
 		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
+		Size = UDim2.new(1, 0, 1, -BAR),
 		ZIndex = 30,
 		Parent = root,
 	})
 
 	local held: InputObject? = nil
-	local mode = "" -- "" until the finger has moved, then "slide" or "aim"
+	local mode = "" -- "slide" along the line or "mark" the landing spot
 	local pressAt = Vector2.zero
-	local shot = { dx = 0, dy = -1, power = 0 }
 
 	local function point(input: InputObject): Vector2
 		return Vector2.new(input.Position.X, input.Position.Y)
@@ -577,10 +593,39 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local middle = field.AbsolutePosition + field.AbsoluteSize / 2
 		return (screen.X - middle.X) / scale, (screen.Y - middle.Y) / scale
 	end
+
+	local function sample(): { number }
+		local dx, dy, strength = 0, -1, 0
+		if target then
+			dx, dy, strength = solve(target)
+		end
+		return { lineX * 10, dx * 1000, dy * 1000, strength * 1000 }
+	end
+
+	local function showTarget()
+		if target then
+			solve(target)
+			mark(target.X, target.Y)
+		end
+		showWaiting()
+		showHint()
+		recorder.add(os.clock(), sample())
+	end
+
 	local function slide(screen: Vector2)
 		local x = toBoard(screen)
 		lineX = math.clamp(x, -Physics.REACH, Physics.REACH)
-		showWaiting()
+		showTarget()
+	end
+
+	local function aimAt(screen: Vector2)
+		local x, y = toBoard(screen)
+		local edge = Physics.HALF
+		-- off the board changes nothing
+		if math.abs(x) <= edge + 4 and math.abs(y) <= edge + 4 then
+			target = Vector2.new(math.clamp(x, -edge, edge), math.clamp(y, -edge, edge))
+			showTarget()
+		end
 	end
 
 	local function drag(to: Vector2)
@@ -590,21 +635,23 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				return
 			end
 			local _, y = toBoard(pressAt)
-			mode = if y > STRIP and math.abs(moved.X) > math.abs(moved.Y) then "slide" else "aim"
+			mode = if y > STRIP and math.abs(moved.X) > math.abs(moved.Y) then "slide" else "mark"
 		end
 		if mode == "slide" then
 			slide(to)
 		else
-			shot.dx, shot.dy, shot.power = aim(moved.X / scale, moved.Y / scale)
-			drawAim(shot.dx, shot.dy, shot.power, lineX, Physics.LINE)
-			showHint(shot.power)
+			aimAt(to)
 		end
-		recorder.add(os.clock(), { lineX * 10, shot.dx * 1000, shot.dy * 1000, shot.power * 1000 })
 	end
 
 	local function drop()
 		held, mode = nil, ""
-		shot.power = 0
+	end
+
+	-- Puts the marker away, once it is thrown or no longer ours to use.
+	local function forget()
+		drop()
+		target = nil
 		hideAim()
 	end
 
@@ -617,7 +664,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		held, mode, pressAt = input, "", point(input)
-		shot.power = 0
 	end))
 
 	local function follows(input: InputObject): boolean
@@ -642,35 +688,47 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if not follows(input) then
 			return
 		end
-		local kind, strength, dx, dy = mode, shot.power, shot.dx, shot.dy
+		local kind = mode
 		drop()
-		if not canThrow() then
-			return
-		end
-		if kind == "" then
-			-- a tap on the line moves the puck there
+		if canThrow() and kind == "" then
+			-- a tap: on the line it moves the puck, on the board it marks the spot
 			local _, y = toBoard(point(input))
 			if y > STRIP then
 				slide(point(input))
+			else
+				aimAt(point(input))
 			end
-		elseif kind == "aim" and strength >= CANCEL then
-			local action = {
-				n = state.thrown,
-				x = lineX,
-				dx = dx,
-				dy = dy,
-				power = strength,
-				watch = recorder.take({ lineX * 10, dx * 1000, dy * 1000, strength * 1000 }),
-			}
-			awaiting, thrownHere = true, true
-			local x, y, wx, wy = Rules.world(seat, action)
-			local before = state.pucks
-			task.spawn(play, before, seat, x, y, wx, wy, strength)
-			ctx.act(action)
+		end
+	end))
+
+	launch = Kit.button("Launch", "main", function()
+		local goal = target
+		if not canThrow() or not goal then
 			return
 		end
-		showHint()
-	end))
+		local dx, dy, strength = solve(goal)
+		local action = {
+			n = state.thrown,
+			x = lineX,
+			dx = dx,
+			dy = dy,
+			power = strength,
+			watch = recorder.take(sample()),
+		}
+		awaiting, thrownHere = true, true
+		forget()
+		showLaunch()
+		local x, y, wx, wy = Rules.world(seat, action)
+		local before = state.pucks
+		task.spawn(play, before, seat, x, y, wx, wy, strength)
+		ctx.act(action)
+	end, {
+		Name = "Launch",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -2),
+		ZIndex = 31,
+		Parent = root,
+	})
 
 	-- Layout ---------------------------------------------------------------
 
@@ -679,11 +737,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if size.X < 1 or size.Y < 1 then
 			return
 		end
-		scale = math.min(size.X / WIDE, (size.Y - 2 * ROW) / TALL)
+		local room = size.Y - BAR
+		scale = math.min(size.X / WIDE, (room - 2 * ROW) / TALL)
 		local w, h = math.floor(scale * WIDE), math.floor(scale * TALL)
 		field.Size = UDim2.fromOffset(w, h)
-		field.Position = UDim2.fromOffset(size.X // 2, size.Y // 2)
-		local top, left = (size.Y - h) // 2 - ROW, (size.X - w) // 2
+		field.Position = UDim2.fromOffset(size.X // 2, room // 2)
+		launch.Size = UDim2.fromOffset(math.min(size.X - 8, 320), BAR - 6)
+		local top, left = (room - h) // 2 - ROW, (size.X - w) // 2
 		for owner = 1, 2 do
 			local frame = rows[owner].frame
 			frame.Position = UDim2.fromOffset(left + 4, if owner == seat then top + ROW + h else top)
@@ -694,7 +754,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		round.Position = UDim2.fromOffset(left + w // 2, top + ROW + h)
 		round.Size = goal.Size
 		-- over the far throwing line, which holds nothing while you aim
-		hint.Position = UDim2.fromOffset(size.X // 2, size.Y // 2 - math.floor(scale * 58))
+		hint.Position = UDim2.fromOffset(size.X // 2, room // 2 - math.floor(scale * 58))
 		local textSize = math.clamp(math.floor(scale * 7.5), 13, 34)
 		for _, label in numbers do
 			label.TextSize = textSize
@@ -707,6 +767,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			line.Size = UDim2.fromOffset(scale * 141, math.max(1, scale))
 		end
 		drop()
+		if target then
+			mark(target.X, target.Y)
+		end
 		showHint()
 	end
 
@@ -727,6 +790,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				generation += 1
 				flying, awaiting = false, false
 				notice = nil
+				forget()
 				for _, label in points do
 					label.Visible = false
 				end
@@ -748,7 +812,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				awaiting = false
 			else
 				-- theirs, or ours played for us when the clock ran out
-				drop()
+				forget()
 				if event.seat ~= seat then
 					watch(events, event)
 					if not alive then
@@ -776,7 +840,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		setTurn = function(value: boolean)
 			mine = value
 			if not value then
-				drop()
+				forget()
 			end
 			if not flying then
 				showWaiting()

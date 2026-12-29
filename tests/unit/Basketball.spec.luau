@@ -1,4 +1,5 @@
 local Cpu = require("../../src/shared/Games/Basketball/Cpu")
+local Physics = require("../../src/shared/Games/Basketball/Physics")
 local Rules = require("../../src/shared/Games/Basketball/Rules")
 local Rng = require("../../src/shared/Rng")
 local t = require("./t")
@@ -82,4 +83,44 @@ t.test("the computer: legal, better by level", function()
 	t.ok(rate.easy < rate.medium and rate.medium < rate.hard)
 end)
 
+-- Does the flight drop through the net?
+local function netted(path)
+	for _, leg in path.legs do
+		if leg.hit == "net" then
+			return true
+		end
+	end
+	return false
+end
+
+t.test("flight: a well judged throw drops through the net, weak and wild ones never do", function()
+	for _, far in { 0.1, 0.5, 1 } do
+		local hoop = { x = 0.3, far = far }
+		local need = Rules.need(far)
+		local good = Physics.path(hoop, 0.3, need)
+		t.ok(good.made and netted(good), "centred and well judged")
+		for _, bad in { { 0.3, need - 0.3 }, { 0.3, 1 }, { -0.8, need }, { 0.95, need }, { 0.3, 0.12 } } do
+			local path = Physics.path(hoop, bad[1], bad[2])
+			t.ok(not path.made and not netted(path), "went in")
+		end
+	end
+end)
+
+t.test("flight: smooth, on the court, shrinking with distance, and it ends on the floor", function()
+	local hoop = { x = -0.4, far = 0.6 }
+	for i = 0, 20 do
+		for _, aim in { -1, -0.4, -0.3, 0.6 } do
+			local path = Physics.path(hoop, aim, i / 20)
+			local px, py = Physics.BALL_X, Physics.BALL_Y
+			for frame = 1, math.ceil(path.time * 60) do
+				local x, y, size = Physics.at(path, frame / 60)
+				t.ok(math.abs(x - px) < 6 and math.abs(y - py) < 8, `a jump: {path.how}`)
+				t.ok(x > -10 and x < 110 and y > -30 and y < 135, `off the court: {path.how} {x} {y}`)
+				t.ok(size > 4 and size <= Physics.BALL + 0.01)
+				px, py = x, y
+			end
+			t.eq(path.legs[#path.legs].hit, "floor")
+		end
+	end
+end)
 t.done()

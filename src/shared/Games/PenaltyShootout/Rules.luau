@@ -35,7 +35,7 @@ export type State = {
 local Rules = {
 	DECIDE = 10,
 	GRACE = 0.3,
-	SHOW = 2.6,
+	SHOW = 3.3, -- the run-up, the flight and the keeper getting up
 	SUDDEN = 10, -- pairs of sudden death before it is called a draw
 	SPOTS = 5,
 }

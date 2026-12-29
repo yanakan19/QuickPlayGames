@@ -116,11 +116,20 @@ return function(t)
 				end
 				t.ok(keeper.ZIndex > s.find("Goal").ZIndex)
 				local from, dive = s.middle(ball), s.middle(keeper)
+				-- the run-up: poses to look at, the ball still on its spot
+				for n = 1, 3 do
+					s.world:advance(0.2)
+					s.client:shot(`penalty_pose_{seat}_{saved}_{n}`)
+				end
+				s.world:advance(0.05)
 				local places, arrived = {}, nil
-				for i = 1, 54 do
+				for i = 1, 39 do
 					s.world:advance(1 / 60)
 					places[tostring(s.middle(ball))] = true
-					if i == 27 then
+					if i % 12 == 0 then
+						s.client:shot(`penalty_pose_{seat}_{saved}_{3 + i // 12}`)
+					end
+					if i == 20 then
 						t.ok(not s.find("Banner"), "the result came before the ball")
 						s.client:shot(`penalty_flight_{seat}_{saved}`)
 					end
@@ -130,13 +139,16 @@ return function(t)
 				for _ in places do
 					count += 1
 				end
-				t.ok(count > 40, "the ball was seen in " .. count .. " places")
+				t.ok(count > 30, "the ball was seen in " .. count .. " places")
 				t.ok((arrived - from).Magnitude > 80, "it did not fly")
 				t.ok((s.middle(keeper) - dive).Magnitude > 30, "the keeper did not dive")
 				s.world:advance(0.2)
 				t.ok(s.find("Banner"))
 				t.eq(s.find("Ripple") ~= nil, not saved)
-				s.world:advance(0.6)
+				for n = 7, 10 do
+					s.world:advance(0.22)
+					s.client:shot(`penalty_pose_{seat}_{saved}_{n}`)
+				end
 				t.ok((s.middle(ball) - arrived).Magnitude > 15, "nothing happened to the ball")
 				s.client:shot(`penalty_result_{seat}_{saved}`)
 				t.ok(not done, "the next kick came at once")
@@ -215,7 +227,7 @@ return function(t)
 			s.world:advance(0.25)
 			t.ok(not s.find("Spot1") and not s.find("Banner"))
 			s.client:shot("penalty_" .. name .. "_flight")
-			s.world:advance(1)
+			s.world:advance(1.5)
 			t.eq(s.find("Banner").Text, "GOAL!")
 			s.world:advance(1.5)
 			inside(s, s.find("Banner"))
@@ -232,7 +244,7 @@ return function(t)
 			t.eq(s.sent[2], { kick = 2, spot = 4 })
 			s.Rules.apply(s.state, 1, s.sent[2], 6)
 			s.push(s.Rules.apply(s.state, 2, { kick = 2, spot = 4 }, 6))
-			s.world:advance(1.2)
+			s.world:advance(1.8)
 			t.eq(s.find("Banner").Text, "You saved it!")
 			t.ok(s.find("Dot2_1:save"), "their kick is marked as saved")
 			s.client:shot("penalty_" .. name .. "_saved")

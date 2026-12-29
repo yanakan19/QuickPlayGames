@@ -1,5 +1,17 @@
 [
 	{
+		"version": "1.8",
+		"date": "29 December 2026",
+		"title": "Game On",
+		"notes": [
+			"New: Crazy Eights, Snakes and Ladders, Stop the Clock, Hangman, Word Chain",
+			"New: Brick Breaker, Lane Dodger, Fruit Slicer, Spot the Difference, Go Fish",
+			"Music, sound levels, search, favourites and an in-game menu",
+			"New looks for Basketball, Mancala, Penalty Shootout and Tower Climb",
+			"Easier aiming in Shuffleboard and Tank Duel, and lots of fixes"
+		]
+	},
+	{
 		"version": "1.7",
 		"date": "29 December 2026",
 		"title": "Smooth Moves",

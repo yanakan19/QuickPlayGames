@@ -230,7 +230,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local function sizeIce(half: number, seconds: number?)
 		local goal = UDim2.fromOffset(half * 2 * unit, half * 2 * unit)
 		if seconds then
-			Motion.to(slab, seconds, { Size = goal })
+			Motion.to(slab, seconds, { Size = goal }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 		else
 			slab.Size = goal
 		end
@@ -246,12 +246,34 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
-	local function put(i: number, x: number, y: number, out: boolean)
+	-- `ease` slides it there, or grows it back if it had gone.
+	local function put(i: number, x: number, y: number, out: boolean, ease: boolean?)
 		local puck = pucks[i]
+		local back = puck.sunk or not puck.root.Visible
 		puck.sunk = out
 		puck.root.Visible = not out
+		if out then
+			return
+		end
+		local p = pointOf(x, y)
+		if ease and back then
+			place(puck.root, p)
+			puck.scale.Scale = 0
+			Motion.to(puck.scale, 0.45, { Scale = 1 }, Enum.EasingStyle.Back)
+			return
+		end
 		puck.scale.Scale = 1
-		place(puck.root, pointOf(x, y))
+		if ease then
+			Motion.to(
+				puck.root,
+				0.5,
+				{ Position = UDim2.fromOffset(p.X, p.Y) },
+				Enum.EasingStyle.Sine,
+				Enum.EasingDirection.InOut
+			)
+		else
+			place(puck.root, p)
+		end
 	end
 
 	local function sink(i: number)
@@ -265,11 +287,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			puck.root.Visible = false
 			return
 		end
-		Motion.to(puck.scale, 0.35, { Scale = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		Motion.to(puck.scale, 0.6, { Scale = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	end
 
 	-- An arrow from a puck to where the move would take it with nothing in the way.
-	local function drawArrow(i: number, x: number, y: number, move: Physics.Move?)
+	local function drawArrow(i: number, x: number, y: number, move: Physics.Move?, share: number?)
 		local a = arrows[i]
 		local show = move ~= nil and (move.x ~= 0 or move.y ~= 0)
 		a.line.Visible, a.left.Visible, a.right.Visible = show, show, show
@@ -278,7 +300,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		local m = move :: Physics.Move
 		local from = pointOf(x, y)
-		local to = pointOf(x + m.x * Physics.REACH, y + m.y * Physics.REACH)
+		local reach = Physics.REACH * (share or 1)
+		local to = pointOf(x + m.x * reach, y + m.y * reach)
 		local along = to - from
 		local length = along.Magnitude
 		local thick = math.max(3, unit * 1.3)
@@ -457,7 +480,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- Drawing the state ---------------------------------------------------------
 
-	local function settle()
+	local function settle(smooth: boolean?)
 		if chosenFor ~= key() then
 			chosenFor = key()
 			for i = 1, PUCKS do
@@ -473,10 +496,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		local shown = state.phase ~= "aim"
 		local half = if shown and state.last then state.last.next else state.half
-		sizeIce(half)
+		sizeIce(half, if smooth then 0.6 else nil)
 		hideArrows()
 		for i, puck in state.pucks do
-			put(i, puck.x, puck.y, puck.out)
+			put(i, puck.x, puck.y, puck.out, smooth)
 		end
 		showEdge(if shown then nil else half, if shown then nil else Rules.halfFor(state.volley + 1))
 		if shown then
@@ -516,14 +539,29 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		showEdge(record.half, record.next)
 		for i, puck in record.from do
 			put(i, puck.x, puck.y, puck.out)
-			drawArrow(i, puck.x, puck.y, if puck.out then nil else record.moves[i])
 		end
 		status.Text, note.Text = "Here they go!", ""
 		status.TextColor3 = Theme.color("text")
 		button.Active = false
 		button.BackgroundTransparency = 0.5
 		Sound.play("tap")
-		task.wait(Rules.REVEAL)
+		-- what each side chose grows out of the pucks, then is looked at
+		local function arrows_(share: number)
+			for i, puck in record.from do
+				drawArrow(i, puck.x, puck.y, if puck.out then nil else record.moves[i], share)
+			end
+		end
+		local shownAt = os.clock()
+		while current() and not Motion.reduced() and os.clock() - shownAt < 0.55 do
+			local k = (os.clock() - shownAt) / 0.55
+			arrows_(1 - (1 - k) * (1 - k))
+			task.wait()
+		end
+		if not current() then
+			return
+		end
+		arrows_(1)
+		task.wait(math.max(0, Rules.REVEAL - (os.clock() - shownAt)))
 		if not current() then
 			return
 		end
@@ -564,15 +602,24 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				place(pucks[i].root, pointOf(body.x, body.y))
 			end
 		end
-		showEdge(nil, nil)
-		sizeIce(record.next, 0.4)
+		status.Text = knocked(record, after)
+		-- a rest, then whatever is outside the line goes down with the old ice
+		Motion.wait(0.45)
+		if not current() then
+			return
+		end
 		for i = 1, COUNT do
 			if after[i].out then
 				sink(i)
 			end
 		end
-		status.Text = knocked(record, after)
-		Motion.wait(0.6)
+		Motion.wait(0.55)
+		if not current() then
+			return
+		end
+		showEdge(nil, nil)
+		sizeIce(record.next, 0.9)
+		Motion.wait(1.1)
 	end
 
 	local function layout()
@@ -640,7 +687,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				end
 			end
 			if alive then
-				settle()
+				settle(events[1] ~= nil and events[1].kind ~= "resync")
 				if events[1] and events[1].kind == "volley" and new.last then
 					status.Text = knocked(new.last, new.pucks)
 				end

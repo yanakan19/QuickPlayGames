@@ -9,11 +9,13 @@ local Rules = require("./Rules")
 
 local Cpu = {}
 
-type Skill = { plans: number, guesses: number, shake: number, idle: number }
+-- Every puck still on the ice is always sent somewhere: one left lying looks like
+-- a turn skipped, so a weaker level is a shakier one, never a lazier one.
+type Skill = { plans: number, guesses: number, shake: number }
 local SKILL: { [string]: Skill } = {
-	easy = { plans = 1, guesses = 0, shake = 0.45, idle = 0.35 },
-	medium = { plans = 2, guesses = 2, shake = 0.16, idle = 0.05 },
-	hard = { plans = 3, guesses = 1, shake = 0.1, idle = 0 },
+	easy = { plans = 1, guesses = 0, shake = 0.9 },
+	medium = { plans = 1, guesses = 1, shake = 0.3 },
+	hard = { plans = 3, guesses = 1, shake = 0.1 },
 }
 
 local function move(x: number, y: number, power: number, side: number): Physics.Move
@@ -23,7 +25,7 @@ local function move(x: number, y: number, power: number, side: number): Physics.
 	if length == 0 then
 		return { x = 0, y = 0 }
 	end
-	power = math.max(0, math.min(power, 0.999))
+	power = math.max(0.14, math.min(power, 0.999))
 	return { x = dx / length * power, y = dy / length * power }
 end
 
@@ -36,8 +38,7 @@ local function plan(
 	seat: number,
 	nextHalf: number,
 	rng: any,
-	shake: number,
-	idle: number
+	shake: number
 ): { Physics.Move }
 	local moves = {}
 	local first = (seat - 1) * Rules.PUCKS
@@ -45,7 +46,7 @@ local function plan(
 	for i = 1, Rules.PUCKS do
 		local own = pucks[first + i]
 		moves[i] = { x = 0, y = 0 }
-		if own.out or rng:float() < idle then
+		if own.out then
 			continue
 		end
 		local edge = math.max(math.abs(own.x), math.abs(own.y))
@@ -67,6 +68,9 @@ local function plan(
 		if back or not aim or rng:float() < 0.12 then
 			local x, y = -own.x + rng:range(-12, 12), -own.y + rng:range(-12, 12)
 			local far = math.sqrt(x * x + y * y)
+			if far == 0 then
+				x, far = 1, 1
+			end
 			moves[i] = move(x, y, far * rng:range(0.45, 0.85) / Physics.REACH, side)
 		else
 			local x, y = aim.x - own.x, aim.y - own.y
@@ -97,18 +101,14 @@ local function choose(state: any, seat: number, level: string, rng: any): { Phys
 	local half, nextHalf = state.half, Rules.halfFor(state.volley + 1)
 	local guesses = {}
 	for g = 1, skill.guesses do
-		guesses[g] = plan(state.pucks, 3 - seat, nextHalf, rng, 0.15, 0.1)
+		guesses[g] = plan(state.pucks, 3 - seat, nextHalf, rng, 0.15)
 	end
-	local best, bestScore = plan(state.pucks, seat, nextHalf, rng, skill.shake, skill.idle), -math.huge
+	local best, bestScore = plan(state.pucks, seat, nextHalf, rng, skill.shake), -math.huge
 	if skill.guesses == 0 then
 		return best
 	end
-	local still = { x = 0, y = 0 }
 	for n = 1, skill.plans do
-		-- now and then holding everything still is the thing to do
-		local mine = if n == 1
-			then { still, still, still, still }
-			else plan(state.pucks, seat, nextHalf, rng, skill.shake, skill.idle)
+		local mine = if n == 1 then best else plan(state.pucks, seat, nextHalf, rng, skill.shake)
 		local total = 0
 		for _, theirs in guesses do
 			local moves = {}

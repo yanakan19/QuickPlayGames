@@ -1,6 +1,6 @@
 --!strict
--- Tank Duel. Drag on the field to set the angle (the barrel shows it), set the
--- power on the slider, then Fire. Your tank is always drawn on the left, so the
+-- Tank Duel. Drag on the field (or use the angle slider) to set the angle, set
+-- the power on its slider, then Fire. Your tank is always drawn on the left, so the
 -- second seat sees the field mirrored. The flight is worked out with the server's
 -- own physics. It is always night; the clouds drift the way the wind blows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,8 +21,8 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local TALL = 0.8 -- the field's usual height, as a share of its width
 local LIVES = 24 -- the row with each side's lives
-local BAR = 48 -- the power slider and Fire
-local BELOW = LIVES + BAR + 12
+local BAR = 48 -- the two sliders, and Fire under them
+local BELOW = LIVES + 2 * BAR + 16
 local TRAIL = 30 -- dots along the other side's last shot
 local AIM = 5 -- dots showing where the barrel points
 local CHEVRON = 12 -- the wind bar holds five each way
@@ -489,7 +489,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local lives = Kit.group({
 		Name = "Lives",
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -(BAR + 6)),
+		Position = UDim2.new(0.5, 0, 1, -(2 * BAR + 10)),
 		Size = UDim2.new(1, 0, 0, LIVES),
 		Parent = block,
 	})
@@ -503,7 +503,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Name = "Name" .. side,
 			AnchorPoint = Vector2.new(from, 0),
 			Position = UDim2.fromScale(from, 0),
-			Size = UDim2.new(0.5, -82, 1, 0),
+			Size = UDim2.new(0.5, -100, 1, 0),
 			FontFace = Theme.Bold,
 			TextXAlignment = if side == 1 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right,
 			Theme = { TextColor3 = token },
@@ -512,16 +512,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		pips[side] = {}
 		for i = 1, Rules.LIVES do
 			-- counted from the outside of the row, beside the name
-			local x = 74 - (i - 1) * 23
+			local x = 84 - (i - 1) * 30 -- clear space between them
 			local frame = Kit.new("Frame", {
 				Name = `Life{side}_{i}`,
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Size = UDim2.fromOffset(19, 15),
+				Size = UDim2.fromOffset(18, 13),
 				Corner = 4,
 				Theme = { BackgroundColor3 = token },
 				Parent = lives,
 			})
-			Kit.new("UIStroke", { Thickness = 2, Theme = { Color = token }, Parent = frame })
+			Kit.new("UIStroke", { Thickness = 2, Theme = { Color = "text" }, Parent = frame })
 			local gone = Kit.new("Frame", {
 				Name = "Gone",
 				AnchorPoint = Vector2.new(0.5, 0.5),
@@ -552,12 +552,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
-	local function powerSlider(): Slider
+	-- `half` 0 is the left of the row, 1 the right.
+	local function slider(name: string, half: number): Slider
 		local button = Kit.new("TextButton", {
-			Name = "PowerSlider",
+			Name = name,
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.fromScale(0, 1),
-			Size = UDim2.new(1, -112, 0, BAR),
+			Position = UDim2.new(0.5 * half, 5 * half, 1, -(BAR + 6)),
+			Size = UDim2.new(0.5, -5, 0, BAR),
 			BackgroundTransparency = 0,
 			Corner = 12,
 			Theme = { BackgroundColor3 = "well" },
@@ -606,16 +607,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end,
 		}
 	end
-	local powers = powerSlider()
+	local angles = slider("AngleSlider", 0)
+	local powers = slider("PowerSlider", 1)
 
 	local fire: () -> ()
 	local button = Kit.button("Fire", "main", function()
 		fire()
 	end, {
 		Name = "Fire",
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.fromScale(1, 1),
-		Size = UDim2.fromOffset(104, BAR),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 1),
+		Size = UDim2.new(1, 0, 0, BAR),
 		Parent = block,
 	})
 
@@ -668,6 +670,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			math.clamp(px + math.cos(r) * far, 24, math.max(24, width - 24)),
 			math.clamp(py - math.sin(r) * far, 56, math.max(56, height - 12))
 		)
+		angles.show((angle - 5) / 84, `Angle {angle}°`)
 		powers.show((power - 10) / 90, `Power {power}`)
 		button.Active = ready
 		button.AutoButtonColor = ready
@@ -879,7 +882,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	-- Choosing ------------------------------------------------------------------
 
 	local held: InputObject? = nil
-	local holding: "aim" | "power" = "aim"
+	local holding: "aim" | "angle" | "power" = "aim"
 
 	local function move(point: Vector2)
 		if not canFire() then
@@ -895,13 +898,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 			angle = math.clamp(math.floor(math.deg(math.atan2(math.max(0, dy), dx)) + 0.5), 5, 89)
 		else
-			local bar = powers.button
+			local bar = if holding == "angle" then angles.button else powers.button
 			local share = math.clamp(
 				(point.X - bar.AbsolutePosition.X - 10) / math.max(1, bar.AbsoluteSize.X - 20),
 				0,
 				1
 			)
-			power = 10 + math.floor(share * 90 + 0.5)
+			if holding == "angle" then
+				angle = 5 + math.floor(share * 84 + 0.5)
+			else
+				power = 10 + math.floor(share * 90 + 0.5)
+			end
 		end
 		paintAim()
 	end
@@ -910,7 +917,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return Vector2.new(input.Position.X, input.Position.Y)
 	end
 
-	for what, object in { aim = zone, power = powers.button } :: { [string]: TextButton } do
+	for what, object in
+		{ aim = zone, angle = angles.button, power = powers.button } :: { [string]: TextButton }
+	do
 		maid:add(object.InputBegan:Connect(function(input: InputObject)
 			local kind = input.UserInputType
 			if held or not canFire() then

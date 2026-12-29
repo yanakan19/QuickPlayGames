@@ -204,4 +204,28 @@ t.test("cpu levels win about a quarter, half and three quarters", function()
 		t.ok(math.abs(got - wanted) < 0.13, `{level} won {got}`)
 	end
 end)
+
+t.test("easy sends every puck still on the ice somewhere, over many games", function()
+	for seed = 1, 60 do
+		local rng, mine = Rng.new(seed * 11 + 3), Rng.new(seed * 5 + 1)
+		local s = Rules.new(seed, 1)
+		local cpu = 1 + seed % 2
+		local now = 0
+		while not Rules.result(s) do
+			local _, chosen = Cpu.next(s, cpu, "easy", rng, now)
+			t.ok(Rules.validate(s, cpu, chosen, now), "refused")
+			for i = 1, 4 do
+				local move = chosen.moves[i]
+				if not s.pucks[(cpu - 1) * 4 + i].out then
+					local power = math.sqrt(move.x * move.x + move.y * move.y)
+					t.ok(power > 0.1, `seed {seed} volley {s.volley}: puck {i} was left lying`)
+				end
+			end
+			Rules.apply(s, cpu, chosen, now)
+			Rules.apply(s, 3 - cpu, sensible(mine, s, 3 - cpu), now)
+			finishShow(s)
+			now += 10
+		end
+	end
+end)
 t.done()
