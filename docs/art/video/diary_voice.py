@@ -10,7 +10,7 @@ from kokoro_onnx import Kokoro
 DAY1 = [
     ("home", 2.6, "My first Roblox game has no characters."),
     ("chess", 2.4, "Just quick one on one games."),
-    ("ttt", 2.6, "Which should I add next?"),
+    ("ttt", 3.0, "Which should I add next?"),
 ]
 here = pathlib.Path(__file__).parent
 models = pathlib.Path(sys.argv[1])
