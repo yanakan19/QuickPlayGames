@@ -60,8 +60,12 @@ return function(t)
 		world:advance(0.3)
 		tap("SeeAll", 1)
 		tap(id, 1)
-		tap("Medium", 0.5)
-		tap("PlayCpu", 2.5)
+		if button("Medium") then
+			tap("Medium", 0.5)
+			tap("PlayCpu", 2.5)
+		else
+			tap("Practice", 2.5) -- a solo game has no CPU
+		end
 		clear()
 		world:advance(3)
 		clear()
