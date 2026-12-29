@@ -199,6 +199,7 @@ return function(t)
 		local function pin()
 			return (s.middle(s.find("MyPin")) - map.AbsolutePosition) / map.AbsoluteSize
 		end
+		s.world:advance(0.6) -- any zoom glide ends
 		local from, size = pin(), map.AbsoluteSize
 		local start = s.middle(box)
 		s.world:advance(0.1)
