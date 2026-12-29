@@ -266,10 +266,10 @@ async function video(browser, out, scenes, words = []) {
   const scenes = [
     ["My first Roblox game has <u>zero characters</u>", cut("home", lasts("home", 4.2))],
     ["No running around.<br>Pick a game and play", cut("four", lasts("four", 4.6))],
-    ["<span style='color:#7de8ff'>Small games</span>,<br>one screen each", cut("chess", lasts("chess", 4.4))],
+    ["<font color=#7de8ff>Small games</font>,<br>one screen each", cut("chess", lasts("chess", 4.4))],
     ["Choose a level,<br>press Play", cut("popup", lasts("popup", 4.2))],
     ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + Math.round(lasts("cup", 4) * FPS))],
-    ["Which game should<br><span style='color:#ffd84d'>I add next?</span>", cut("ttt", lasts("ttt", 4))],
+    ["Which game should<br><font color=#ffd84d>I add next?</font>", cut("ttt", lasts("ttt", 4))],
   ];
   // a voiced diary is kept to the scenes she speaks over
   const order = ["home", "four", "chess", "popup", "cup", "ttt"];
