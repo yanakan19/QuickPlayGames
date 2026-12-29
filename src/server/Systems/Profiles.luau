@@ -130,6 +130,7 @@ end
 -- Brings a save made before version 2 up to date. Nothing is removed. Runs after
 -- the missing fields have been filled in.
 local function upgrade(data: any)
+	Settings.migrate(data.settings)
 	if (data.version or 1) < 2 then
 		data.version = 2
 		-- Everyone who was here already is a founder.

@@ -571,7 +571,7 @@ return function(t)
 		world:advance(1)
 		t.eq(a:ok("LobbyCreate").lobby.picks, { "Filler", "Chess", "Pool" }, "the last mix")
 		-- Saving the other settings does not trip over it.
-		a:ok("Settings", { sound = false, mix = {} })
+		a:ok("Settings", { sound = "off", mix = {} })
 	end)
 
 	t.test("One Game with its rounds, Short length, and both orders", function()

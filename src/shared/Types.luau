@@ -99,8 +99,8 @@ export type Best = {
 }
 export type Settings = {
 	theme: string, -- "light", "dark", "device" or a Shop theme
-	sound: boolean,
-	music: boolean,
+	sound: string, -- game sounds: "off", "soft" or "loud"
+	music: string, -- background music, the same levels
 	haptics: boolean, -- vibration
 	lessMovement: boolean,
 	colourBlind: boolean,

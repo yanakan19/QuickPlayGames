@@ -8,8 +8,8 @@ local Settings = {}
 function Settings.defaults(): Types.Settings
 	return {
 		theme = "light",
-		sound = true,
-		music = false,
+		sound = "loud", -- game sounds
+		music = "soft",
 		haptics = true, -- "vibration" on screen
 		lessMovement = false,
 		colourBlind = false,
@@ -24,8 +24,6 @@ function Settings.defaults(): Types.Settings
 end
 
 local SWITCHES = {
-	"sound",
-	"music",
 	"haptics",
 	"lessMovement",
 	"colourBlind",
@@ -36,7 +34,21 @@ local SWITCHES = {
 local CHOICES: { [string]: { string } } = {
 	theme = { "light", "dark", "device", "midnight", "ocean", "candy", "forest" },
 	invites = { "everyone", "friends", "nobody" },
+	sound = { "off", "soft", "loud" },
+	music = { "off", "soft", "loud" },
 }
+
+-- Saves from before the levels held switches. Game sounds keep what was chosen;
+-- music never had a switch on screen, so it starts at the usual.
+function Settings.migrate(settings: Types.Settings)
+	local target = settings :: any
+	if type(target.sound) == "boolean" then
+		target.sound = if target.sound then "loud" else "off"
+	end
+	if type(target.music) == "boolean" then
+		target.music = "soft"
+	end
+end
 
 -- Checks a change sent by a client: any of the settings, plus `seen` = a game id
 -- whose How to Play has been shown, or `clearSeen` = true. A `howToSeen` or `mix`

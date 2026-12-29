@@ -32,6 +32,7 @@ local WhatsNew = require(Screens.WhatsNew)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Motion = require(script.Parent.Parent.Ui.Motion)
 local Sound = require(script.Parent.Parent.Ui.Sound)
+local Music = require(script.Parent.Parent.Ui.Music)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Settings = require(game:GetService("ReplicatedStorage").Shared.Settings)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
@@ -854,7 +855,8 @@ function app.showProfile(userId: number, name: string?)
 end
 
 local function applySettings(settings: Types.Settings)
-	Sound.enabled = settings.sound
+	Sound.level = settings.sound
+	Music.set(settings.music)
 	Motion.less = settings.lessMovement == true
 	Theme.set(settings.theme)
 	Store.set("settings", settings)

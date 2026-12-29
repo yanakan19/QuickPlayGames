@@ -23,6 +23,8 @@ t.test("refuses anything else", function()
 			{},
 			{ theme = "blue" },
 			{ sound = 1 },
+			{ sound = false },
+			{ music = "quiet" },
 			{ invites = true },
 			{ seen = "Nope" },
 			{ clearSeen = false },
@@ -32,6 +34,20 @@ t.test("refuses anything else", function()
 		} :: { any }
 	do
 		t.ok(Settings.check(bad, isGame) == nil)
+	end
+end)
+
+t.test("sound levels", function()
+	local settings: any = Settings.defaults()
+	t.eq({ settings.music, settings.sound }, { "soft", "loud" })
+	Settings.apply(settings, Settings.check({ music = "off", sound = "soft" }, isGame) :: any)
+	t.eq({ settings.music, settings.sound }, { "off", "soft" })
+	Settings.migrate(settings)
+	t.eq({ settings.music, settings.sound }, { "off", "soft" })
+	for _, case in { { false, "off" }, { true, "loud" } } :: { any } do
+		settings.sound, settings.music = case[1], false
+		Settings.migrate(settings)
+		t.eq({ settings.music, settings.sound }, { "soft", case[2] })
 	end
 end)
 

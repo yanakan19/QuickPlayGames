@@ -14,11 +14,15 @@ local CUES: { [Cue]: { id: string, volume: number, speed: number } } = {
 	lose = { id = "rbxasset://sounds/electronicpingshort.wav", volume = 0.35, speed = 0.45 },
 }
 
-local Sound = { enabled = true }
+-- How much of each cue's volume the Game Sounds setting lets through.
+local SCALE: { [string]: number } = { off = 0, soft = 0.4, loud = 1 }
+
+local Sound = { level = "loud" }
 local made: { [Cue]: Sound } = {}
 
 function Sound.play(cue: Cue)
-	if not Sound.enabled then
+	local scale = SCALE[Sound.level] or 1
+	if scale == 0 then
 		return
 	end
 	local sound = made[cue]
@@ -27,11 +31,11 @@ function Sound.play(cue: Cue)
 		sound = Instance.new("Sound")
 		sound.Name = cue
 		sound.SoundId = info.id
-		sound.Volume = info.volume
 		sound.PlaybackSpeed = info.speed
 		sound.Parent = SoundService
 		made[cue] = sound
 	end
+	sound.Volume = CUES[cue].volume * scale
 	sound:Play()
 end
 
