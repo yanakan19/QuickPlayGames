@@ -89,7 +89,8 @@ const GAMES = {
 					film(0.25)
 				end
 			end
-			if ready then
+			ready = button("Ready")
+			if ready and ready.Active and ready.Visible then
 				a:tap(ready)
 			end
 			film(4.5)
