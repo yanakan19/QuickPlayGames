@@ -656,6 +656,62 @@ local games: { Types.GameInfo } = {
 			"Tap Rest to keep your height. First to the top wins.",
 		},
 	},
+	{
+		id = "CrazyEights",
+		name = "Crazy Eights",
+		category = "board",
+		blurb = "Shed your cards first",
+		howTo = {
+			"Play a card with the same shape or number as the top one.",
+			"An 8 goes on anything and picks the next shape.",
+			"No match? Tap the pile to draw.",
+			"First to empty their hand wins.",
+		},
+	},
+	{
+		id = "SnakesAndLadders",
+		name = "Snakes and Ladders",
+		category = "board",
+		blurb = "Climb up, slide down",
+		howTo = {
+			"Roll the die and move. A six rolls again.",
+			"Ladders take you up, snakes take you down.",
+			"Land exactly on 100 to win, or you stay put.",
+		},
+	},
+	{
+		id = "StopTheClock",
+		name = "Stop the Clock",
+		category = "arcade",
+		blurb = "Count it in your head",
+		howTo = {
+			"The clock shows for two seconds, then hides.",
+			"Press Stop as close to the target as you can.",
+			"Closest wins the round.",
+		},
+	},
+	{
+		id = "Hangman",
+		name = "Hangman",
+		category = "brain",
+		blurb = "Guess it, save the petals",
+		howTo = {
+			"You both guess the same hidden word.",
+			"Each wrong letter drops one of six petals.",
+			"Fewest wrong letters wins, then the faster solve.",
+		},
+	},
+	{
+		id = "WordChain",
+		name = "Word Chain",
+		category = "brain",
+		blurb = "Last letter starts the next",
+		howTo = {
+			"Make a word starting with the last letter of theirs.",
+			"No word twice. Words get longer as you go.",
+			"Running out of time or passing costs a life.",
+		},
+	},
 }
 
 local byId: { [string]: Types.GameInfo } = {}

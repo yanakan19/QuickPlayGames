@@ -32,7 +32,7 @@ return function(t)
 		{ "Basketball" },
 		{ "TowerClimb" },
 		{ "ColourSort" },
-		{ "MemoryMatch", "ReactionDuel" },
+		{ "MemoryMatch", "ReactionDuel", "CrazyEights", "SnakesAndLadders" },
 		{ "Checkers" },
 		{ "Reversi" },
 		{ "Archery", "Knockout" },
@@ -43,7 +43,7 @@ return function(t)
 		{ "WordRescue" },
 		{ "Minesweeper" },
 		{ "AirHockey", "BlockTower" },
-		{ "Mancala" },
+		{ "Mancala", "StopTheClock", "Hangman", "WordChain" },
 	}
 
 	local function play(IDS)

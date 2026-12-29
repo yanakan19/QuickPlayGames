@@ -118,6 +118,8 @@ local GAMES = {
 	WordBits = { 1, 3 },
 	WordCross = { 1, 3 },
 	WordRescue = { 1, 3 },
+	StopTheClock = { 3, 5, 7 },
+	Hangman = { 1, 3, 5 },
 	Knockout = { 1, 3 },
 	ReactionDuel = { 3, 5, 7 },
 	Mancala = { 1, 3 },
@@ -143,6 +145,7 @@ local COUNTED = {
 	ReactionDuel = true,
 	TicTacToe = true,
 	TwentyOne = true,
+	StopTheClock = true,
 }
 
 for id, choices in GAMES do

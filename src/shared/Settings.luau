@@ -152,6 +152,8 @@ rounds(1, { 1 }, { "Checkers" })
 rounds(1, { 1, 3 }, { "Reversi" })
 rounds(3, { 3, 5, 10 }, { "Archery" }) -- turns of three arrows: nine usually
 rounds(1, { 1, 3 }, { "WordRescue" })
+rounds(5, { 3, 5, 7 }, { "StopTheClock" })
+rounds(3, { 1, 3, 5 }, { "Hangman" })
 rounds(9, { 9, 12, 15 }, { "Minesweeper" }) -- the field's rows, nine across
 rounds(1, { 1, 3 }, { "Knockout" })
 rounds(5, { 3, 5, 7 }, { "ReactionDuel" })

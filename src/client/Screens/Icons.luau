@@ -834,6 +834,70 @@ function drawings.TwentyOne(root, s)
 	card(72, 55, 9, "you", "9")
 end
 
+function drawings.CrazyEights(root, s)
+	-- two cards, the front one an eight
+	local function card(x: number, y: number, turn: number, token: Theme.Token, value: string)
+		local face = box(root, x, y, 46, 68, token, 0.14, turn)
+		Kit.new("UIStroke", { Thickness = math.max(1, 3 * s), Theme = { Color = "card" }, Parent = face })
+		Kit.text(value, math.floor(36 * s), {
+			Size = UDim2.fromScale(1, 1),
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextTruncate = Enum.TextTruncate.None,
+			FontFace = Theme.Bold,
+			Theme = { TextColor3 = "onColor" },
+			Parent = face,
+		})
+	end
+	card(33, 47, -14, "opp", "★")
+	card(66, 53, 10, "you", "8")
+end
+
+function drawings.SnakesAndLadders(root, s)
+	-- a ladder, a snake beside it, and a die
+	box(root, 24, 52, 6, 78, "quiet", 0.4, 14)
+	box(root, 44, 56, 6, 78, "quiet", 0.4, 14)
+	for i = 0, 3 do
+		box(root, 39 - i * 5, 28 + i * 18, 24, 5, "quiet", 0.4, 14)
+	end
+	for i = 0, 6 do
+		dot(root, 72 + math.sin(i * 1.3) * 10, 22 + i * 9, 16 - i, "good")
+	end
+	dot(root, 72, 18, 20, "good")
+	box(root, 74, 80, 28, 28, "you", 0.25)
+	for _, at in { { 67, 73 }, { 74, 80 }, { 81, 87 } } do
+		dot(root, at[1], at[2], 5, "onColor")
+	end
+end
+
+function drawings.StopTheClock(root, s)
+	box(root, 50, 13, 18, 10, "quiet", 0.3)
+	dot(root, 50, 56, 72, "you")
+	dot(root, 50, 56, 56, "card")
+	box(root, 50, 43, 7, 30, "text", 0.5)
+	box(root, 60, 56, 26, 7, "opp", 0.5)
+	dot(root, 50, 56, 12, "text")
+end
+
+function drawings.Hangman(root, s)
+	-- a flower with a petal fallen
+	box(root, 50, 72, 6, 40, "good", 0.5)
+	for _, at in { { 50, 17, 0 }, { 68, 28, 60 }, { 68, 50, 120 }, { 32, 50, 240 }, { 32, 28, 300 } } do
+		box(root, at[1], at[2], 20, 28, "you", 0.5, at[3])
+	end
+	dot(root, 50, 39, 24, "near")
+	box(root, 76, 86, 17, 24, "opp", 0.5, 70)
+end
+
+function drawings.WordChain(root, s)
+	for i, char in { "C", "A", "T" } do
+		letter(root, 17 + (i - 1) * 27, 32, 25, "you", "onColor", char, s)
+	end
+	-- the next word goes down from the last letter
+	for i, char in { "O", "P" } do
+		letter(root, 71, 32 + i * 27, 25, "opp", "onColor", char, s)
+	end
+end
+
 local function fallback(root: Frame)
 	box(root, 36, 40, 44, 44, "you", 0.25, -10)
 	box(root, 64, 60, 44, 44, "opp", 0.5)
