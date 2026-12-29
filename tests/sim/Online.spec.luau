@@ -44,6 +44,8 @@ return function(t)
 		{ "Minesweeper" },
 		{ "AirHockey", "BlockTower" },
 		{ "Mancala", "StopTheClock", "Hangman", "WordChain" },
+		{ "BrickBreaker", "LaneDodger", "FruitSlicer" },
+		{ "SpotDifference", "GoFish" },
 	}
 
 	local function play(IDS)

@@ -898,6 +898,8 @@ function drawings.WordChain(root, s)
 	end
 end
 
+require(script.Parent.ArcadeIcons)(drawings, box, dot, ring, letter)
+
 local function fallback(root: Frame)
 	box(root, 36, 40, 44, 44, "you", 0.25, -10)
 	box(root, 64, 60, 44, 44, "opp", 0.5)

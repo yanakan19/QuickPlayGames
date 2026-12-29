@@ -712,6 +712,61 @@ local games: { Types.GameInfo } = {
 			"Running out of time or passing costs a life.",
 		},
 	},
+	{
+		id = "BrickBreaker",
+		name = "Brick Breaker Race",
+		category = "arcade",
+		blurb = "Clear your wall first",
+		howTo = {
+			"Drag to move the paddle under the ball.",
+			"You both have the same wall of bricks.",
+			"Clear it first, or break the most in time.",
+		},
+	},
+	{
+		id = "LaneDodger",
+		name = "Lane Dodger",
+		category = "arcade",
+		blurb = "Dodge and go further",
+		howTo = {
+			"Tap left or right to change lane.",
+			"Keep clear of the barriers. One crash ends it.",
+			"You both face the same road. Furthest wins.",
+		},
+	},
+	{
+		id = "FruitSlicer",
+		name = "Fruit Slicer",
+		category = "arcade",
+		blurb = "Swipe fruit, not bombs",
+		howTo = {
+			"Swipe across fruit to slice it.",
+			"Cutting a bomb costs three points.",
+			"Most points when the time is up wins.",
+		},
+	},
+	{
+		id = "SpotDifference",
+		name = "Spot the Difference",
+		category = "brain",
+		blurb = "Find what changed",
+		howTo = {
+			"Tap what is not the same in the two pictures.",
+			"A difference goes to whoever taps it first.",
+			"Find three to win. A wrong tap makes you wait.",
+		},
+	},
+	{
+		id = "GoFish",
+		name = "Go Fish",
+		category = "board",
+		blurb = "Ask, fish, make sets",
+		howTo = {
+			"Tap one of your cards to ask for that number.",
+			"Get some and ask again. If not, you go fishing.",
+			"Four alike make a set. Most sets wins.",
+		},
+	},
 }
 
 local byId: { [string]: Types.GameInfo } = {}
