@@ -160,7 +160,7 @@ end
 `;
 
 const STAGES = DIARY ? ["home", "chess", "ttt"] : ["home", "popup", "four", "chess", "ttt", "cup"];
-function capture(stage) {
+function capture(stage, source = SPEC) {
   const copy = path.join(WORK, stage);
   fs.rmSync(copy, { recursive: true, force: true });
   for (const d of ["src", "tests", "tools", "docs/art/icons"]) {
@@ -180,7 +180,7 @@ function capture(stage) {
   edit("deviceScaleFactor: 1", "deviceScaleFactor: 2");
   edit(" + btn(12, 44) + btn(64, 44)", "");
   // only this stage's test
-  const spec = SPEC.replace("__THEME__", DIARY ? "dark" : "light").replace("__STAGE__", stage).replace("return function(t)",
+  const spec = source.replace("__THEME__", DIARY ? "dark" : "light").replace("__STAGE__", stage).replace("return function(t)",
     `return function(real)\n\tlocal t = setmetatable({ test = function(n, f) if n == "${stage}" then real.test(n, f) end end }, { __index = real })`);
   fs.writeFileSync(path.join(copy, "tests/sim/Trailer.spec.luau"), spec);
   return new Promise((ok, no) => cp.execFile(path.join(copy, "tools/shot.sh"), ["/Trailer"],
@@ -246,7 +246,9 @@ async function video(browser, out, scenes, words = []) {
   await tab.close();
 }
 
-(async () => {
+module.exports = { video, capture, data, SHOTS, FPS };
+
+if (require.main === module) (async () => {
   {
     fs.mkdirSync(SHOTS, { recursive: true });
     const have = fs.readdirSync(SHOTS);
