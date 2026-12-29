@@ -1,37 +1,61 @@
-"""Female voice-over for a build diary: one sentence per scene, with word times for captions.
+"""Female voice-over for a build diary: the whole script is spoken in one pass, then the scene cuts and
+word captions are timed from the audio.
 usage: python diary_voice.py MODEL_DIR   (k.onnx, voices.bin; pip install kokoro-onnx soundfile faster-whisper)
 Writes day1-voice.wav and day1-voice.json, which day1.js picks up."""
-import json, pathlib, re, subprocess, sys
+import difflib, json, pathlib, re, sys
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 from kokoro_onnx import Kokoro
 
-# (scene in day1.js, shortest it may be in seconds, what she says)
+# (scene in day1.js, what she is saying when it is up): read as one script, so no line stands alone
 DAY1 = [
-    ("home", 2.6, "My first Roblox game has no characters."),
-    ("chess", 2.4, "Just quick one on one games."),
-    ("ttt", 3.0, "Which should I add next?"),
+    ("day", "So, this is day one of building my first Roblox game,"),
+    ("empty", "and it's got no characters at all!"),
+    ("games", "It's just quick one-on-one games,"),
+    ("next", "so tell me, which one should I add next?"),
 ]
+VOICE, SPEED = "af_heart", 1.17
 here = pathlib.Path(__file__).parent
 models = pathlib.Path(sys.argv[1])
 tts = Kokoro(str(models / "k.onnx"), str(models / "voices.bin"))
 ears = WhisperModel("small.en", compute_type="int8")
-audio, scenes, at = [], [], 0.0
-for stage, least, line in DAY1:
-    said, rate = tts.create(line, voice="af_heart", speed=1.12, lang="en-us")
-    loud = np.nonzero(np.abs(said) > 0.01)[0]
-    said = said[max(0, loud[0] - 500) : loud[-1] + 1500]
-    seconds = round(max(least, len(said) / rate + 0.35) * 30) / 30
-    sf.write(here / "w.wav", said, rate)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", here / "w.wav", "-ar", "16000", here / "x.wav"], check=True)
-    heard = [w for s in ears.transcribe(sf.read(here / "x.wav", dtype="float32")[0], word_timestamps=True)[0] for w in s.words]
-    words = line.split()
-    step = len(said) / rate / len(words)
-    times = [float(w.start) for w in heard] if len(heard) == len(words) else [i * step for i in range(len(words))]
-    scenes.append({"stage": stage, "seconds": seconds, "words": [[round(at + t, 3), re.sub(r"[.,?!]", "", w)] for t, w in zip(times, words)]})
-    audio.append(np.pad(said, (0, int(round(seconds * rate)) - len(said))))
-    at += seconds
-(here / "w.wav").unlink(), (here / "x.wav").unlink()
-sf.write(here / "day1-voice.wav", np.concatenate(audio), rate)
+
+said, rate = tts.create(" ".join(line for _, line in DAY1), voice=VOICE, speed=SPEED, lang="en-us",
+                        sentence_pause=0.1, clause_pause=0.0)
+loud = np.nonzero(np.abs(said) > 0.01)[0]
+said = said[max(0, loud[0] - int(0.05 * rate)) : loud[-1] + int(0.1 * rate)]
+# no breath longer than LONGEST: the middle of a longer silence is cut out
+LONGEST = 0.3
+loud = np.nonzero(np.abs(said) > 0.01)[0]
+keep = np.ones(len(said), bool)
+for a, b in zip(loud[:-1], loud[1:]):
+    spare = int(b - a - LONGEST * rate)
+    if spare > 0:
+        keep[(a + b - spare) // 2 : (a + b + spare) // 2] = False
+said = said[keep]
+at16k = np.interp(np.arange(0, len(said) / rate, 1 / 16000), np.arange(len(said)) / rate, said).astype("float32")
+heard = [w for s in ears.transcribe(at16k, word_timestamps=True)[0] for w in s.words]
+
+def plain(word):
+    return re.sub(r"[^a-z0-9']", "", word.lower().replace("one", "1"))
+
+# her own words, on the times whisper heard them (it may split or spell some differently)
+words = [w for _, line in DAY1 for w in line.split()]
+times = [None] * len(words)
+match = difflib.SequenceMatcher(a=[plain(w) for w in words], b=[plain(w.word) for w in heard], autojunk=False)
+for i, j, n in match.get_matching_blocks():
+    for k in range(n):
+        times[i + k] = float(heard[j + k].start)
+known = [i for i, t in enumerate(times) if t is not None]
+times = np.interp(range(len(words)), known, [times[i] for i in known])
+
+total = round((len(said) / rate + 0.15) * 30) / 30
+first = np.cumsum([0] + [len(line.split()) for _, line in DAY1])
+cuts = [0.0] + [round((times[i] - 0.15) * 30) / 30 for i in first[1:-1]] + [total]
+scenes = [{"scene": name, "seconds": round(cuts[n + 1] - cuts[n], 3),
+           "words": [[round(float(times[i]), 3), re.sub(r"[.,?!]", "", words[i])] for i in range(first[n], first[n + 1])]}
+          for n, (name, _) in enumerate(DAY1)]
+sf.write(here / "day1-voice.wav", np.pad(said, (0, int(round(total * rate)) - len(said))), rate)
 (here / "day1-voice.json").write_text(json.dumps(scenes, indent=1))
-print([s["seconds"] for s in scenes], round(at, 1))
+print(" ".join(w.word.strip() for w in heard))
+print(len(said) / rate, total, [s["seconds"] for s in scenes], len(known), "of", len(words))
