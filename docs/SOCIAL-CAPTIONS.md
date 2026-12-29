@@ -221,3 +221,17 @@ Evening:
 ```text
 Two weeks in. What worked, what did not and what is next. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
 ```
+
+## YouTube
+
+Picture: `docs/art/social-avatar.png`. Banner: `docs/art/youtube-banner.png`.
+
+Channel description:
+
+```text
+Quick 1v1 games on Roblox 🎮
+Start in seconds, no waiting all day for your turn.
+Over 50 games: chess, cup pong, 8 ball, air hockey, word games and more. Play a friend or the CPU, on phone or PC.
+I'm building my first game, and posting how it goes.
+Play: search Quick Play Games on Roblox.
+```

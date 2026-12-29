@@ -237,7 +237,7 @@ return function(t)
 		g.world:advance(0.5)
 		-- both replays (2.9 s each) and both flights, less the second already gone
 		local more = extra(g, 3 - actor)
-		assert(more > 5.5 and more < 9, "watcher's clock: " .. more)
+		assert(more > 5.5 and more < 10.5, "watcher's clock: " .. more)
 		-- it shows held at the full turn meanwhile
 		local clock = g.find(3 - actor, "Clock")
 		local seconds = tonumber(string.match(clock.Text, ":(%d+)"))

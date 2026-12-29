@@ -260,14 +260,17 @@ async function video(browser, out, scenes, words = []) {
   const spoken = path.join(__dirname, "day1-voice.json");
   const voice = fs.existsSync(spoken) ? JSON.parse(fs.readFileSync(spoken, "utf8")) : [];
   const lasts = (stage, usual) => (voice.find((v) => v.stage === stage) || { seconds: usual }).seconds;
-  await video(browser, diary, [
+  const scenes = [
     ["My first Roblox game has <u>zero characters</u>", cut("home", lasts("home", 4.2))],
     ["No running around.<br>Pick a game and play", cut("four", lasts("four", 4.6))],
     ["Small games,<br>one screen each", cut("chess", lasts("chess", 4.4))],
     ["Choose a level,<br>press Play", cut("popup", lasts("popup", 4.2))],
     ["Built with AI help,<br>kept small on purpose", cup.slice(half, half + Math.round(lasts("cup", 4) * FPS))],
     ["Which game should<br>I add next?", cut("ttt", lasts("ttt", 4))],
-  ], voice.flatMap((v) => v.words));
+  ];
+  // a voiced diary is kept to the scenes she speaks over
+  const order = ["home", "four", "chess", "popup", "cup", "ttt"];
+  await video(browser, diary, voice.length ? voice.map((v) => scenes[order.indexOf(v.stage)]) : scenes, voice.flatMap((v) => v.words));
   await browser.close();
   await addEnd(game, game);
   await addEnd(diary, diary);

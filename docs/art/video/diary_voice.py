@@ -8,12 +8,9 @@ from kokoro_onnx import Kokoro
 
 # (scene in day1.js, shortest it may be in seconds, what she says)
 DAY1 = [
-    ("home", 3.0, "My first Roblox game has zero characters."),
-    ("four", 2.8, "No walking, no map."),
-    ("chess", 3.2, "Just games you play against one person."),
-    ("popup", 4.0, "You pick one, and you're in."),
-    ("cup", 3.0, "I build it with AI help."),
-    ("ttt", 3.2, "Which game should I add next?"),
+    ("home", 2.6, "My first Roblox game has no characters."),
+    ("chess", 2.4, "Just quick one on one games."),
+    ("ttt", 2.6, "Which should I add next?"),
 ]
 here = pathlib.Path(__file__).parent
 models = pathlib.Path(sys.argv[1])
@@ -21,10 +18,10 @@ tts = Kokoro(str(models / "k.onnx"), str(models / "voices.bin"))
 ears = WhisperModel("small.en", compute_type="int8")
 audio, scenes, at = [], [], 0.0
 for stage, least, line in DAY1:
-    said, rate = tts.create(line, voice="af_heart", speed=1.05, lang="en-us")
+    said, rate = tts.create(line, voice="af_heart", speed=1.12, lang="en-us")
     loud = np.nonzero(np.abs(said) > 0.01)[0]
     said = said[max(0, loud[0] - 500) : loud[-1] + 1500]
-    seconds = round(max(least, len(said) / rate + 0.5) * 30) / 30
+    seconds = round(max(least, len(said) / rate + 0.35) * 30) / 30
     sf.write(here / "w.wav", said, rate)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", here / "w.wav", "-ar", "16000", here / "x.wav"], check=True)
     heard = [w for s in ears.transcribe(sf.read(here / "x.wav", dtype="float32")[0], word_timestamps=True)[0] for w in s.words]
