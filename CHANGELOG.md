@@ -2,6 +2,15 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.7: Smooth Moves
+
+29 December 2026
+
+- You now see the other side aim in Tank Duel and Cup Pong
+- The clock waits while a ball or block is moving
+- The Map Pin map glides instead of jumping
+- Home buttons fit on tablets
+
 ## 1.6: Full House
 
 28 December 2026

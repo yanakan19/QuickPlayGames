@@ -127,7 +127,7 @@ function Rules.apply(state: State, seat: number, action: any, _now: number): { T
 		y = flight.y,
 		hit = flight.hit,
 		damage = damage,
-		pause = flight.time + 1,
+		pause = flight.time + 2, -- the barrel is seen to swing first
 	}
 	handOver(state)
 	return { event }

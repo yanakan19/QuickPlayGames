@@ -224,6 +224,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 		end
 	end
 	state.since = now
+	event.pause = 0.8 -- the block is seen to move before the next clock runs
 	if state.fallen ~= 0 then
 		event.fell = true
 		event.pause = 2

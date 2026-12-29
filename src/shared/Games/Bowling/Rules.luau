@@ -23,6 +23,7 @@ export type State = {
 	standing: { { number } }, -- per seat: pins the next ball faces
 	restAt: { number }, -- match time the deck is ready again
 	doneAt: { number }, -- match time the seat finished, -1 while bowling
+	rolling: { number },
 	solo: boolean,
 	over: boolean, -- time ran out
 }
@@ -108,7 +109,7 @@ local function rack(): { number }
 end
 
 function Rules.clock(state: any): number
-	return state.frames * PER_FRAME
+	return state.frames * PER_FRAME + math.max(state.rolling[1], state.rolling[2])
 end
 
 function Rules.new(_seed: number, _first: number, options: Types.Options?): State
@@ -119,6 +120,7 @@ function Rules.new(_seed: number, _first: number, options: Types.Options?): Stat
 		standing = { rack(), rack() },
 		restAt = { 0, 0 },
 		doneAt = { -1, -1 },
+		rolling = { 0, 0 }, -- seconds each side has spent watching a ball
 		solo = options ~= nil and options.solo == true,
 		over = false,
 	}
@@ -162,6 +164,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 	end
 	state.standing[seat] = if card.fresh and not card.done then rack() else left
 	state.restAt[seat] = now + roll.time + SETTLE
+	state.rolling[seat] += roll.time + SETTLE
 	if card.done then
 		state.doneAt[seat] = now + roll.time
 	end

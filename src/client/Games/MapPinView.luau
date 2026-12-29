@@ -431,6 +431,34 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
+	local gliding = 0 -- a newer move, or a finger on the map, ends the one before
+	local goal: { zoom: number, centre: Vector2 }? = nil -- where a glide is heading
+	-- Moves from where the map was to where it has just been set.
+	local function glide(fromZoom: number, fromCentre: Vector2)
+		gliding += 1
+		local run, toZoom, toCentre = gliding, zoom, centre
+		if Motion.reduced() or (toZoom == fromZoom and toCentre == fromCentre) then
+			layout()
+			return
+		end
+		goal = { zoom = toZoom, centre = toCentre }
+		task.spawn(function()
+			local began = os.clock()
+			while run == gliding and window.Parent do
+				local t = math.min(1, (os.clock() - began) / 0.45)
+				local eased = t * t * (3 - 2 * t)
+				zoom = fromZoom + (toZoom - fromZoom) * eased
+				centre = fromCentre:Lerp(toCentre, eased)
+				layout()
+				if t >= 1 then
+					goal = nil
+					break
+				end
+				task.wait()
+			end
+		end)
+	end
+
 	-- Zooms so that the map point under `at` (screen coordinates) stays there.
 	local function zoomTo(value: number, at: Vector2?)
 		local size = window.AbsoluteSize
@@ -449,7 +477,15 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	-- The buttons close in on your pin, if it is in view.
 	local function zoomStep(by: number)
 		local at = if myPin.Visible then myPin.AbsolutePosition + myPin.AbsoluteSize / 2 else nil
+		-- a second tap starts from where the first was heading
+		if goal then
+			gliding += 1
+			zoom, centre, goal = goal.zoom, goal.centre, nil
+			layout()
+		end
+		local fromZoom, fromCentre = zoom, centre
 		zoomTo(zoom * by, at)
+		glide(fromZoom, fromCentre)
 	end
 
 	-- Buttons ---------------------------------------------------------------------
@@ -539,6 +575,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function drop(point: Vector2)
+		gliding += 1
+		goal = nil
 		draft, touched = at(point), true
 		layout()
 		words()
@@ -778,6 +816,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function render(animate: boolean)
+		local fromZoom, fromCentre = zoom, centre
 		if state.round ~= shownRound then
 			shownRound = state.round
 			draft, touched, locked = { lat = 0, lon = 0 }, false, false
@@ -796,12 +835,18 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			revealed = state.round
 			press = nil
 			frameReveal()
-			layout()
+			if animate then
+				glide(fromZoom, fromCentre)
+			else
+				layout()
+			end
 			if animate then
 				local mine, theirs = state.reveal.gains[seat], state.reveal.gains[3 - seat]
 				Motion.pop(answer, 0.4, 0.25)
 				Sound.play(if mine >= 500 or (not solo and mine > theirs) then "good" else "bad")
 			end
+		elseif animate then
+			glide(fromZoom, fromCentre)
 		else
 			layout()
 		end

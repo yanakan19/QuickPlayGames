@@ -114,6 +114,7 @@ return function(t)
 				s.client:tap(s.find("ZoomIn"))
 				s.client:tap(s.find("ZoomIn"))
 				s.client:tap(s.find("ZoomIn"))
+				s.world:advance(0.6) -- the map glides there
 				local wide = math.min(window.AbsoluteSize.X, window.AbsoluteSize.Y * 2)
 				t.near(map.AbsoluteSize.X, 3 * wide, 3)
 				t.ok((s.middle(s.find("MyPin")) - s.point(30, 31)).Magnitude < 1.5)
@@ -153,6 +154,7 @@ return function(t)
 
 				s.push(s.Rules.tick(s.state, 4 + s.Rules.REVEAL))
 				t.ok(not s.find("Answer") and not s.find("Dot"))
+				s.world:advance(0.6) -- back to the whole world
 				t.ok((s.middle(s.find("MyPin")) - s.middle(map)).Magnitude < 1.5, "not back in the middle")
 				t.near(map.AbsoluteSize.X, wide, 2)
 				s.client:shot("mappin_" .. tag .. "_ask")

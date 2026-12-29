@@ -271,6 +271,7 @@ export type GameView = {
 	update: (state: any, events: { Event }) -> (),
 	setTurn: (mine: boolean) -> (), -- enable or disable input. Race games: true while the match runs
 	destroy: () -> (),
+	busy: (() -> boolean)?, -- a ball is still rolling: the shown clock holds still
 }
 
 return nil

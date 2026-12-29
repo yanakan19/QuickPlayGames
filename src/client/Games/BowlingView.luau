@@ -778,6 +778,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	return {
+		busy = function(): boolean
+			return flying or rolling
+		end,
 		update = update,
 		setTurn = function(value: boolean)
 			mine = value

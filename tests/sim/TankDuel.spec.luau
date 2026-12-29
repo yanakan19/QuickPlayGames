@@ -354,7 +354,7 @@ return function(t)
 			-- their shell flies, leaves a faint path, and nothing can be fired meanwhile
 			local theirs = s.Rules.apply(s.state, 2, { shot = 2, angle = 60, power = 60 }, 2)
 			s.push(theirs)
-			s.world:advance(0.5)
+			s.world:advance(1.5) -- their barrel swings first
 			t.ok(s.find("Shell"))
 			t.ok(not s.find("Fire").Active)
 			s.world:advance(theirs[1].time + 1.5)

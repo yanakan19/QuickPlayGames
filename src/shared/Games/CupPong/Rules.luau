@@ -143,7 +143,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 			hit = flight.hit,
 			miss = flight.miss,
 			time = flight.time,
-			pause = Rules.playTime(flight.time) + Rules.BEAT,
+			pause = Rules.playTime(flight.time) + Rules.BEAT + 1.2, -- their aim is shown first
 		},
 	}
 	if flight.hit > 0 then

@@ -1005,6 +1005,23 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					end
 				else
 					local side = if event.seat == seat then 1 else 2
+					if side == 2 and not Motion.reduced() then
+						-- their aim is seen: the barrel swings to it, then holds
+						local from = state.aims[3 - seat][1]
+						local began = os.clock()
+						while alive do
+							local t = math.min(1, (os.clock() - began) / 0.7)
+							placeBarrel(side, from + (event.angle - from) * t * t * (3 - 2 * t))
+							if t >= 1 then
+								break
+							end
+							task.wait()
+						end
+						task.wait(0.3)
+						if not alive then
+							return
+						end
+					end
 					placeBarrel(side, event.angle)
 					fly(event.path, event.time)
 				end

@@ -261,8 +261,10 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 			local under = pageWidth() < 1100
 			local y = if under then 66 else 0
 			local function at(button: GuiObject, x: number, width: number)
-				button.Position = if under then UDim2.fromOffset(x, y) else UDim2.new(1, x - 808, 0, 0)
-				button.Size = UDim2.fromOffset(width, 52)
+				-- A tablet is narrower than the row: the four shrink together.
+				local k = if under then math.min(1, (Layout.size().X - 96) / 804) else 1
+				button.Position = if under then UDim2.fromOffset(x * k, y) else UDim2.new(1, x - 808, 0, 0)
+				button.Size = UDim2.fromOffset(width * k, 52)
 			end
 			head.Size = UDim2.new(1, 0, 0, y + 58)
 			who.Size = UDim2.new(1, if under then 0 else -820, 0, 58)

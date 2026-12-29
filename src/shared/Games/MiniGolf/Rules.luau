@@ -14,6 +14,7 @@ export type State = {
 	strokes: { number }, -- on the current hole
 	restAt: { number }, -- match time the last stroke comes to rest
 	doneAt: { number }, -- match time the seat finished, -1 while playing
+	rolling: { number },
 	holed: { number }, -- holes really finished
 	solo: boolean,
 	over: boolean, -- time ran out
@@ -29,7 +30,7 @@ local PER_HOLE = 60 -- seconds
 local Rules = { duration = HOLES * PER_HOLE, HOLES = HOLES, LIMIT = LIMIT, FAIL = FAIL }
 
 function Rules.clock(state: any): number
-	return #state.course * PER_HOLE
+	return #state.course * PER_HOLE + math.max(state.rolling[1], state.rolling[2])
 end
 
 function Rules.hole(state: { course: { Holes.Pick } }, index: number): Holes.Hole
@@ -49,6 +50,7 @@ function Rules.new(seed: number, _first: number, options: Types.Options?): State
 		strokes = { 0, 0 },
 		restAt = { 0, 0 },
 		doneAt = { -1, -1 },
+		rolling = { 0, 0 }, -- seconds each side has spent watching a ball
 		holed = { 0, 0 },
 		solo = options ~= nil and options.solo == true,
 		over = false,
@@ -94,6 +96,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 	local from = state.ball[seat]
 	local flight = Physics.simulate(hole, from.x, from.y, action.x, action.y, action.power)
 	state.strokes[seat] += 1
+	state.rolling[seat] += flight.time
 	state.restAt[seat] = now + flight.time
 	local strokes = state.strokes[seat]
 	local sunk = flight.outcome == "sunk"

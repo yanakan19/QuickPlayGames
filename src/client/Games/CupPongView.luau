@@ -279,7 +279,11 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 		end
 		if turn == seat and not flying and not awaiting and not settling and not ctx.state.done then
 			paintBall(seat)
+			local appearing = not ball.Visible
 			putBall(0, 0, Physics.RELEASE_HEIGHT, 0, 0, false)
+			if appearing then
+				Motion.pop(ball, 0.3, 0.2)
+			end
 		elseif not flying then
 			hideBall()
 		end
@@ -749,8 +753,9 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 		end
 	end
 
-	-- Their aim, played back from the far end of the table. Yields.
-	local function watch(events: { Types.Event }): boolean
+	-- Their aim, played back from the far end of the table. With no recording (the
+	-- CPU) the same picture is drawn from the throw itself. Yields.
+	local function watch(events: { Types.Event }, throw: any): boolean
 		local run = generation
 		-- the far end is our own table turned round
 		local bx, by = shown(seat, 0, 0)
@@ -762,9 +767,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 				dot.Visible = true
 			end
 		end
-		local watched = Replay.play(recording, events, function()
-			return alive and generation == run
-		end, function(s: { number })
+		local function draw(s: { number })
 			if aiming then
 				local x, y = shown(seat, s[1] / 1000 * Physics.AIM_RANGE * 0.42, 21.2 * 0.42)
 				putBall(bx, by, Physics.RELEASE_HEIGHT, 0, 0, false)
@@ -787,7 +790,28 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 				dot.Position = UDim2.fromOffset(at.X, at.Y)
 				dot.Visible = true
 			end
-		end)
+		end
+		local watched = Replay.play(recording, events, function()
+			return alive and generation == run
+		end, draw)
+		if not watched and not Motion.reduced() then
+			local began = os.clock()
+			while alive and generation == run do
+				local t = math.min(1, (os.clock() - began) / 0.9)
+				local eased = t * t * (3 - 2 * t)
+				if aiming then
+					draw({ throw.x * 1000 * eased, if t < 0.5 then -1 else throw.y * 100 * (t - 0.5) * 2 })
+				else
+					draw({ 0, 30 * eased, throw.x * 25 * eased, -100 })
+				end
+				if t >= 1 then
+					task.wait(0.2)
+					watched = true
+					break
+				end
+				task.wait()
+			end
+		end
 		for _, dot in dots do
 			dot.Visible = false
 		end
@@ -1190,7 +1214,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 					flying = true
 					putBall(x, y, Physics.RELEASE_HEIGHT, 0, 0, false)
 					local run = generation
-					if not watch(events) then
+					if not watch(events, event) then
 						Motion.wait(0.25)
 					end
 					if not alive or generation ~= run then

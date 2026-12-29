@@ -870,7 +870,8 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				left = math.min(left, whole)
 			end
 			local time = if running then Common.clock(left) else ""
-			if clock.Text ~= time then
+			local held = running and mounted.busy and mounted.busy() and clock.Text ~= ""
+			if not held and clock.Text ~= time then
 				clock.Text = time
 			end
 			clock.Visible = running

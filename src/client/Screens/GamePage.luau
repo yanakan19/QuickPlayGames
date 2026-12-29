@@ -310,7 +310,7 @@ function GamePage.open(app: any, gameId: string)
 					end, { Name = "Medium", LayoutOrder = 8, Parent = body }))
 				else
 					local box = add(
-						Kit.group({ Size = UDim2.new(1, 0, 0, 80 + tall), LayoutOrder = 8, Parent = body })
+						Kit.group({ Size = UDim2.new(1, 0, 0, 86 + tall), LayoutOrder = 8, Parent = body })
 					)
 					Kit.text("Practise against the CPU", 14, {
 						Size = UDim2.new(1, 0, 0, 18),
@@ -325,7 +325,7 @@ function GamePage.open(app: any, gameId: string)
 						app.play("cpu", id, string.lower(LEVELS[chosenLevels[id] or 2]))
 					end, {
 						Name = "PlayCpu",
-						Position = UDim2.fromOffset(0, 76),
+						Position = UDim2.fromOffset(0, 82),
 						Size = UDim2.new(1, 0, 0, tall),
 						Parent = box,
 					})

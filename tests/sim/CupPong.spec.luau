@@ -257,7 +257,7 @@ return function(t)
 		local cup = s.state.racks[1][8]
 		local ax, ay = s.Physics.flickAt(cup.x, cup.y)
 		s.act(2, { x = ax, y = ay })
-		s.wait(0.5)
+		s.wait(1.6) -- their aim is shown, then the throw
 		inside(s, s.find("Ball"))
 		s.client:shot("cuppong_phone_flight_theirs_early")
 		local early = s.centre(s.find("Ball")).Y
