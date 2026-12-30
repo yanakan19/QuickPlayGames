@@ -1,5 +1,5 @@
 // Draws the picture sheets for Cup Pong, 8 Ball and Mini Golf: play-pool.png,
-// play-cup.png, play-golf.png, play-sea.png (boats from ../sea.js) and play-goal.png (Penalty Shootout), 1024 x 1024,
+// play-cup.png, play-sea.png (boats from ../sea.js) and play-goal.png (Penalty Shootout), 1024 x 1024,
 // transparent. Run: node play.js, or with sheet names: node play.js sea
 // The rectangles must match src/client/Games/Pictures.luau.
 const fs = require('fs');
@@ -126,52 +126,6 @@ function cups() {
 }
 
 // ---------- Mini Golf ----------
-function golf() {
-  let defs = shade + blur('b1', 1.1) + noise('blade', '1.5 .9', [0.02, 0.2, 0.02], 2, -0.75) + noise('tip', '1.9', [0.85, 1, 0.5], 1.8, -0.85, 8) + noise('rough', '.7', [0, 0.1, 0], 2.2, -0.8, 2)
-    + noise('sand', '1.7', [0.45, 0.28, 0.08], 1.8, -0.7, 5) + noise('grainH', '.012 .2', [0.25, 0.1, 0], 2.4, -0.9, 6) + noise('grainV', '.2 .012', [0.25, 0.1, 0], 2.4, -0.9, 6)
-    + grad('turf', [[0, '#5FBE48'], [1, '#3E9A33']]) + grad('sandg', [[0, '#D9B46E'], [0.5, '#F0D597'], [1, '#F7E3AE']]) + grad('cupg', [[0, '#000'], [0.6, '#16110C'], [1, '#6E6152']])
-    + grad('sph', [[0, '#fff'], [0.55, '#EEF0F4'], [1, '#8D93A3']], 'cx=".36" cy=".3" r=".75"', 'radial')
-    + grad('sphr', [[0, '#FFF1EE'], [0.55, '#FFB3A8'], [1, '#B8473C']], 'cx=".36" cy=".3" r=".75"', 'radial')
-    + grad('woodH', [[0, '#EDBB7A'], [0.45, '#C2854A'], [1, '#8E5A2C']]) + grad('woodV', [[0, '#EDBB7A'], [0.45, '#C2854A'], [1, '#8E5A2C']], 'x1="0" y1="0" x2="1" y2="0"')
-    + grad('redH', [[0, '#FFD06A'], [0.45, '#EE9A2E'], [1, '#A65A12']]) + grad('redV', [[0, '#FFD06A'], [0.45, '#EE9A2E'], [1, '#A65A12']], 'x1="0" y1="0" x2="1" y2="0"')
-    + grad('water', [[0, '#2F86C4'], [1, '#5CB3E4']]) + grad('flag', [[0, '#FFE26A'], [0.5, '#FFB81F'], [1, '#FFD447']], 'x1="0" y1="0" x2="1" y2="0"')
-    + grad('post', [[0, '#F0C184'], [0.6, '#C2854A'], [1, '#7A4A22']], 'cx=".4" cy=".35" r=".7"', 'radial');
-  const full = (w, h, extra) => `<rect width="${w}" height="${h}" ${extra}/>`;
-  // turf of one whole course, 100 x 140
-  let t = full(100, 140, 'fill="url(#turf)"');
-  for (let i = 0; i < 10; i++) t += `<rect y="${i * 14}" width="100" height="7" fill="#C9FF9A" opacity=".16"/>`;
-  t += full(100, 140, 'filter="url(#blade)" fill="#000" opacity=".55"') + full(100, 140, 'filter="url(#tip)" fill="#000" opacity=".3"');
-  t += full(100, 140, 'fill="none" stroke="#000" stroke-width="7" opacity=".34" filter="url(#b1)"');
-  let s = cell(0, 0, 420, 588, t, '0 0 100 140');
-  s += cell(428, 0, 300, 420, full(100, 140, 'fill="#2E6B2C"') + full(100, 140, 'filter="url(#rough)" fill="#000"') + full(100, 140, 'filter="url(#tip)" fill="#000" opacity=".22"'), '0 0 100 140');
-  const plank = (x, y, w, h, fill, grain) => cell(x, y, w, h, full(w, h, `fill="url(#${fill})"`) + full(w, h, `filter="url(#${grain})" fill="#000"`)
-    + full(w, h, 'fill="none" stroke="#5C3413" stroke-width="4"'));
-  s += plank(0, 600, 1024, 40, 'woodH', 'grainH') + plank(0, 648, 1024, 40, 'redH', 'grainH');
-  s += plank(736, 0, 40, 590, 'woodV', 'grainV') + plank(784, 0, 40, 590, 'redV', 'grainV');
-  const bunker = (d, fill, more) => `<path d="${d}" fill="#2F6B27" stroke="#2F6B27" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="${fill}"/>${more}`;
-  const sand = 'M40 8 C90 0 140 22 200 10 C265 0 294 20 290 70 C284 120 298 160 290 200 C282 236 240 234 190 228 C130 222 90 240 40 230 C4 222 8 190 12 150 C18 100 0 80 8 45 C12 20 20 12 40 8Z';
-  s += cell(0, 700, 300, 240, bunker(sand, 'url(#sandg)', `<path d="${sand}" fill="#000" filter="url(#sand)" opacity=".8"/><clipPath id="ks"><path d="${sand}"/></clipPath><g clip-path="url(#ks)"><path d="${sand}" fill="none" stroke="#6E4A18" stroke-width="16" opacity=".4" filter="url(#b1)" transform="translate(4 7)"/></g>`));
-  let waves = '';
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) waves += `<path d="M${40 + i * 90 + (j % 2) * 30} ${50 + j * 48} q14 -12 28 0 t28 0" fill="none" stroke="#CDE8F6" stroke-width="6" stroke-linecap="round" opacity=".8"/>`;
-  s += cell(310, 700, 300, 240, bunker(sand, 'url(#water)', `<clipPath id="kw"><path d="${sand}"/></clipPath><g clip-path="url(#kw)">${waves}</g>`));
-  s += cell(620, 700, 64, 64, `<path d="M16 8 L44 32 L16 56" fill="none" stroke="#E4F1DF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`);
-  s += cell(694, 700, 128, 128, `<circle cx="64" cy="64" r="63" fill="#5C3413"/><circle cx="64" cy="61" r="56" fill="url(#post)"/><circle cx="64" cy="61" r="40" fill="none" stroke="#7A4A22" stroke-width="3" opacity=".6"/><circle cx="64" cy="61" r="24" fill="#EE9A2E" stroke="#8A4A10" stroke-width="4"/>`);
-  s += cell(832, 700, 128, 96, `<ellipse cx="64" cy="48" rx="62" ry="46" fill="#E9ECE4"/><ellipse cx="64" cy="51" rx="54" ry="39" fill="url(#cupg)"/><path d="M20 66 Q64 100 108 66" fill="none" stroke="#C9CCC0" stroke-width="6" opacity=".8"/>`);
-  // flag: the foot of the pole is at (16, 236)
-  s += cell(840, 4, 150, 240, `<rect x="11" y="14" width="10" height="224" rx="4" fill="#F4F4F8"/><rect x="17" y="14" width="4" height="224" fill="#9CA1AE"/><circle cx="16" cy="12" r="10" fill="#FFD84D"/><path d="M21 24 C54 8 80 46 144 40 C112 64 98 78 112 100 C74 102 52 78 21 94Z" fill="url(#flag)" stroke="#9A6A00" stroke-width="3"/>`);
-  const ball = (x, y, fill, dim) => {
-    let o = `<circle cx="48" cy="48" r="47" fill="url(#${fill})"/>`;
-    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) {
-      const dx = (i + (j & 1) * 0.5) * 12.5, dy = j * 11, q = Math.hypot(dx, dy) / 47;
-      if (q < 0.84) o += `<circle cx="${n2(48 + dx)}" cy="${n2(48 + dy)}" r="${n2(4 * (1 - q * 0.4))}" fill="${dim}" opacity=".45"/>`;
-    }
-    return cell(x, y, 96, 96, o);
-  };
-  s += ball(620, 846, 'sph', '#7E8598') + ball(724, 840, 'sphr', '#A8493F');
-  s += soft(832, 810, 128);
-  s += cell(700, 946, 32, 32, `<circle cx="16" cy="16" r="14" fill="#9AA0AE" stroke="#4A3018" stroke-width="4"/><path d="M10 16 H22" stroke="#4A3018" stroke-width="3"/>`);
-  return { defs, s };
-}
 
 // ---------- Sea Battle ----------
 function sea() {
@@ -246,7 +200,7 @@ function goal() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });
   const only = process.argv.slice(2);
-  for (const [name, draw] of [['pool', pool], ['cup', cups], ['golf', golf], ['sea', sea], ['goal', goal]].filter(([n]) => !only.length || only.includes(n))) {
+  for (const [name, draw] of [['pool', pool], ['cup', cups], ['sea', sea], ['goal', goal]].filter(([n]) => !only.length || only.includes(n))) {
     const { defs, s } = draw();
     await page.setContent(`<style>@font-face{font-family:N;font-weight:700;src:url(data:font/woff2;base64,${font})}*{margin:0}svg{display:block}</style><svg width="1024" height="1024" viewBox="0 0 1024 1024"><defs>${defs}</defs>${s}</svg>`);
     await page.evaluate(() => document.fonts.ready);

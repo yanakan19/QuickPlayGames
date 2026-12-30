@@ -107,9 +107,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				ZIndex = 4,
 				Parent = board,
 			})
-			-- Theirs has a square knob painted on: a round handle goes over it.
+			-- Theirs has a square knob painted on: a round handle, the size of ours,
+			-- goes over it.
 			if not mine and ctx.colourBlind ~= true then
-				Pictures.cover(art, false, 0.5, 0.46, 0.49, 4)
+				Pictures.cover(art, false, 0.5, 0.5, 0.4, 4)
 			end
 			return art
 		end
@@ -180,12 +181,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local squash = Kit.new("UIScale", { Parent = puck })
-	-- one ring, shown for a moment where a mallet meets the puck
-	local impact = dot("Impact", Physics.PUCK * 0.9, "card", board, 6)
-	impact.BackgroundTransparency = 0.25
-	impact.Visible = false
-	Kit.new("UIStroke", { Thickness = 3, Theme = { Color = "accent" }, Parent = impact })
-
 	local note = Kit.text("", Theme.Size.Title, {
 		Name = "Note",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -360,24 +355,19 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		giveWay()
 	end
 
-	-- A hit is flashed once the drawn puck has reached the mallet that made it.
+	-- A hit shows once the drawn puck has reached the mallet that made it: a tap
+	-- and a short swell of the puck. Nothing is left on the table.
 	local function flash()
 		local now = os.clock()
-		if impact.Visible and now > flashUntil then
-			impact.Visible = false
+		if squash.Scale ~= 1 and now > flashUntil then
 			squash.Scale = 1
 		end
 		local since = struck
 		if not since then
 			return
 		end
-		local mx, my = x, y
-		if (theirX - dx) ^ 2 + (theirY :: number - dy) ^ 2 < (x - dx) ^ 2 + (y - dy) ^ 2 then
-			mx, my = theirX, theirY :: number
-		end
-		local ax, ay = dx - mx, dy - my
-		local d = math.max(1e-6, math.sqrt(ax * ax + ay * ay))
-		if d > NEAR and now - since < WAIT then
+		local near = math.min((x - dx) ^ 2 + (y - dy) ^ 2, (theirX - dx) ^ 2 + (theirY :: number - dy) ^ 2)
+		if near > NEAR * NEAR and now - since < WAIT then
 			return
 		end
 		struck = nil
@@ -385,9 +375,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if Motion.reduced() then
 			return
 		end
-		impact.Position = show(mx + ax / d * Physics.MALLET, my + ay / d * Physics.MALLET)
-		impact.Visible = true
-		squash.Scale = 1.2
+		squash.Scale = 1.15
 		flashUntil = now + FLASH
 	end
 
@@ -424,7 +412,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		else
 			local ax, ay = ox - theirX, oy - (theirY :: number)
 			local far = math.sqrt(ax * ax + ay * ay)
-			local u = math.min(1, delta * 20)
+			local u = math.min(1, delta * 30)
 			if far * u > Physics.MALLET_SPEED * delta then
 				u = Physics.MALLET_SPEED * delta / far
 			end

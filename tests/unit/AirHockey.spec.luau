@@ -170,7 +170,7 @@ local function share(level: string, matches: number): number
 end
 
 t.test("the levels are clearly different", function()
-	local easy, medium, hard = share("easy", 16), share("medium", 16), share("hard", 16)
+	local easy, medium, hard = share("easy", 40), share("medium", 40), share("hard", 40)
 	print(string.format("wins: easy %.2f medium %.2f hard %.2f", easy, medium, hard))
 	t.ok(easy < 0.5 and easy < hard - 0.15, "easy " .. easy)
 	t.ok(medium > 0.25 and medium < 0.75, "medium " .. medium)
@@ -363,7 +363,7 @@ t.test("over a slow line both screens stay close to the server", function()
 				r.score[2]
 			)
 		)
-		t.ok(r.updates <= 20.5, "too chatty: " .. r.updates)
+		t.ok(r.updates <= 30.5, "too chatty: " .. r.updates)
 		t.ok(r.hits > 20, "nothing happened")
 		if ms <= 100 then
 			t.ok(r.median < Physics.PUCK, "far off: " .. r.median)

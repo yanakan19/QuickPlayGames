@@ -11,18 +11,19 @@ Images.sheets = {
 	["games-4"] = "",
 	["games-5"] = "",
 	["play-shuffle"] = "",
-	["play-archery"] = "rbxassetid://93194865691523",
+	["play-archery"] = "",
 	["play-knockout"] = "rbxassetid://102127255821088",
 	["play-airhockey"] = "",
 	["play-blocktower"] = "rbxassetid://129319275799780",
-	["play-darts"] = "rbxassetid://107885398577199",
-	["play-bowling"] = "rbxassetid://136102034050266",
+	["play-darts"] = "",
+	["play-bowling"] = "",
 	["play-cup"] = "rbxassetid://84153571020748",
 	["play-goal"] = "",
-	["play-golf"] = "rbxassetid://72133928057089",
 	["play-map"] = "rbxassetid://125326797223634",
 	["play-pool"] = "rbxassetid://97892681549085",
 	["play-sea"] = "rbxassetid://105274657637288",
+	["play-fruit"] = "", -- Fruit Slicer's fruit, halves and bomb (play-fruit.js)
+	["play-snakes"] = "", -- the Snakes and Ladders board, tokens and die (play-snakes.js)
 	["play-road"] = "", -- Lane Dodger's cars and roadblocks (play-road.js)
 	["play-soil"] = "rbxassetid://72642912571088", -- Tank Duel's ground, a tile that repeats (play-tanks.js)
 	["welcome"] = "", -- What's New's banner, 4 : 1 (welcome.png)
@@ -109,6 +110,8 @@ Images.map = {
 	LaneDodger = { sheet = "games-5", cell = 7 },
 	FruitSlicer = { sheet = "games-5", cell = 8 },
 	GoFish = { sheet = "games-5", cell = 9 },
+	BumbleDash = { sheet = "games-5", cell = 10 },
+	Ludo = { sheet = "games-5", cell = 11 },
 	-- Plain white interface icons, tinted with ImageColor3.
 	["ui:play"] = { sheet = "games-2", cell = 5 },
 	["ui:social"] = { sheet = "games-2", cell = 6 },

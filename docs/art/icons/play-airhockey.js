@@ -32,18 +32,19 @@ function table() {
   return s;
 }
 
-// seen from just above: a shadow, the side wall, the top face, then the knob standing on it
+// seen straight from above, everything round one middle so it sits true on the
+// spot it stands for: a soft rim of shadow, the side, the top face, then the knob
 function mallet([light, mid, deep], square) {
-  const knob = (dy, fill, more = '') => square
-    ? `<rect x="66" y="${52 + dy}" width="68" height="68" rx="14" fill="${fill}" ${more}/>`
-    : `<circle cx="100" cy="${86 + dy}" r="39" fill="${fill}" ${more}/>`;
-  return '<circle cx="103" cy="108" r="91" fill="#000" opacity=".3"/>'
-    + `<circle cx="100" cy="102" r="92" fill="${deep}" stroke="#1C1233" stroke-width="5"/>`
-    + `<circle cx="100" cy="91" r="90" fill="url(#top${square})" stroke="${deep}" stroke-width="3"/>`
-    + `<circle cx="100" cy="91" r="67" fill="${deep}" opacity=".5"/><circle cx="100" cy="95" r="62" fill="${mid}"/>`
-    + knob(16, '#000', 'opacity=".25"') + knob(10, deep) + knob(0, `url(#knob${square})`, `stroke="${deep}" stroke-width="4"`)
-    + `<path d="M28 68 Q46 24 98 12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".65"/>`
-    + `<ellipse cx="86" cy="70" rx="14" ry="8" fill="#fff" opacity=".7" transform="rotate(-30 86 70)"/>`;
+  const knob = (grow, fill, more = '') => square
+    ? `<rect x="${69 - grow}" y="${69 - grow}" width="${62 + grow * 2}" height="${62 + grow * 2}" rx="${14 + grow}" fill="${fill}" ${more}/>`
+    : `<circle cx="100" cy="100" r="${39 + grow}" fill="${fill}" ${more}/>`;
+  return '<circle cx="100" cy="100" r="99" fill="#000" opacity=".22"/>'
+    + `<circle cx="100" cy="100" r="95" fill="${deep}" stroke="#1C1233" stroke-width="3"/>`
+    + `<circle cx="100" cy="100" r="88" fill="url(#top${square})"/>`
+    + `<circle cx="100" cy="100" r="66" fill="${deep}" opacity=".5"/><circle cx="100" cy="100" r="60" fill="${mid}"/>`
+    + knob(8, '#000', 'opacity=".22"') + knob(0, `url(#knob${square})`, `stroke="${deep}" stroke-width="5"`)
+    + `<path d="M30 74 Q46 30 96 17" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".65"/>`
+    + `<ellipse cx="86" cy="83" rx="14" ry="8" fill="#fff" opacity=".7" transform="rotate(-30 86 83)"/>`;
 }
 
 const puck = () => '<circle cx="64" cy="68" r="58" fill="#07050D"/><circle cx="64" cy="59" r="58" fill="url(#disc)" stroke="#0C0914" stroke-width="4"/>'

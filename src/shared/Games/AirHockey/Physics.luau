@@ -6,7 +6,7 @@
 -- y = 1.6. A mallet's path is a list of timed points ("keys"); the puck is stepped.
 local Physics = {}
 
-Physics.HZ = 120
+Physics.HZ = 240
 Physics.WIDTH = 1
 Physics.LENGTH = 1.6
 Physics.PUCK = 0.06
@@ -14,14 +14,14 @@ Physics.MALLET = 0.09
 Physics.GOAL = 0.52 -- width of the mouth
 Physics.PUCK_SPEED = 2.2 -- slow enough to stay readable over a slow connection
 Physics.MALLET_SPEED = 3
-Physics.SEND = 0.1 -- seconds between the points a screen sends
+Physics.SEND = 1 / 15 -- seconds between the points a screen sends
 Physics.TARGET = 7 -- goals that win
 Physics.STALL = 7 -- seconds the puck may stay on one side
 
 local DT = 1 / Physics.HZ
-Physics.COUNT = 60 -- steps from over the line to the goal counting
-local SERVE = 180 -- and to the puck coming back
-local SLOW = 0.997 -- speed kept each step
+Physics.COUNT = 120 -- steps from over the line to the goal counting
+local SERVE = 360 -- and to the puck coming back
+local SLOW = 0.998498873 -- speed kept each step: 0.997 each 1/120 s
 local BOUNCE = 0.9
 local HIT = 0.85
 

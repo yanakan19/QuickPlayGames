@@ -178,6 +178,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return UDim2.fromScale(0.5 + x * UNIT / 2, 0.5 - y * UNIT / 2)
 	end
 	if pictures then
+		Pictures.new("dartShadow", {
+			Name = "Shadow",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1.18, 1.18),
+			ZIndex = 0,
+			Parent = board,
+		})
 		Pictures.new("dartBoard", { Name = "Art", Parent = board })
 	else
 		local function disc(radius: number, z: number, shade: Shade)

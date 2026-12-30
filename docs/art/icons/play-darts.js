@@ -41,7 +41,15 @@ function board() {
     const [x, y] = at(i * 18, 1.125 * R);
     s += `<text x="${x}" y="${y + 1}" font-size="40" text-anchor="middle" dominant-baseline="central" fill="#F2F3F7" style="font-family:N;font-weight:700">${n}</text>`;
   });
-  return s + circle(R, 'fill="url(#dome)"');
+  // the number ring stands proud of the beds: its shadow on them, a moulded rim
+  s += circle(R + 9, 'fill="none" stroke="#000" stroke-width="14" opacity=".35"');
+  s += circle(R + 15, 'fill="none" stroke="#55515F" stroke-width="3"') + circle(392, 'fill="none" stroke="url(#rim)" stroke-width="14"');
+  // holes from darts gone by
+  for (let i = 0; i < 90; i++) {
+    const [x, y] = at((i * 137.5) % 360, 26 + ((i * 53) % 281));
+    s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#000" opacity=".55"/><circle cx="${x}" cy="${n2(y + 1.8)}" r="1" fill="#fff" opacity=".25"/>`;
+  }
+  return s + circle(399, 'fill="url(#lamp)"') + circle(399, 'fill="url(#dome)"');
 }
 
 // A dart lying along x with its tip at 0; about 232 long.
@@ -62,6 +70,10 @@ function dart(side) {
 
 (async () => {
   const defs = noise('sisal', '.9', [0, 0, 0], 1.6, -0.62, 3) + noise('fleck', '.45', [1, 0.92, 0.7], 1.5, -0.75, 8)
+    + grad('lamp', [[0, '#FFF4D6', 0.3], [0.55, '#FFF4D6', 0.04], [1, '#FFF4D6', 0]], 'cx=".4" cy=".26" r=".66"', 'radial')
+    + grad('rim', [[0, '#C9C6D4'], [0.35, '#4A4654'], [1, '#0B0A0E']], 'x1="0" y1="0" x2="1" y2="1"')
+    + grad('halo', [[0.55, '#000', 0.6], [0.8, '#000', 0.3], [1, '#000', 0]], 'cx=".5" cy=".5" r=".5"', 'radial')
+    + grad('glow', [[0.6, '#FFDFA0', 0.3], [1, '#FFDFA0', 0]], 'cx=".5" cy=".5" r=".5"', 'radial')
     + grad('dome', [[0, '#fff', 0.1], [0.6, '#fff', 0], [1, '#000', 0.22]], 'cx=".42" cy=".36" r=".68"', 'radial')
     + grad('steel', [[0, '#F4F6FA'], [1, '#777E8C']]) + grad('brass', [[0, '#FFF0B8'], [0.45, '#C9A24A'], [1, '#6E5417']]);
   let s = cell(0, 0, 800, 800, board());
@@ -69,6 +81,8 @@ function dart(side) {
   const stuck = (side) => `<circle cx="30" cy="30" r="6" fill="#000" opacity=".45"/><g transform="translate(38 52) rotate(45) scale(.92)" opacity=".28"><path d="M0 0 H150" stroke="#000" stroke-width="12" stroke-linecap="round"/></g>`
     + `<g transform="translate(30 30) rotate(45) scale(.87)">${dart(side)}</g>`;
   s += cell(812, 0, 200, 200, stuck('b')) + cell(812, 204, 200, 200, stuck('r'));
+  // behind the board: the lamp on the wall, then the board's shadow, down and right
+  s += cell(0, 800, 224, 224, '<circle cx="112" cy="104" r="112" fill="url(#glow)"/><circle cx="116" cy="120" r="102" fill="url(#halo)"/>');
   s += cell(812, 408, 100, 300, `<g transform="translate(50 6) rotate(90) scale(1.22 1.25)">${dart('b')}</g>`);
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 } });

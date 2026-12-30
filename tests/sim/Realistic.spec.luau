@@ -1,4 +1,4 @@
--- The picture sheets of Cup Pong, 8 Ball, Mini Golf, Sea Battle and Penalty
+-- The picture sheets of Cup Pong, 8 Ball, Sea Battle and Penalty
 -- Shootout: drawn when their ids are
 -- set, frames when not, and aiming that still agrees with the rules.
 
@@ -31,7 +31,6 @@ return function(t)
 		for _, sheet in
 			{
 				"play-cup",
-				"play-golf",
 				"play-pool",
 				"play-sea",
 				"play-goal",
@@ -46,6 +45,8 @@ return function(t)
 				"play-airhockey",
 				"play-blocktower",
 				"play-road",
+				"play-snakes",
+				"play-fruit",
 			}
 		do
 			t.eq(Images.sheets[sheet], "", sheet .. " is for the owner to upload")
@@ -269,14 +270,6 @@ return function(t)
 				t.eq(s.find("Pin1"):FindFirstChild("Up"):IsA("ImageLabel"), pictures)
 				s.client:shot("real_bowling_" .. tag)
 			end)
-
-			t.test("golf " .. tag, function()
-				local s = stage(screen, "MiniGolf", pictures, theme)
-				t.eq(s.find("Turf") ~= nil, pictures)
-				t.eq(s.find("Border") ~= nil, pictures)
-				t.eq(s.pictureOf(s.find("Body")) ~= "", pictures)
-				s.client:shot("real_golf_" .. tag)
-			end)
 		end
 	end
 
@@ -392,25 +385,5 @@ return function(t)
 		local board = s.find("Board")
 		t.ok(board.AbsoluteSize.X > board.AbsoluteSize.Y, "not turned")
 		aimsTrue(s, true)
-	end)
-
-	t.test("golf courses of every shape", function()
-		local Holes
-		do
-			local s = stage(PHONE, "MiniGolf", true, "dark")
-			Holes = s.client:require(
-				s.client.ctx.globals.game:GetService("ReplicatedStorage").Shared.Games.MiniGolf.Holes
-			)
-		end
-		for id = 1, 16 do
-			local hole = Holes.get(id, false)
-			local s = stage(PHONE, "MiniGolf", true, "dark", function(state, Rules)
-				state.course = { { id = id, mirror = false } }
-				local tee = Rules.hole(state, 1).tee
-				state.ball = { { x = tee.x, y = tee.y }, { x = tee.x, y = tee.y } }
-			end)
-			t.eq(#s.all("^Turf$"), 1)
-			s.client:shot("real_hole_" .. string.gsub(hole.name, " ", ""))
-		end
 	end)
 end

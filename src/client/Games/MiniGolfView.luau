@@ -9,7 +9,6 @@ local Course = require(script.Parent.MiniGolfCourse)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
-local Pictures = require(script.Parent.Pictures)
 local Replay = require(script.Parent.Replay)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
@@ -20,9 +19,10 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Watch = require(ReplicatedStorage.Shared.Watch)
 
 local HEADER = 42
-local DEAD = 16 -- pixels of pull that still mean "never mind"
+local DEAD = 14 -- pixels of pull that still mean "never mind"
+local CURVE = 1.6 -- above 1, so that soft putts are finer to judge
+local DOTS = 7
 local TRAIL = 9
-local WOOD, MARGIN = 5, 8 -- the pictured border and the rough round it, course units
 
 type Ball = { root: Frame, body: Frame, shadow: Frame }
 
@@ -90,23 +90,15 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local count = label("Strokes", 16, 1, 1, { FontFace = Theme.Bold, Theme = { TextColor3 = "you" } })
 	local rival = label("Rival", 13, 1, 21, { Theme = { TextColor3 = "opp" }, Visible = not solo })
 
-	local pictures = Pictures.has("play-golf")
-	-- How tall the course would be without its pictured surround. Pulls are
-	-- measured against this, so a putt feels the same either way.
+	-- How tall the course itself is. Pulls are measured against this.
 	local reference = 0
 	local field = Kit.new("Frame", {
 		Name = "Course",
 		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 1,
 		Parent = root,
 	})
-	if pictures then
-		field.BackgroundTransparency = 1
-		Course.frame(field, WOOD, MARGIN)
-	else
-		Kit.new("UICorner", { CornerRadius = UDim.new(0, 8), Parent = field })
-		paint(field, "BackgroundColor3", "grass")
-		paint(Kit.new("UIStroke", { Thickness = 5, Parent = field }), "Color", "edge")
-	end
+	Course.frame(field, paint)
 	local ground = Kit.group({ Name = "Ground", ZIndex = 1, Parent = field })
 
 	local function makeBall(name: string, ghost: boolean): Ball
@@ -130,52 +122,26 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			ZIndex = z + 1,
 			Parent = group,
 		})
-		Kit.new("UIStroke", {
-			Thickness = 2,
-			Theme = { Color = if ghost then "opp" else "you" },
-			Parent = body,
-		})
-		if pictures then
-			-- theirs is coral and a little see-through, mine white
-			body.BackgroundTransparency = 1
-			shadow.BackgroundTransparency = 1
-			Pictures.new("golfShadow", {
-				Position = UDim2.fromScale(-0.05, 0),
-				Size = UDim2.fromScale(1.5, 1.5),
-				ImageTransparency = if ghost then 0.7 else 0.35,
-				ZIndex = z,
-				Parent = shadow,
-			})
-			Pictures.new(if ghost then "ballOpp" else "ball", {
-				ImageTransparency = if ghost then 0.15 else 0,
-				ZIndex = z + 2,
-				Parent = body,
-			})
-		elseif ghost then
-			-- see-through, so it is never mistaken for mine
+		if ghost then
+			-- see-through and ringed in their colour, so it is never taken for mine
 			body.BackgroundTransparency = 0.25
 			Theme.bind(body, { BackgroundColor3 = "oppSoft" })
+			Kit.new("UIStroke", { Thickness = 1.5, Theme = { Color = "opp" }, Parent = body })
 		else
 			paint(body, "BackgroundColor3", "ball")
-			Kit.new("Frame", {
-				Position = UDim2.fromScale(0.2, 0.16),
-				Size = UDim2.fromScale(0.3, 0.3),
-				BackgroundColor3 = Color3.new(1, 1, 1),
-				Corner = 1,
-				ZIndex = z + 2,
-				Parent = body,
-			})
-			local low = Kit.new("Frame", {
+			-- the faint ring that finds it on the green
+			local halo = Kit.new("Frame", {
+				Name = "Halo",
 				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.62, 0.66),
-				Size = UDim2.fromScale(0.34, 0.34),
-				BackgroundColor3 = Color3.new(),
-				BackgroundTransparency = 0.86,
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(3.6, 3.6),
+				BackgroundTransparency = 1,
 				Corner = 1,
-				ZIndex = z + 2,
-				Parent = body,
+				ZIndex = z,
+				Parent = group,
 			})
-			low.Name = "Dimple"
+			local ring = Kit.new("UIStroke", { Thickness = 1.5, Transparency = 0.6, Parent = halo })
+			paint(ring, "Color", "ball")
 		end
 		return { root = group, body = body, shadow = shadow }
 	end
@@ -195,39 +161,36 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		paint(trail[i], "BackgroundColor3", "ball")
 	end
 
-	-- Aiming: an arrow from the ball, dots beyond it, and a ring where the pull began.
-	local aim = Kit.group({ Name = "Aim", ZIndex = 40, Visible = false, Parent = field })
-	local function bar(name: string): Frame
-		return Kit.new("Frame", {
-			Name = name,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Corner = 1,
-			ZIndex = 40,
-			Theme = { BackgroundColor3 = "you" },
-			Parent = aim,
-		}, { Kit.new("UIStroke", { Thickness = 1, Theme = { Color = "card" } }) })
+	-- Aiming: a line of dots from the ball, fading and shrinking. Its length is
+	-- the power.
+	local function dotted(name: string, z: number, key: string?): (Frame, { Frame })
+		local group = Kit.group({ Name = name, ZIndex = z, Visible = false, Parent = field })
+		local dots: { Frame } = {}
+		for i = 1, DOTS do
+			local fade = (i - 1) / (DOTS - 1)
+			local size = 8 - fade * 4
+			dots[i] = Kit.new("Frame", {
+				Name = "Dot" .. i,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Size = UDim2.fromOffset(size, size),
+				BackgroundTransparency = 0.05 + fade * 0.6,
+				BorderSizePixel = 0,
+				Corner = 1,
+				ZIndex = z,
+				Parent = group,
+			})
+			if key then
+				paint(dots[i], "BackgroundColor3", key)
+			else
+				Theme.bind(dots[i], { BackgroundColor3 = "opp" })
+			end
+		end
+		return group, dots
 	end
-	local shaft, headA, headB = bar("Shaft"), bar("HeadA"), bar("HeadB")
-	local dots: { Frame } = {}
-	for i = 1, 5 do
-		dots[i] = bar("Dot" .. i)
-		dots[i].Size = UDim2.fromOffset(6 - i * 0.5, 6 - i * 0.5)
-		dots[i].BackgroundTransparency = (i - 1) * 0.16
-	end
-	local pull = bar("Pull")
-	pull.BackgroundTransparency = 0.5
-	local anchor = Kit.new("Frame", {
-		Name = "Anchor",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(DEAD * 2, DEAD * 2),
-		BackgroundTransparency = 1,
-		Corner = 1,
-		ZIndex = 40,
-		Parent = aim,
-	})
-	local rim = Kit.new("UIStroke", { Thickness = 2, Parent = anchor })
-	paint(rim, "Color", "ball")
-	local power = Kit.text("", 13, {
+	local aim, aimDots = dotted("Aim", 40, "ball")
+	-- Their aim, played back from their ball.
+	local theirAim, theirDots = dotted("TheirAim", 39)
+	local power = Kit.text("Cancel", 13, {
 		Name = "Power",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(58, 22),
@@ -238,20 +201,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Parent = aim,
 	})
 	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = power })
-
-	-- Their aim, played back from their ball: a coral arrow of the same length as mine.
-	local theirAim = Kit.group({ Name = "TheirAim", ZIndex = 39, Visible = false, Parent = field })
-	local theirBars: { Frame } = {}
-	for i, name in { "Shaft", "HeadA", "HeadB" } do
-		theirBars[i] = Kit.new("Frame", {
-			Name = name,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Corner = 1,
-			ZIndex = 39,
-			Theme = { BackgroundColor3 = "opp" },
-			Parent = theirAim,
-		}, { Kit.new("UIStroke", { Thickness = 1, Theme = { Color = "card" } }) })
-	end
 
 	local function pill(name: string, y: number, z: number): TextLabel
 		local text = Kit.text("", 16, {
@@ -551,23 +500,15 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
-	-- The arrow itself: a shaft and two strokes for the head.
-	local function arrow(parts: { Frame }, ballAt: Vector2, way: Vector2, strength: number): Vector2
+	-- Lays the dots out from the ball.
+	local function lay(dots: { Frame }, ballAt: Vector2, way: Vector2, strength: number)
 		local scale = field.AbsoluteSize.X / Holes.W
-		local tail = ballAt + way * (Physics.RADIUS * scale + 4)
-		local tip = tail + way * (18 + strength * reference * 0.2)
-		local side = Vector2.new(-way.Y, way.X)
-		local function lay(frame: Frame, from: Vector2, to: Vector2, thick: number)
-			local delta = to - from
-			local middle = (from + to) / 2
-			frame.Position = UDim2.fromOffset(middle.X, middle.Y)
-			frame.Size = UDim2.fromOffset(delta.Magnitude + thick / 2, thick)
-			frame.Rotation = math.deg(math.atan2(delta.Y, delta.X))
+		local from = ballAt + way * (Physics.RADIUS * scale + 3)
+		local length = 14 + strength * reference * 0.3
+		for i, dot in dots do
+			local point = from + way * (length * i / DOTS)
+			dot.Position = UDim2.fromOffset(point.X, point.Y)
 		end
-		lay(parts[1], tail, tip, 4 + strength * 2)
-		lay(parts[2], tip - way * 10 + side * 7, tip, 4)
-		lay(parts[3], tip - way * 10 - side * 7, tip, 4)
-		return tip
 	end
 
 	local function replay(event: Types.Event, events: { Types.Event })
@@ -589,7 +530,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				return
 			end
 			local from = Vector2.new(event.fromX, event.fromY) * (field.AbsoluteSize.X / Holes.W)
-			arrow(theirBars, from, way.Unit, s[3] / 100)
+			lay(theirDots, from, way.Unit, s[3] / 100)
 			theirAim.Visible = true
 		end)
 		if not alive or not current() then
@@ -631,14 +572,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		return mine and not rolling and not myDone and not state.over
 	end
 
-	local function line(frame: Frame, from: Vector2, to: Vector2, thick: number)
-		local delta = to - from
-		local middle = (from + to) / 2
-		frame.Position = UDim2.fromOffset(middle.X, middle.Y)
-		frame.Size = UDim2.fromOffset(delta.Magnitude + thick / 2, thick)
-		frame.Rotation = math.deg(math.atan2(delta.Y, delta.X))
-	end
-
 	-- The putt this pull means, or nil while it is too short to count.
 	local function reading(at: Vector2): (Vector2?, number)
 		local drag = at - press
@@ -646,8 +579,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if length < DEAD then
 			return nil, 0
 		end
-		local full = math.clamp(reference * 0.36, 90, 170)
-		return -drag / length, math.clamp((length - DEAD) / (full - DEAD), 0, 1)
+		local full = math.clamp(reference * 0.4, 110, 190)
+		return -drag / length, math.clamp((length - DEAD) / (full - DEAD), 0, 1) ^ CURVE
 	end
 
 	local function stopAim()
@@ -657,32 +590,24 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function moveAim(at: Vector2)
-		local origin = field.AbsolutePosition - root.AbsolutePosition
 		local scale = field.AbsoluteSize.X / Holes.W
 		local from = Vector2.new(myBall.x, myBall.y) * scale
-		local start = press - origin
-		anchor.Position = UDim2.fromOffset(start.X, start.Y)
-		line(pull, start, at - origin, 2)
+		local start = press - (field.AbsolutePosition - root.AbsolutePosition)
 		power.Position = UDim2.fromOffset(
 			math.clamp(start.X, 30, field.AbsoluteSize.X - 30),
 			math.max(12, start.Y - DEAD - 15)
 		)
 		local way, strength = reading(at)
-		for _, part in { shaft, headA, headB, pull, table.unpack(dots) } do
-			part.Visible = way ~= nil
+		for _, dot in aimDots do
+			dot.Visible = way ~= nil
 		end
+		power.Visible = way == nil
 		aim.Visible = true
 		if not way then
-			power.Text = "Cancel"
 			return
 		end
-		power.Text = math.round(strength * 100) .. "%"
 		recorder.add(os.clock(), { way.X * 1000, way.Y * 1000, strength * 100 })
-		local tip = arrow({ shaft, headA, headB }, from, way, strength)
-		for i, dot in dots do
-			local point = tip + way * (i * 11)
-			dot.Position = UDim2.fromOffset(point.X, point.Y)
-		end
+		lay(aimDots, from, way, strength)
 	end
 
 	local function release(at: Vector2)
@@ -748,15 +673,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if size.X < 1 or size.Y < 1 then
 			return
 		end
-		local width = math.floor(math.min(size.X - 16, (size.Y - HEADER - 12) * Holes.W / Holes.H))
+		-- the stone round the course, in pixels on each side
+		local across, down = Holes.W + 2 * Course.MARGIN, Holes.H + 2 * Course.MARGIN
+		local unit = math.min((size.X - 4) / across, (size.Y - HEADER - 9) / down)
+		local width = math.floor(unit * Holes.W)
 		reference = math.floor(width * Holes.H / Holes.W)
-		local rim = 0 -- the pictured surround, in pixels on each side
-		if pictures then
-			local across, down = Holes.W + 2 * MARGIN, Holes.H + 2 * MARGIN
-			local unit = math.min((size.X - 4) / across, (size.Y - HEADER - 9) / down)
-			width = math.floor(unit * Holes.W)
-			rim = math.ceil(unit * MARGIN)
-		end
+		local rim = math.ceil(unit * Course.MARGIN)
 		local height = math.floor(width * Holes.H / Holes.W)
 		local top = math.max(0, (size.Y - HEADER - 5 - height - 2 * rim) // 2)
 		-- the words get a little more room than a narrow course has

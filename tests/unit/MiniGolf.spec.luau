@@ -21,6 +21,11 @@ t.test("holes are well formed", function()
 			t.ok(not covered(hole.walls, p.x, p.y, 4), hole.name .. " tee or cup by a wall")
 			t.ok(not covered(hole.water, p.x, p.y, 4), hole.name .. " tee or cup by water")
 			t.ok(not covered(hole.sand, p.x, p.y, 0), hole.name .. " tee or cup in sand")
+			for _, tri in hole.tris do
+				local x, y, within = Physics.nearest(tri, p.x, p.y)
+				local far = math.abs(x - p.x) + math.abs(y - p.y)
+				t.ok(not within and far > 6, hole.name .. " tee or cup by a corner")
+			end
 		end
 	end
 	t.eq(Holes.course(5), Holes.course(5))
@@ -64,6 +69,10 @@ t.test("nothing tunnels at full power", function()
 				local x, y = path[at], path[at + 1]
 				t.ok(x >= 2 and x <= 98 and y >= 2 and y <= 138, hole.name .. " left the course")
 				t.ok(not covered(hole.walls, x, y, 0), hole.name .. " inside a wall")
+				for _, tri in hole.tris do
+					local _, _, within = Physics.nearest(tri, x, y)
+					t.ok(not within, hole.name .. " inside a corner")
+				end
 			end
 		end
 	end

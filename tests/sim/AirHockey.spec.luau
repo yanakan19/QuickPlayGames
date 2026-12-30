@@ -185,11 +185,11 @@ return function(t)
 					end
 				end
 				last = p
-				local flash = find("Impact")
+				local flash = puck:FindFirstChildOfClass("UIScale").Scale > 1.01
 				if flash and not lit then
 					seen.flashes += 1
 				end
-				lit = flash ~= nil
+				lit = flash
 			end)
 		end)
 		return seen
@@ -254,7 +254,8 @@ return function(t)
 				t.ok(seen.worst <= GLIDE, tag .. "jumped at " .. seen.worst)
 				t.ok(seen.inside <= 0.012, tag .. "inside a mallet by " .. seen.inside)
 				t.ok(seen.flashes >= 1, tag .. "no flash")
-				t.ok(not s.find("Impact"), tag .. "the flash stayed")
+				t.ok(s.find("Puck"):FindFirstChildOfClass("UIScale").Scale == 1, tag .. "the flash stayed")
+				t.ok(not s.find("Impact"), tag .. "a mark is left")
 				-- and it ends where the server says it is
 				local board = s.find("Table")
 				local head = s.client

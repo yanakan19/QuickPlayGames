@@ -278,7 +278,7 @@ local games: { Types.GameInfo } = {
 		best = "low",
 		unit = "strokes",
 		howTo = {
-			"Pull back from the ball and let go to putt.",
+			"Drag back and let go to putt. The dots show your aim and power.",
 			"You both play the same three holes at once.",
 			"Fewest strokes wins.",
 		},
@@ -663,7 +663,7 @@ local games: { Types.GameInfo } = {
 		id = "CrazyEights",
 		name = "Crazy Eights",
 		category = "cards",
-		blurb = "Shed your cards first",
+		blurb = "Shed Your Cards First",
 		howTo = {
 			"Play a card with the same shape or number as the top one.",
 			"An 8 goes on anything and picks the next shape.",
@@ -675,7 +675,7 @@ local games: { Types.GameInfo } = {
 		id = "SnakesAndLadders",
 		name = "Snakes and Ladders",
 		category = "cards",
-		blurb = "Climb up, slide down",
+		blurb = "Climb Up, Slide Down",
 		howTo = {
 			"Roll the die and move. A six rolls again.",
 			"Ladders take you up, snakes take you down.",
@@ -689,7 +689,7 @@ local games: { Types.GameInfo } = {
 		unit = "points",
 		name = "Stop the Clock",
 		category = "action",
-		blurb = "Count it in your head",
+		blurb = "Count It in Your Head",
 		howTo = {
 			"The clock shows for two seconds, then hides.",
 			"Press Stop as close to the target as you can.",
@@ -700,7 +700,7 @@ local games: { Types.GameInfo } = {
 		id = "Hangman",
 		name = "Hangman",
 		category = "words",
-		blurb = "Guess it, save the petals",
+		blurb = "Guess It, Save the Petals",
 		howTo = {
 			"You both guess the same hidden word.",
 			"Each wrong letter drops one of six petals.",
@@ -711,7 +711,7 @@ local games: { Types.GameInfo } = {
 		id = "WordChain",
 		name = "Word Chain",
 		category = "words",
-		blurb = "Last letter starts the next",
+		blurb = "Last Letter Starts the Next",
 		howTo = {
 			"Make a word starting with the last letter of theirs.",
 			"No word twice. Words get longer as you go.",
@@ -725,7 +725,7 @@ local games: { Types.GameInfo } = {
 		unit = "bricks",
 		name = "Brick Breaker Race",
 		category = "action",
-		blurb = "Clear your wall first",
+		blurb = "Clear Your Wall First",
 		howTo = {
 			"Drag to move the paddle under the ball.",
 			"You both have the same wall of bricks.",
@@ -739,7 +739,7 @@ local games: { Types.GameInfo } = {
 		unit = "rows",
 		name = "Lane Dodger",
 		category = "action",
-		blurb = "Dodge and go further",
+		blurb = "Dodge and Go Further",
 		howTo = {
 			"Swipe or tap to change lane (or arrows, or A and D).",
 			"Keep clear of the barriers. One crash ends it.",
@@ -747,11 +747,26 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "BumbleDash",
+		name = "Bumble Dash",
+		category = "action",
+		blurb = "Flap Through the Gaps",
+		solo = true,
+		daily = true,
+		best = "high",
+		unit = "gaps",
+		howTo = {
+			"Tap, click or press Space to beat your wings.",
+			"Fly between the hives and the brick stacks.",
+			"One bump ends it. Furthest wins.",
+		},
+	},
+	{
 		id = "FruitSlicer",
 		practice = true,
 		name = "Fruit Slicer",
 		category = "action",
-		blurb = "Swipe fruit, not bombs",
+		blurb = "Swipe Fruit, Not Bombs",
 		howTo = {
 			"Hold and swipe across fruit to slice it.",
 			"Cutting a bomb costs three points.",
@@ -759,10 +774,21 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "Ludo",
+		name = "Ludo",
+		category = "cards",
+		blurb = "Race Your Four Home",
+		howTo = {
+			"Roll a six to bring a token out, and roll again.",
+			"Tap a ringed token to move it. Land on theirs to send it home.",
+			"Stars are safe. First with all four home wins.",
+		},
+	},
+	{
 		id = "GoFish",
 		name = "Go Fish",
 		category = "cards",
-		blurb = "Ask, fish, make sets",
+		blurb = "Ask, Fish, Make Sets",
 		howTo = {
 			"Tap one of your cards to ask for that number.",
 			"Get some and ask again. If not, you go fishing.",

@@ -2,6 +2,15 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.9: Fresh Looks
+
+30 December 2026
+
+- New: Ludo and Bumble Dash
+- New looks for Mini Golf, Darts, Bowling and more
+- Rematch, Practice and easier game categories
+- New sounds, and smoother Air Hockey
+
 ## 1.8: Game On
 
 29 December 2026

@@ -5,10 +5,10 @@ Quick Play Games: simple 1v1 minigames. Pick a game, pick an opponent, play!
 🆕 VERSION {version}: {title}
 {notes}
 
-🎮 61 GAMES SO FAR
-♟️ Board and Cards: Chess, Four in a Row, Dots & Boxes, Sea Battle, Go Fish, 21 and more
+🎮 64 GAMES SO FAR
+♟️ Board and Cards: Chess, Four in a Row, Dots & Boxes, Sea Battle, Ludo, 21 and more
 🎯 Sports and Aim: 8 Ball Pool, Mini Golf, Bowling, Basketball, Cup Pong, Darts, Archery and more
-⚡ Action: Reaction Duel, Lane Dodger, Fruit Slicer, Stack Up and more
+⚡ Action: Reaction Duel, Bumble Dash, Lane Dodger, Fruit Slicer and more
 🧠 Words, Quiz and Puzzles: Word Hunt, Hangman, Flags, Capitals, Sudoku, 2048 and more
 
 ✨ SIMPLE BY DESIGN

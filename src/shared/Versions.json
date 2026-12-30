@@ -1,5 +1,16 @@
 [
 	{
+		"version": "1.9",
+		"date": "30 December 2026",
+		"title": "Fresh Looks",
+		"notes": [
+			"New: Ludo and Bumble Dash",
+			"New looks for Mini Golf, Darts, Bowling and more",
+			"Rematch, Practice and easier game categories",
+			"New sounds, and smoother Air Hockey"
+		]
+	},
+	{
 		"version": "1.8",
 		"date": "29 December 2026",
 		"title": "Game On",

@@ -53,6 +53,22 @@ function lane() {
     const [a, b] = at(x, 360 + row * 10.392);
     s += `<ellipse cx="${a}" cy="${b}" rx="11" ry="6" fill="#5A2E0C" opacity=".35"/>`;
   });
+  // the gutters are round troughs, the lane stands a lip above them
+  [-1, 1].forEach((side) => {
+    s += poly(strip(side * 21.3, side * 22.6), '#000', 'opacity=".45"') + poly(strip(side * 25.6, side * 26.6), '#fff', 'opacity=".1"');
+    s += `<path d="M${at(side * 21.2, NEAR)} L${at(side * 21.2, DECK)} L${at(side * 21.2, FAR)}" fill="none" stroke="#FFE3AE" stroke-width="2" opacity=".8"/>`;
+    // lamps along the side boards
+    [20, 90, 170, 260, 350].forEach((y) => {
+      const [a, b] = at(side * 27.8, y), r = 7 * narrow(y);
+      s += `<circle cx="${a}" cy="${b}" r="${n2(r * 2.2)}" fill="#B99CFF" opacity=".25"/><circle cx="${a}" cy="${b}" r="${n2(r * 0.8)}" fill="#F1E8FF"/>`;
+    });
+  });
+  // the hood's light on the oiled boards, and pools from the lamps overhead
+  s += poly(strip(-LANE, LANE, 300, FAR), 'url(#glare)');
+  [[60, 18, 70], [190, 17, 60], [355, 19, 40]].forEach(([y, rx, ry]) => {
+    const [a, b] = at(0, y), [c] = at(rx, y), [, d] = at(0, y + ry);
+    s += `<ellipse cx="${a}" cy="${b}" rx="${n2(c - a)}" ry="${n2(Math.abs(b - d))}" fill="url(#pool)"/>`;
+  });
   return s;
 }
 
@@ -65,11 +81,15 @@ const pin = () => `<path d="${PIN}" fill="url(#ivory)" stroke="#3A2E2A" stroke-w
 const ball = () => `<circle cx="100" cy="100" r="96" fill="url(#ball)" stroke="#0E2A5C" stroke-width="5"/>`
   + `<circle cx="100" cy="100" r="92" fill="#000" filter="url(#swirl)" opacity=".35"/>`
   + [[84, 58], [122, 62], [104, 104]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="12" fill="#081430"/><path d="M${x - 11} ${y + 5} Q${x} ${y + 17} ${x + 11} ${y + 5}" fill="none" stroke="#9CC4FF" stroke-width="2.5" opacity=".7"/>`).join('')
+  + `<circle cx="100" cy="100" r="92" fill="url(#under)"/>`
   + `<ellipse cx="58" cy="58" rx="26" ry="17" fill="#fff" opacity=".55" transform="rotate(-42 58 58)"/>`;
 
 (async () => {
   const defs = grad('maple', [[0, '#B9792F'], [0.3, '#D89A4B'], [1, '#EDBA6B']])
     + noise('grain', '.35 .006', [0.3, 0.14, 0], 2.4, -0.95, 4) + noise('swirl', '.025', [0.75, 0.9, 1], 3, -1.3, 7)
+    + grad('glare', [[0, '#FFF6E0', 0.45], [1, '#FFF6E0', 0]])
+    + grad('pool', [[0, '#FFF2CF', 0.3], [1, '#FFF2CF', 0]], 'cx=".5" cy=".5" r=".5"', 'radial')
+    + grad('under', [[0.55, '#000', 0], [1, '#000', 0.45]], 'cx=".4" cy=".34" r=".72"', 'radial')
     + grad('ivory', [[0, '#FFFFFF'], [1, '#EDE6D6']])
     + grad('side', [[0, '#000', 0.16], [0.3, '#000', 0], [0.6, '#000', 0], [1, '#000', 0.3]], 'x1="0" y1="0" x2="1" y2="0"')
     + grad('ball', [[0, '#7FB4FF'], [0.45, '#2F7BEF'], [1, '#123F8C']], 'cx=".38" cy=".32" r=".75"', 'radial');

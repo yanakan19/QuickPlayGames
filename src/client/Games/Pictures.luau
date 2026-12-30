@@ -26,23 +26,6 @@ local pieces: { [string]: Piece } = {
 	cupShadow = piece("cup", 848, 140, 110, 110),
 	ring = piece("cup", 610, 780, 180, 104),
 
-	turf = piece("golf", 0, 0, 420, 588),
-	rough = piece("golf", 428, 0, 300, 420),
-	plankH = piece("golf", 0, 600, 1024, 40),
-	moverH = piece("golf", 0, 648, 1024, 40),
-	plankV = piece("golf", 736, 0, 40, 590),
-	moverV = piece("golf", 784, 0, 40, 590),
-	sand = piece("golf", 0, 700, 300, 240),
-	water = piece("golf", 310, 700, 300, 240),
-	chevron = piece("golf", 620, 700, 64, 64),
-	bumper = piece("golf", 694, 700, 128, 128),
-	hole = piece("golf", 832, 700, 128, 96),
-	flag = piece("golf", 840, 4, 150, 240),
-	ball = piece("golf", 620, 846, 96, 96),
-	ballOpp = piece("golf", 724, 840, 96, 96),
-	golfShadow = piece("golf", 832, 810, 128, 128),
-	screw = piece("golf", 700, 946, 32, 32),
-
 	goal = piece("goal", 0, 0, 990, 420),
 	goalTurf = piece("goal", 0, 424, 440, 600),
 	football = piece("goal", 460, 430, 128, 128),
@@ -79,6 +62,7 @@ pieces.laneArt = piece("bowling", 0, 0, 600, 960)
 pieces.pin = piece("bowling", 620, 0, 120, 270)
 pieces.pinDown = piece("bowling", 620, 290, 264, 120)
 pieces.bowlingBall = piece("bowling", 620, 430, 200, 200)
+pieces.dartShadow = piece("darts", 0, 800, 224, 224)
 pieces.dartBoard = piece("darts", 0, 0, 800, 800)
 pieces.dartYou = piece("darts", 812, 0, 200, 200)
 pieces.dartOpp = piece("darts", 812, 204, 200, 200)
@@ -119,6 +103,18 @@ pieces.roadBarrier = piece("road", 0, 460, 320, 150)
 pieces.roadCones = piece("road", 340, 460, 320, 150)
 pieces.roadWorks = piece("road", 680, 460, 320, 150)
 pieces.roadBush = piece("road", 0, 630, 160, 160)
+-- Fruit Slicer: twelve fruit, the twelve cut open, a bomb (play-fruit.js)
+for n = 0, 24 do
+	local name = if n < 12 then "fruit" .. (n + 1) elseif n < 24 then "half" .. (n - 11) else "fruitBomb"
+	pieces[name] = piece("fruit", (n % 6) * 170, (n // 6) * 170, 170, 170)
+end
+-- Snakes and Ladders: the painted board, the two tokens and the die (play-snakes.js)
+pieces.snakeBoard = piece("snakes", 0, 0, 880, 880)
+pieces.snakeTokenYou = piece("snakes", 900, 0, 120, 120)
+pieces.snakeTokenOpp = piece("snakes", 900, 124, 120, 120)
+for n = 1, 6 do
+	pieces["die" .. n] = piece("snakes", 900, 260 + (n - 1) * 124, 120, 120)
+end
 -- Mancala's own two sheets (make-mancala.js)
 local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
 	return { sheet = "mancala-" .. sheet, x = x, y = y, w = w, h = h }

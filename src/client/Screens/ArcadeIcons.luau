@@ -26,6 +26,24 @@ return function(drawings: any, box: any, dot: any, ring: any, letter: any)
 		box(root, 50, 66, 15, 8, "card", 0.2)
 	end
 
+	function drawings.BumbleDash(root)
+		box(root, 50, 50, 96, 96, "well", 0.14)
+		box(root, 76, 18, 22, 32, "accent", 0.2)
+		box(root, 76, 84, 22, 28, "opp", 0.2)
+		dot(root, 34, 52, 34, "accent")
+		box(root, 30, 34, 22, 14, "card", 0.5)
+		dot(root, 41, 48, 8, "text")
+	end
+
+	function drawings.Ludo(root)
+		box(root, 50, 50, 96, 96, "card", 0.14)
+		box(root, 24, 76, 36, 36, "you", 0.2)
+		box(root, 76, 24, 36, 36, "opp", 0.2)
+		box(root, 24, 24, 36, 36, "accent", 0.2)
+		box(root, 76, 76, 36, 36, "good", 0.2)
+		dot(root, 50, 50, 24, "text")
+	end
+
 	function drawings.FruitSlicer(root)
 		dot(root, 33, 44, 46, "near")
 		dot(root, 33, 44, 30, "accent")
