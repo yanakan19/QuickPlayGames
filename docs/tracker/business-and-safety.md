@@ -1,0 +1,43 @@
+# Business and safety (SAFE)
+
+Money plan, age rating, names and rules of Roblox. No amounts or account details belong here.
+
+### SAFE-001 · Money plan · Done
+- Asked: 25 Dec 13:52 and 21:55.
+- Did: Written: looks only, no pay to win, no random items. The DevEx question was asked too; no written answer was found in the chat text.
+- Version: none. Refs: `docs/MONEY-PLAN.md`
+
+### SAFE-002 · Shop, perks and paid reset · Partly
+- Asked: 25 Dec 13:43 and 13:52. A paid way to reset progress, and perks.
+- Did: Built and hidden. It appears once the owner makes the passes in Roblox and their IDs go into `Shop.luau`. All are 0 today. The age questionnaire must be redone then.
+- Version: 1.4. Refs: 199ea71, `src/shared/Shop.luau`
+
+### SAFE-003 · Open the game to under-16s · Partly
+- Asked: 25 Dec 13:54 and 21:55.
+- Did: Word lists cleaned, plan and questionnaire answers written. The steps in Roblox are the owner's; on 25 Dec 22:42 they said it was in progress. Open choices are 21 Race (looks like a card gambling game) and the party cups (they chose to keep them, ART-005).
+- Version: 1.4. Refs: fce2a91, `docs/AGE-REVIEW.md`
+
+### SAFE-004 · Description says simple, minimal and light · Done
+- Asked: 25 Dec 06:47.
+- Did: Done, and kept in every version of the store text.
+- Version: all. Refs: `docs/store-description.txt`
+
+### SAFE-005 · Name: Quick Play Games · Done
+- Asked: 25 Dec 06:45 (Pocket Duels), then 21:46 and 22:26 (new name). Kept on 26 Dec 00:38.
+- Did: Pocket Duels is the old name and must not be used.
+- Version: 1.3. Refs: 536c69a
+
+### SAFE-006 · Blocked words in word games · Done
+- Asked: 26 Dec 04:27 (point 10). A word was refused.
+- Did: Rude words are blocked on purpose and stay blocked, for the age rating.
+- Version: 1.4. Refs: fce2a91
+
+### SAFE-007 · How to promote the game · Done
+- Asked: 25 Dec 21:47 and 21:55.
+- Did: Researched: free steps first, paid adverts only once players come back. Findings feed the social plan.
+- Version: none. Refs: `docs/SOCIAL-PLAN.md`, `docs/LAUNCH-PLAN.md`
+
+### SAFE-008 · Our own names and art only · Done
+- Asked: Not asked. Set by the chat on 25 Dec; the owner has not objected.
+- Did: Lasting rule. Reference pictures guide layout and feel; nothing is copied, and no brand names appear in the game or posts.
+- Version: all. Refs: `docs/FIX-PLAN.md`
