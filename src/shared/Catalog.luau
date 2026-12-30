@@ -375,7 +375,7 @@ local games: { Types.GameInfo } = {
 		category = "arcade",
 		blurb = "Slide Onto the Big Numbers",
 		howTo = {
-			"Tap where your puck should stop, then Launch.",
+			"Drag an arrow to where your puck should stop, then Launch.",
 			"After eight pucks, each scores the number it is on.",
 			"Knock theirs off. First to the target wins.",
 		},
@@ -729,7 +729,7 @@ local games: { Types.GameInfo } = {
 		category = "arcade",
 		blurb = "Dodge and go further",
 		howTo = {
-			"Tap left or right to change lane.",
+			"Swipe or tap to change lane (or arrows, or A and D).",
 			"Keep clear of the barriers. One crash ends it.",
 			"You both face the same road. Furthest wins.",
 		},
@@ -740,7 +740,7 @@ local games: { Types.GameInfo } = {
 		category = "arcade",
 		blurb = "Swipe fruit, not bombs",
 		howTo = {
-			"Swipe across fruit to slice it.",
+			"Hold and swipe across fruit to slice it.",
 			"Cutting a bomb costs three points.",
 			"Most points when the time is up wins.",
 		},

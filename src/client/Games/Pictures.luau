@@ -50,11 +50,11 @@ local pieces: { [string]: Piece } = {
 	keeperYou = piece("goal", 600, 430, 180, 250),
 	keeperOpp = piece("goal", 800, 430, 180, 250),
 }
-pieces.shuffleBoard = piece("shuffle", 0, 0, 600, 600) -- play-shuffle.js
-pieces.shuffleWedge = piece("shuffle", 612, 0, 240, 240)
-pieces.shufflePuckYou = piece("shuffle", 612, 260, 160, 160)
-pieces.shufflePuckOpp = piece("shuffle", 788, 260, 160, 160)
-pieces.shuffleShadow = piece("shuffle", 612, 430, 160, 160)
+pieces.shuffleBoard = piece("shuffle", 0, 0, 624, 624) -- play-shuffle.js
+pieces.shuffleWedge = piece("shuffle", 640, 0, 240, 240)
+pieces.shufflePuckYou = piece("shuffle", 640, 260, 160, 160)
+pieces.shufflePuckOpp = piece("shuffle", 816, 260, 160, 160)
+pieces.shuffleShadow = piece("shuffle", 640, 430, 160, 160)
 pieces.archeryField = piece("archery", 0, 0, 560, 700) -- play-archery.js
 pieces.archeryTarget = piece("archery", 572, 0, 440, 520)
 pieces.archeryBow = piece("archery", 0, 712, 700, 200)
@@ -110,6 +110,15 @@ for n, side in { "You", "Opp" } do
 	boat("SubmarineSunk", 368, 2, 3)
 	boat("PatrolSunk", 736, 2, 2)
 end
+-- Lane Dodger (play-road.js)
+pieces.roadCarYou = piece("road", 0, 0, 240, 440)
+pieces.roadCarOpp = piece("road", 260, 0, 240, 440)
+pieces.roadParkedA = piece("road", 520, 0, 240, 440)
+pieces.roadParkedB = piece("road", 780, 0, 240, 440)
+pieces.roadBarrier = piece("road", 0, 460, 320, 150)
+pieces.roadCones = piece("road", 340, 460, 320, 150)
+pieces.roadWorks = piece("road", 680, 460, 320, 150)
+pieces.roadBush = piece("road", 0, 630, 160, 160)
 -- Mancala's own two sheets (make-mancala.js)
 local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
 	return { sheet = "mancala-" .. sheet, x = x, y = y, w = w, h = h }

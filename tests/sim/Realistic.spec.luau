@@ -45,6 +45,7 @@ return function(t)
 				"play-knockout",
 				"play-airhockey",
 				"play-blocktower",
+				"play-road",
 			}
 		do
 			t.eq(Images.sheets[sheet], "", sheet .. " is for the owner to upload")

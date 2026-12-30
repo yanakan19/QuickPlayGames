@@ -43,7 +43,7 @@ function Rules.items(seed: number): { Item }
 	local list: { Item } = {}
 	local t = 0.4
 	while t < Rules.duration - 1.5 do
-		local many = rng:int(1, if t < 12 then 2 else 3)
+		local many = rng:int(2, if t < 12 then 2 else 3)
 		local bombs = 0
 		for n = 1, many do
 			local vy = math.sqrt(2 * Rules.G * (START - rng:range(18, 62)))
@@ -61,7 +61,7 @@ function Rules.items(seed: number): { Item }
 				kind = rng:int(1, Rules.KINDS),
 			})
 		end
-		t += math.max(0.9, 1.5 - t * 0.014)
+		t += math.max(0.85, 1.3 - t * 0.012)
 	end
 	lists[seed] = list
 	return list

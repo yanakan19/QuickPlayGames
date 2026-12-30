@@ -116,6 +116,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local token: Theme.Token = if mine then "you" else "opp"
 		local body = dot(name, Physics.MALLET, token, board, 4)
 		Kit.new("UIStroke", { Thickness = 3, Theme = { Color = "edge" }, Parent = body })
+		Kit.new("UIGradient", {
+			Rotation = 70,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(150, 150, 165)),
+			Parent = body,
+		})
 		-- a round handle; with colour-blind symbols, theirs is square
 		local round = mine or ctx.colourBlind ~= true
 		local knob = Kit.new("Frame", {
@@ -136,6 +141,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Pictures.new("airTable", { ZIndex = 1, Parent = board })
 	else
 		Kit.new("UICorner", { CornerRadius = UDim.new(0, 18), Parent = board })
+		-- lit from the middle, the ends falling into shade
+		local shade, lit = Color3.fromRGB(214, 214, 226), Color3.new(1, 1, 1)
+		Kit.new("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, shade),
+				ColorSequenceKeypoint.new(0.45, lit),
+				ColorSequenceKeypoint.new(1, shade),
+			}),
+			Parent = board,
+		})
 		Kit.new("UIStroke", { Thickness = RAIL, Theme = { Color = "line" }, Parent = board })
 		bar("Middle", UDim2.fromScale(0.5, 0.5), UDim2.new(1, 0, 0, 3), "line", 1)
 		local ring = dot("Circle", 0.17, "card", board, 2)

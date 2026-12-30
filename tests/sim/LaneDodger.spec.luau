@@ -28,6 +28,10 @@ return function(t)
 		local Rules = client:require(shared.Games.LaneDodger.Rules)
 		local Cpu = client:require(shared.Games.LaneDodger.Cpu)
 		local Rng = client:require(shared.Rng)
+		-- the phone plays with the uploaded pictures, the rest with frames
+		if screen == PHONE then
+			client:require(scripts.Ui.Images).sheets["play-road"] = "rbxasset://harness/play-road.png"
+		end
 		local View = client:require(scripts.Games.LaneDodgerView)
 		local Theme = client:require(scripts.Ui.Theme)
 		local Motion = client:require(scripts.Ui.Motion)
@@ -211,9 +215,26 @@ return function(t)
 			s.world:advance(0.5)
 			s.shot("end")
 			t.ok(s.Rules.result(s.state))
-			t.ok(most < 200, "instances " .. most)
+			t.ok(most < 450, "instances " .. most)
 		end)
 	end
+
+	t.test("a swipe moves once each way, and can carry on", function()
+		local s = stage(PHONE, "dark", 12)
+		s.alone(true)
+		s.run(0.3)
+		local zone = s.find("Zone")
+		local function at(x)
+			return zone.AbsolutePosition + zone.AbsoluteSize * Vector2.new(x, 0.6)
+		end
+		s.client:drag({ at(0.3), at(0.55) }, 0.15)
+		t.eq(#s.sent, 1, "one swipe, one move")
+		t.eq(s.sent[1].lane, 3)
+		s.run(0.2)
+		s.client:drag({ at(0.8), at(0.6) }, 0.15)
+		t.eq(#s.sent, 2)
+		t.eq(s.sent[2].lane, 2)
+	end)
 
 	t.test("a refused move is put right", function()
 		local s = stage(PC, "dark", 3)

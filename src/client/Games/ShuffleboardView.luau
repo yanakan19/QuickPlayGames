@@ -1,9 +1,9 @@
 --!strict
--- Shuffleboard from above, your end at the bottom. Tap or drag on the board to
--- mark where your puck should stop, then press Launch: the throw that would rest
--- there with nothing in the way is worked out for you, and whatever is in the way
--- is hit. Drag along your line, or tap it, to move where you throw from. A throw
--- is replayed with the same Physics the server runs.
+-- Shuffleboard from above, your end at the bottom. Drag an arrow out from your
+-- puck to where it should stop (or tap the spot), then press Launch: the throw that
+-- would rest at the arrow's tip with nothing in the way is worked out for you, and
+-- whatever is in the way is hit. Drag along your line, or tap it, to move where you
+-- throw from. A throw is replayed with the same Physics the server runs.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -28,6 +28,8 @@ local STRIP = 52 -- a press lower than this may slide the puck along the line
 local BLUE = Color3.fromHex("5681BA")
 local GREEN = Color3.fromHex("5EB865")
 local WHITE = Color3.fromHex("F4F6FA")
+local WOOD = Color3.fromHex("8E5328")
+local DARK = Color3.fromHex("1D1928")
 
 -- Where the six numbers are written: distance from the middle by ring.
 local LABEL_AT = { 42.5, 27.5, 12.5 }
@@ -89,13 +91,23 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Name = "Board",
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = at(0, 0),
-			Size = span(100, 100),
+			Size = span(104, 104),
 			ZIndex = 2,
 			Parent = field,
 		})
 	else
+		-- the wooden edge, then felt lit from the top left
+		local edge = box("Edge", 0, 0, 104, 104, 1)
+		edge.BackgroundColor3 = WOOD
+		Kit.new("UICorner", { CornerRadius = UDim.new(0.025, 0), Parent = edge })
+		Kit.new("UIStroke", { Thickness = 1.5, Color = DARK, Parent = edge })
 		local board = box("Board", 0, 0, 100, 100, 2)
-		board.BackgroundColor3 = BLUE
+		board.BackgroundColor3 = Color3.new(1, 1, 1)
+		Kit.new("UIGradient", {
+			Rotation = 60,
+			Color = ColorSequence.new(Color3.fromHex("6C9BD6"), BLUE:Lerp(DARK, 0.25)),
+			Parent = board,
+		})
 	end
 	-- The green wedges, shown on whichever inner pair is the 10.
 	local wedges: { GuiObject } = {}
@@ -158,9 +170,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				TextTruncate = Enum.TextTruncate.None,
 				FontFace = Theme.Title,
 				TextColor3 = WHITE,
+				Theme = {},
 				ZIndex = 5,
 				Parent = field,
 			})
+			Kit.new("UIStroke", { Thickness = 1.5, Color = DARK, Transparency = 0.35, Parent = label })
 			table.insert(numbers, label)
 			table.insert(numberZone, (ring - 1) * 2 + (if i % 2 == 1 then 1 else 2))
 		end
@@ -210,8 +224,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					Parent = puck,
 				})
 			end
+			local shade = disc(1.04, 8, 1)
+			shade.Position = UDim2.fromScale(0.55, 0.61)
+			shade.BackgroundColor3 = Color3.new()
+			shade.BackgroundTransparency = 0.6
 			local rim = disc(1, 9, 1)
 			rim.BackgroundColor3 = WHITE
+			Kit.new("UIGradient", {
+				Rotation = 90,
+				Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromHex("8B91A3")),
+				Parent = rim,
+			})
 			Kit.new("UIStroke", { Thickness = 1, Theme = { Color = "edge" }, Parent = rim })
 			Theme.bind(disc(0.72, 10, 1), { BackgroundColor3 = if me then "you" else "opp" })
 			if ctx.colourBlind == true then
@@ -280,23 +303,32 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- Aim ------------------------------------------------------------------
 
-	-- Where the puck is meant to stop: a ring the size of a puck and a dot in it.
-	local marker = box("Target", 0, 0, Physics.RADIUS * 2.4, Physics.RADIUS * 2.4, 12)
-	marker.BackgroundTransparency = 0.75
+	-- The aim: an arrow from the puck whose tip is where it should stop.
+	local function bar(name: string, z: number, parent: Instance): (Frame, UIStroke)
+		local made = Kit.new("Frame", {
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Corner = 1,
+			ZIndex = z,
+			Theme = { BackgroundColor3 = "accent" },
+			Parent = parent,
+		})
+		return made, Kit.new("UIStroke", { Thickness = 1.5, Color = DARK, Parent = made })
+	end
+	local shaft = bar("Arrow", 12, field)
+	shaft.Visible = false
+	-- the head turns with the arrow; its two barbs meet at its middle, the tip
+	local marker =
+		Kit.group({ Name = "Target", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 13, Parent = field })
+	marker.Size = span(Physics.RADIUS * 2, Physics.RADIUS * 2)
 	marker.Visible = false
-	Kit.new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = marker })
-	Theme.bind(marker, { BackgroundColor3 = "accent" })
-	local ring = Kit.new("UIStroke", { Thickness = 3, Theme = { Color = "accent" }, Parent = marker })
-	local dot = Kit.new("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromScale(0.28, 0.28),
-		BackgroundColor3 = WHITE,
-		Corner = 1,
-		ZIndex = 13,
-		Parent = marker,
-	})
-	Kit.new("UIStroke", { Thickness = 1.5, Theme = { Color = "edge" }, Parent = dot })
+	for way = -1, 1, 2 do
+		local barb = bar("Barb", 13, marker)
+		local lean = math.rad(38) * way
+		barb.Position = UDim2.fromScale(0.5 - 0.3 * math.cos(lean), 0.5 - 0.3 * math.sin(lean))
+		barb.Size = UDim2.fromScale(0.72, 0.19)
+		barb.Rotation = 38 * way
+	end
 	local target: Vector2? = nil -- ours, as we see the board
 
 	-- Words ----------------------------------------------------------------
@@ -375,8 +407,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			text = notice
 		elseif canThrow() and not thrownHere then
 			text = if target
-				then "Press Launch, or move the ring"
-				else "Tap where it should stop\nSlide on the line to move"
+				then "Press Launch, or drag the arrow"
+				else "Drag an arrow to where it should stop\nSlide the puck on the line to move"
 		end
 		hint.Text = text
 		hint.Visible = text ~= ""
@@ -417,14 +449,32 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		showHint()
 	end
 
+	local aim: { number }? = nil -- the arrow drawn now: from x, y to x, y
 	local function hideAim()
-		marker.Visible = false
+		aim = nil
+		marker.Visible, shaft.Visible = false, false
 	end
 
-	local function mark(x: number, y: number)
+	local function mark(fx: number, fy: number, x: number, y: number)
+		aim = { fx, fy, x, y }
+		local dx, dy = x - fx, y - fy
+		local far = math.sqrt(dx * dx + dy * dy)
+		local ux, uy = Physics.unit(dx, dy)
+		local turn = math.deg(math.atan2(uy, ux))
 		marker.Position = at(x, y)
-		ring.Thickness = math.max(2.5, scale * 0.9)
+		marker.Rotation = turn
 		marker.Visible = true
+		-- from the puck's edge to just short of the tip
+		local long = far - Physics.RADIUS - 1
+		local middle = Physics.RADIUS + long / 2
+		shaft.Position = at(fx + ux * middle, fy + uy * middle)
+		shaft.Size = UDim2.fromOffset(math.max(0, long) * scale, math.max(3, scale * 1.6))
+		shaft.Rotation = turn
+		shaft.Visible = long > 0
+	end
+
+	local function markTarget(goalAt: Vector2)
+		mark(lineX, Physics.LINE, goalAt.X, goalAt.Y)
 	end
 
 	-- The throw from our line that comes to rest on `goalAt` if nothing is hit. A
@@ -514,7 +564,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local function show(x: number, dx: number, dy: number, strength: number)
 			place(far, x * side, -Physics.LINE * side)
 			local long = Physics.NEAR + (Physics.FAR - Physics.NEAR) * strength
-			mark(x + dx * long, -Physics.LINE + dy * long)
+			mark(x, -Physics.LINE, x + dx * long, -Physics.LINE + dy * long)
 		end
 		flying = true
 		showHint()
@@ -583,7 +633,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	})
 
 	local held: InputObject? = nil
-	local mode = "" -- "slide" along the line or "mark" the landing spot
+	local mode = "" -- "slide" along the line or "mark" the arrow's tip
 	local pressAt = Vector2.zero
 
 	local function point(input: InputObject): Vector2
@@ -605,7 +655,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local function showTarget()
 		if target then
 			solve(target)
-			mark(target.X, target.Y)
+			markTarget(target)
 		end
 		showWaiting()
 		showHint()
@@ -648,7 +698,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		held, mode = nil, ""
 	end
 
-	-- Puts the marker away, once it is thrown or no longer ours to use.
+	-- Puts the arrow away, once it is thrown or no longer ours to use.
 	local function forget()
 		drop()
 		target = nil
@@ -768,7 +818,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		drop()
 		if target then
-			mark(target.X, target.Y)
+			markTarget(target)
+		elseif aim then
+			mark(aim[1], aim[2], aim[3], aim[4])
 		end
 		showHint()
 	end

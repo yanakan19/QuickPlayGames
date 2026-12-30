@@ -15,12 +15,13 @@ local Rules = require(ReplicatedStorage.Shared.Games.FruitSlicer.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local W, H = Rules.W, Rules.H
-local TRAIL = 0.16 -- seconds a blade mark lasts
+local TRAIL = 0.22 -- seconds a blade mark lasts
+local MARKS = 40 -- enough for that long at 120 moves a second or more
 
 local View = {}
 
 type Piece = { frame: Frame, x: number, y: number, vx: number, vy: number, age: number, life: number }
-type Mark = { frame: Frame, age: number }
+type Mark = { frame: Frame, age: number, long: number }
 type Ring = { frame: Frame, stroke: UIStroke, label: TextLabel, age: number }
 
 local function copy(from: any): Rules.Player
@@ -205,7 +206,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		for _, mark in marks do
 			mark.age += dt
 			mark.frame.Visible = mark.age < TRAIL
-			mark.frame.BackgroundTransparency = math.clamp(mark.age / TRAIL, 0, 1)
+			local fade = math.clamp(mark.age / TRAIL, 0, 1)
+			mark.frame.BackgroundTransparency = fade
+			-- the trail thins towards its tail
+			mark.frame.Size = UDim2.fromOffset(mark.long, 1 + 6 * (1 - fade))
 		end
 		for _, r in rings do
 			if r.frame.Visible then
@@ -237,7 +241,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local function mark(a: Vector2, b: Vector2)
-		nextMark = nextMark % 12 + 1
+		nextMark = nextMark % MARKS + 1
 		local m = marks[nextMark]
 		if not m then
 			local frame = Kit.new("Frame", {
@@ -248,7 +252,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				Theme = { BackgroundColor3 = "text" },
 				Parent = field,
 			})
-			m = { frame = frame, age = 0 }
+			m = { frame = frame, age = 0, long = 0 }
 			marks[nextMark] = m
 		end
 		local scale = field.AbsoluteSize.X / W
@@ -256,7 +260,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		m.age = 0
 		m.frame.Visible = true
 		m.frame.Position = UDim2.fromScale((a.X + b.X) / 2 / W, (a.Y + b.Y) / 2 / H)
-		m.frame.Size = UDim2.fromOffset(d.Magnitude + 3, 4)
+		m.long = d.Magnitude + 5
+		m.frame.Size = UDim2.fromOffset(m.long, 7)
 		m.frame.Rotation = math.deg(math.atan2(d.Y, d.X))
 	end
 
@@ -301,7 +306,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		last = to
 		mark(from, to)
 		-- a fast swipe is several strokes
-		local n = math.min(4, math.ceil(d.Magnitude / (Rules.STROKE - 1)))
+		local n = math.ceil(d.Magnitude / (Rules.STROKE - 1))
 		for i = 1, n do
 			local a, b = from + d * ((i - 1) / n), from + d * (i / n)
 			if (b - a).Magnitude <= Rules.STROKE then
@@ -379,7 +384,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end,
 		setTurn = function(value: boolean)
 			mine = value
-			held, last = nil, nil
+			-- this is called after every update, so a blade held down must live through it
+			if not value then
+				held, last = nil, nil
+			end
 		end,
 		destroy = function()
 			alive = false

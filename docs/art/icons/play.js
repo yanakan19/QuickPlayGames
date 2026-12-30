@@ -212,12 +212,20 @@ function goal() {
   for (let i = 0; i <= 30; i++) { const t = i / 30; net += line(`M${45 + 900 * t} 30 L${back[0] + (back[2] - back[0]) * t} ${back[1]}`, 1.2, 0.45) + line(`M${45 + 900 * t} 405 L${back[0] + (back[2] - back[0]) * t} ${back[3]}`, 1.2, 0.3); }
   for (let i = 1; i < 12; i++) { const t = i / 12; net += line(`M45 ${30 + 375 * t} L${back[0]} ${back[1] + (back[3] - back[1]) * t}`, 1.2, 0.45) + line(`M945 ${30 + 375 * t} L${back[2]} ${back[1] + (back[3] - back[1]) * t}`, 1.2, 0.45); }
   net += line(`M${back[0]} ${back[1]} H${back[2]} V${back[3]} H${back[0]} Z`, 2.5, 0.7);
-  net += `<path d="M38 409 V23 H952 V409" fill="none" stroke="#3A3552" stroke-width="18" stroke-linejoin="round"/><path d="M38 407 V23 H952 V407" fill="none" stroke="url(#post)" stroke-width="12" stroke-linejoin="round"/>`;
+  // round posts: a shadow on the net, a dark edge, then light running down one side
+  const frame = (d, stroke, width, more = '') => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
+  net += frame('M52 409 V38 H942 V409', '#000', 14, 'opacity=".28"');
+  net += frame('M36 408 V21 H954 V408', '#2A2540', 22) + frame('M36 408 V21 H954 V408', '#B7BCC9', 17) + frame('M34 406 V19 H952', '#ECEEF4', 10) + frame('M33 404 V18 H950', '#fff', 3);
+  for (const x of [36, 954]) net += `<ellipse cx="${x + 8}" cy="410" rx="24" ry="7" fill="#000" opacity=".3"/>`;
   let s = cell(0, 0, 990, 420, net);
-  // mown grass
-  let turf = `<rect width="440" height="600" fill="#2E9B4F"/>`;
-  for (let i = 0, y = 0; y < 600; i++) { const h = 30 + i * 9; if (i % 2 === 0) turf += `<rect y="${y}" width="440" height="${h}" fill="#37AC59"/>`; y += h; }
-  turf += `<rect width="440" height="600" fill="#000" filter="url(#grass)" opacity=".45"/>`;
+  // mown grass seen from behind the kicker: bands deepen as they come near and the
+  // mower's lanes run away to the horizon, under floodlights
+  let turf = `<rect width="440" height="600" fill="url(#pitch)"/>`;
+  for (let i = -5; i <= 5; i += 2) turf += `<path d="M${220 + i * 26} 0 L${220 + (i + 1) * 26} 0 L${220 + (i + 1) * 120} 600 L${220 + i * 120} 600Z" fill="#fff" opacity=".07"/>`;
+  for (let i = 0, y = 0; y < 600; i++) { const h = 30 + i * 9; if (i % 2 === 0) turf += `<rect y="${y}" width="440" height="${h}" fill="#C8FF9E" opacity=".11"/>`; y += h; }
+  turf += `<rect width="440" height="600" fill="#000" filter="url(#grass)" opacity=".5"/><rect width="440" height="600" fill="url(#flood)"/>`;
+  defs += grad('pitch', [[0, '#1F7A3E'], [0.45, '#2F9C4C'], [1, '#2C8F45']])
+    + grad('flood', [[0, '#FFFBE0', 0.2], [0.5, '#FFFBE0', 0], [1, '#00150A', 0.45]], 'cx=".5" cy=".3" r=".8"', 'radial');
   s += cell(0, 424, 440, 600, turf);
   const patch = (x, y, r) => `<path d="${P([0, 1, 2, 3, 4].map((i) => { const a = (i * 72 - 90) * Math.PI / 180; return [x + r * Math.cos(a), y + r * Math.sin(a)]; }))}Z" fill="#2A2342"/>`;
   s += cell(460, 430, 128, 128, `<circle cx="64" cy="64" r="62" fill="url(#pball)" stroke="#2A2342" stroke-width="3"/>` + patch(64, 62, 20) + [0, 1, 2, 3, 4].map((i) => { const a = (i * 72 - 90) * Math.PI / 180; return `<path d="${P([[64 + 20 * Math.cos(a), 62 + 20 * Math.sin(a)], [64 + 44 * Math.cos(a), 62 + 44 * Math.sin(a)]])}" stroke="#8F8AA3" stroke-width="3"/>` + patch(64 + 53 * Math.cos(a), 62 + 53 * Math.sin(a), 11); }).join(''));

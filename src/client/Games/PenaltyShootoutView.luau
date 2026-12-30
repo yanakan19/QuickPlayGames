@@ -426,6 +426,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		stripes[i].Size = UDim2.fromScale(1, 0.18)
 		stripes[i].Visible = not pictures
 	end
+	if not pictures then
+		Kit.new("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.fromRGB(185, 185, 195), Color3.new(1, 1, 1)),
+			Parent = turf,
+		})
+	end
 	if pictures then
 		turf.BackgroundTransparency = 1
 		Pictures.new("goalTurf", { ZIndex = 2, Parent = turf })

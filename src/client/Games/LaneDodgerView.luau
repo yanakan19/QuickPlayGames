@@ -1,22 +1,27 @@
 --!strict
 -- Lane Dodger: one road, seen from above. Theirs is the see-through car: the same
--- blocks come down on both, so it can be drawn on the same road.
+-- obstacles come down on both, so it can be drawn on the same road.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Keys = require(script.Parent.Parent.Ui.Keys)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local RoadArt = require(script.Parent.RoadArt)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Rules = require(ReplicatedStorage.Shared.Games.LaneDodger.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local CAR_Y = 0.83 -- where the car sits, down the road
+local AHEAD = 0.04 -- obstacles are drawn this far up, so a crash meets the bonnet
+local SWIPE = 24 -- pixels sideways that make a swipe
 local SPEED = 0.42 -- road lengths a second
 local BEHIND = 0.3 -- how late theirs is shown
 local ROWS = 9 -- rows that can be on the road at once
+local EDGE = RoadArt.VERGE
 
 local View = {}
 
@@ -29,7 +34,7 @@ local function copy(from: any): Rules.Player
 end
 
 local function middle(lane: number): number
-	return (lane - 0.5) / Rules.LANES
+	return EDGE + (1 - 2 * EDGE) * (lane - 0.5) / Rules.LANES
 end
 
 function View.mount(ctx: Types.ViewContext): Types.GameView
@@ -51,81 +56,19 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Size = UDim2.fromScale(1, 1),
 		Corner = 12,
 		ClipsDescendants = true,
-		Theme = { BackgroundColor3 = "well" },
+		BackgroundColor3 = RoadArt.ASPHALT,
 		Parent = root,
 	})
 	Kit.new("UIAspectRatioConstraint", { AspectRatio = 0.75, Parent = road })
 	Kit.outline(road)
+	local scenery = RoadArt.road(road, Rules.LANES)
 
-	local dashes: { Frame } = {}
-	for i = 1, (Rules.LANES - 1) * 7 do
-		dashes[i] = Kit.new("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.new(0, 4, 0.07, 0),
-			Corner = 2,
-			Theme = { BackgroundColor3 = "line" },
-			Parent = road,
-		})
-	end
+	-- What stands in the way, built as rows come into view and used again.
+	local spare: { [number]: { GuiObject } } = {}
+	local shown: { [number]: { frame: GuiObject, kind: number } } = {} -- by row and lane
 
-	-- A barrier: dark, with two slanted stripes, so it reads without colour.
-	local blocks: { { Frame } } = {}
-	for row = 1, ROWS do
-		blocks[row] = {}
-		for lane = 1, Rules.LANES do
-			local block = Kit.new("Frame", {
-				Name = "Barrier",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Size = UDim2.fromScale(0.27, 0.06),
-				Corner = 6,
-				ZIndex = 2,
-				Visible = false,
-				Theme = { BackgroundColor3 = "ink" },
-				Parent = road,
-			})
-			for _, at in { 0.28, 0.68 } do
-				Kit.new("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(at, 0.5),
-					Size = UDim2.fromScale(0.14, 0.7),
-					Rotation = 20,
-					ZIndex = 3,
-					Theme = { BackgroundColor3 = "accent" },
-					Parent = block,
-				})
-			end
-			blocks[row][lane] = block
-		end
-	end
-
-	local function car(name: string, token: Theme.Token, fade: number, z: number): Car
-		local frame = Kit.new("Frame", {
-			Name = name,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, CAR_Y),
-			Size = UDim2.fromScale(0.19, 0.11),
-			Corner = 10,
-			ZIndex = z,
-			BackgroundTransparency = fade,
-			Theme = { BackgroundColor3 = token },
-			Parent = road,
-		})
-		for _, part in { { 0.5, 0.3, 0.7, 0.22 }, { 0.5, 0.8, 0.6, 0.14 } } do
-			Kit.new("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(part[1], part[2]),
-				Size = UDim2.fromScale(part[3], part[4]),
-				Corner = 3,
-				ZIndex = z,
-				BackgroundTransparency = fade,
-				Theme = { BackgroundColor3 = "card" },
-				Parent = frame,
-			})
-		end
-		return { frame = frame, x = 0.5 }
-	end
-	local ghost = car("TheirCar", "opp", 0.55, 4)
-	local own = car("MyCar", "you", 0, 5)
+	local ghost: Car = { frame = RoadArt.car(road, "TheirCar", "opp", 0.5, 4), x = 0.5 }
+	local own: Car = { frame = RoadArt.car(road, "MyCar", "you", 0, 5), x = 0.5 }
 
 	local note = Kit.text("", 20, {
 		Name = "Note",
@@ -133,9 +76,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Size = UDim2.fromScale(1, 0.1),
 		TextXAlignment = Enum.TextXAlignment.Center,
 		FontFace = Theme.Title,
+		TextColor3 = Color3.new(1, 1, 1),
+		Theme = {},
 		ZIndex = 8,
 		Parent = road,
 	})
+	Kit.new("UIStroke", { Thickness = 2, Color = Color3.new(), Parent = note })
 
 	local function steer(car_: Car, lane: number, dt: number)
 		local blend = if Motion.reduced() then 1 else math.min(1, dt * 20)
@@ -165,21 +111,39 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		while Rules.time(first) < travelled - 0.6 do
 			first += 1
 		end
+		local seen: { [number]: boolean } = {}
 		for row = 1, ROWS do
 			local i = first + row - 1
-			local y = CAR_Y - (Rules.time(i) - travelled) * SPEED
-			local blocked = Rules.row(seed, i)
-			for lane, block in blocks[row] do
-				block.Visible = blocked[lane] and y > -0.1 and y < 1.1
-				block.Position = UDim2.fromScale(middle(lane), y)
+			local y = CAR_Y - AHEAD - (Rules.time(i) - travelled) * SPEED
+			if y <= -0.1 or y >= 1.15 then
+				continue
+			end
+			for lane, blocked in Rules.row(seed, i) do
+				if blocked then
+					local key = i * 4 + lane
+					seen[key] = true
+					local found = shown[key]
+					if not found then
+						local kind = (seed + i * 7 + lane * 3 + i // 3) % RoadArt.KINDS + 1
+						local list = spare[kind]
+						local frame = (list and table.remove(list)) or RoadArt.obstacle(road, kind)
+						frame.Visible = true
+						found = { frame = frame, kind = kind }
+						shown[key] = found
+					end
+					found.frame.Position = UDim2.fromScale(middle(lane), y)
+				end
 			end
 		end
-		local scroll = if Motion.reduced() then 0 else (travelled * SPEED) % (1 / 6)
-		for i, dash in dashes do
-			local line = (i - 1) % (Rules.LANES - 1) + 1
-			local n = (i - 1) // (Rules.LANES - 1)
-			dash.Position = UDim2.fromScale(line / Rules.LANES, (n - 0.5) / 6 + scroll)
+		for key, found in shown do
+			if not seen[key] then
+				found.frame.Visible = false
+				shown[key] = nil
+				spare[found.kind] = spare[found.kind] or {}
+				table.insert(spare[found.kind], found.frame)
+			end
 		end
+		scenery(if Motion.reduced() then 0 else travelled * SPEED)
 
 		steer(own, Rules.laneAt(me, now), dt)
 		crashAge += dt
@@ -198,7 +162,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			then "Time!"
 			elseif me.out then "Crashed!"
 			elseif them.out then "They crashed!"
-			elseif now < 3 then "Tap left or right"
+			elseif now < 3 then (if UserInputService.TouchEnabled
+				then "Swipe or tap"
+				else "Arrow keys or A and D")
 			else ""
 		if them.out and not me.out and me.passed > them.passed then
 			note.Text = "You are further!"
@@ -229,9 +195,43 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		ZIndex = 10,
 		Parent = root,
 	})
+	-- A swipe steers the way it goes, one lane; turning back without lifting is
+	-- the next one. A press that never travels is a tap on one side.
+	local held: InputObject? = nil
+	local from, swiped = 0, 0 -- where the swipe is measured from, and the way it last went
 	maid:add(zone.InputBegan:Connect(function(input: InputObject)
 		local kind = input.UserInputType
 		if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch then
+			held, from, swiped = input, input.Position.X, 0
+		end
+	end))
+	maid:add(UserInputService.InputChanged:Connect(function(input: InputObject)
+		local current = held
+		if not current then
+			return
+		end
+		local mouse = current.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseMovement
+		if input == current or mouse then
+			local by = input.Position.X - from
+			if by * swiped > 0 then
+				from = input.Position.X
+			elseif math.abs(by) >= SWIPE then
+				from, swiped = input.Position.X, if by < 0 then -1 else 1
+				move(swiped)
+			end
+		end
+	end))
+	maid:add(UserInputService.InputEnded:Connect(function(input: InputObject)
+		local current = held
+		local mouse = current
+			and current.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseButton1
+		if not current or (input ~= current and not mouse) then
+			return
+		end
+		held = nil
+		if swiped == 0 then
 			move(if input.Position.X < zone.AbsolutePosition.X + zone.AbsoluteSize.X / 2 then -1 else 1)
 		end
 	end))

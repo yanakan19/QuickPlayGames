@@ -217,6 +217,25 @@ return function(t)
 		end)
 	end
 
+	t.test("one held blade keeps cutting for five seconds", function()
+		local s = stage(PHONE, "dark", 9)
+		s.alone(true)
+		s.run(5)
+		local field = s.find("Field")
+		local path = {}
+		for k = 0, 36 do
+			local x = if k % 2 == 0 then 0.04 else 0.96
+			local y = 0.2 + 0.5 * math.abs((k % 10) - 5) / 5
+			table.insert(path, field.AbsolutePosition + field.AbsoluteSize * Vector2.new(x, y))
+		end
+		s.client:drag(path, 5)
+		local player = s.state.players[1]
+		t.ok(#s.sent >= 4, "strokes " .. #s.sent)
+		t.ok(s.sent[#s.sent].at - s.sent[1].at > 3, "still cutting long after it began")
+		t.ok(#player.cut >= 6, "cut " .. #player.cut)
+		s.shot("held")
+	end)
+
 	t.test("a refused stroke is put right", function()
 		local s = stage(PHONE, "dark", 9, true)
 		s.refuse = true
