@@ -46,7 +46,9 @@ local PALETTE: { [string]: { [string]: Color3 } } = {
 }
 
 local WALL = 3 -- course units, how thick a wall is drawn
-local MARGIN = 9 -- how far the stone reaches beyond the course
+local MARGIN = 5 -- kept clear round the course, for its wall and shadow
+
+local DROP = 1.6 -- how far the wall's shadow falls
 
 local Course = { WALL = WALL, MARGIN = MARGIN }
 
@@ -108,33 +110,11 @@ function Course.disc(r: number, x: number, y: number, props: { [string]: any }):
 	return Kit.new("Frame", props)
 end
 
--- The stone round the course, with the outer wall and its shadow. Drawn once:
--- every hole shares it, and each hole's cuts are drawn over its wall.
-function Course.frame(field: Instance, paint: Painter)
-	local function box(
-		name: string,
-		x: number,
-		y: number,
-		w: number,
-		h: number,
-		key: string,
-		z: number
-	): Frame
-		local made = Kit.new("Frame", {
-			Name = name,
-			Position = place(x, y),
-			Size = place(w, h),
-			BorderSizePixel = 0,
-			ZIndex = z,
-			Parent = field,
-		})
-		paint(made, "BackgroundColor3", key)
-		return made
-	end
-	local w, h = Holes.W, Holes.H
-	box("Stone", -MARGIN, -MARGIN, w + 2 * MARGIN, h + 2 * MARGIN, "stone", 0)
-	box("Shadow", -WALL, -WALL + 1.6, w + 2 * WALL, h + 2 * WALL, "shade", 0)
-	box("Wall", -WALL, -WALL, w + 2 * WALL, h + 2 * WALL, "wall", 0)
+-- The stone the course lies on. The view stretches it over the whole game area.
+function Course.stone(parent: Instance, paint: Painter): Frame
+	local stone = Kit.new("Frame", { Name = "Stone", BorderSizePixel = 0, ZIndex = 0, Parent = parent })
+	paint(stone, "BackgroundColor3", "stone")
+	return stone
 end
 
 -- Half a square, cut corner to corner by a gradient, so its long side is smooth.
@@ -179,90 +159,81 @@ function Course.draw(layer: Instance, hole: Holes.Hole, paint: Painter): Drawn
 		Kit.new("UIGradient", { Rotation = TURN[t.corner], Transparency = HALF, Parent = frame })
 	end
 
-	box("Turf", 0, 0, Holes.W, Holes.H, "grass", 1)
+	-- The outline is the floor's own shape grown by a wall's width: its shadow,
+	-- then the wall in white, then the fairway over the middle.
+	for _, r in hole.floor do
+		local x, y, w, h = r.x - WALL, r.y - WALL, r.w + 2 * WALL, r.h + 2 * WALL
+		box("Shadow", x, y + DROP, w, h, "shade", 1)
+		box("Wall", x, y, w, h, "wall", 2)
+	end
+	for _, r in hole.floor do
+		box("Turf", r.x, r.y, r.w, r.h, "grass", 3)
+	end
 
 	for _, s in hole.slopes do
-		box("Slope", s.x, s.y, s.w, s.h, "slope", 2)
-		-- one small arrow in the middle of each stretch, pointing downhill
-		local count = math.max(1, math.floor(s.w / 40))
+		box("Slope", s.x, s.y, s.w, s.h, "slope", 4)
+		-- one small arrow in the middle, pointing downhill
 		local angle = math.atan2(s.dy, s.dx)
-		for i = 1, count do
-			local x, y = s.x + (i - 0.5) * s.w / count, s.y + s.h / 2
-			-- a solid triangle, laid in shrinking slices from its base to its tip
-			for n = 0, 5 do
-				local along = n * 0.8 - 2.4
-				local bar = box(
-					"Arrow",
-					x + math.cos(angle) * along,
-					y + math.sin(angle) * along,
-					0.9,
-					6 - n,
-					"arrow",
-					3
-				)
-				bar.AnchorPoint = Vector2.new(0.5, 0.5)
-				bar.Rotation = math.deg(angle)
-			end
+		local x, y = s.x + s.w / 2, s.y + s.h / 2
+		-- a solid triangle, laid in shrinking slices from its base to its tip
+		for n = 0, 5 do
+			local along = n * 0.8 - 2.4
+			local bar =
+				box("Arrow", x + math.cos(angle) * along, y + math.sin(angle) * along, 0.9, 6 - n, "arrow", 5)
+			bar.AnchorPoint = Vector2.new(0.5, 0.5)
+			bar.Rotation = math.deg(angle)
 		end
 	end
 
 	for _, r in hole.sand do
-		box("Sand", r.x, r.y, r.w, r.h, "sand", 4, 6)
+		box("Sand", r.x, r.y, r.w, r.h, "sand", 6, 6)
 	end
 	for _, r in hole.water do
-		box("Water", r.x, r.y, r.w, r.h, "water", 4, 6)
+		box("Water", r.x, r.y, r.w, r.h, "water", 6, 6)
 		local row = 0
 		for y = r.y + 5, r.y + r.h - 3, 8 do
 			row += 1
 			for x = r.x + 4 + (row % 2) * 5, r.x + r.w - 8, 15 do
-				box("Wave", x, y, 5, 0.8, "wave", 5, 2)
+				box("Wave", x, y, 5, 0.8, "wave", 7, 2)
 			end
-		end
-	end
-
-	-- The outline: each cut is wall all over, then stone a wall's width in from
-	-- wherever fairway is. All the white goes down before any stone, so two cuts
-	-- that overlap make one shape.
-	for _, c in hole.cuts do
-		local left, top = c.x <= 0, c.y <= 0
-		local right, bottom = c.x + c.w >= Holes.W, c.y + c.h >= Holes.H
-		local x0 = if left then -WALL else c.x
-		local y0 = if top then -WALL else c.y
-		local x1 = if right then Holes.W + WALL else c.x + c.w
-		local y1 = if bottom then Holes.H + WALL else c.y + c.h
-		box("Wall", x0, y0, x1 - x0, y1 - y0, "wall", 6)
-		-- its shadow falls on the fairway below it
-		if not bottom then
-			box("Shadow", c.x, c.y + c.h, c.w, 1.4, "low", 5)
-		end
-		local sx0 = if left then -MARGIN else c.x + WALL
-		local sy0 = if top then -MARGIN else c.y + WALL
-		local sx1 = if right then Holes.W + MARGIN else c.x + c.w - WALL
-		local sy1 = if bottom then Holes.H + MARGIN else c.y + c.h - WALL
-		box("Outside", sx0, sy0, sx1 - sx0, sy1 - sy0, "stone", 7)
-		-- and under the wall along its top, onto the stone
-		if not top then
-			box(
-				"Shadow",
-				math.max(sx0, -WALL),
-				sy0,
-				math.min(sx1, Holes.W + WALL) - math.max(sx0, -WALL),
-				1.6,
-				"shade",
-				8
-			)
 		end
 	end
 
 	local drawn = { bumpers = {} } :: any
 
-	for _, t in hole.tris do
-		half("CornerShadow", t, 1.4, "low", 5)
-		half("Corner", t, 0, "wall", 9)
+	-- A cut corner: white to the line the ball bounces off, then stone again a
+	-- wall's width beyond it.
+	for _, t in hole.corners do
+		local right = t.corner == 2 or t.corner == 3
+		local bottom = t.corner >= 3
+		local outer = t.s + 2 * WALL
+		local beyond = t.s + (2 - 1.414) * WALL
+		local x = if right then t.x + t.s + WALL else t.x - WALL
+		local y = if bottom then t.y + t.s + WALL else t.y - WALL
+		local function corner(name: string, leg: number, down: number, key: string, z: number)
+			local tri = { x = if right then x - leg else x, y = if bottom then y - leg else y, s = leg }
+			half(name, { x = tri.x, y = tri.y, s = leg, corner = t.corner }, down, key, z)
+		end
+		corner("Corner", outer, 0, "wall", 8)
+		if bottom then
+			-- the wall's shadow on the stone below the slant
+			corner("CornerShade", beyond + DROP, DROP, "shade", 9)
+		end
+		-- a hair past the corner, so that no seam of what is under it shows
+		local hair = 0.4
+		x += if right then hair else -hair
+		y += if bottom then hair else -hair
+		corner("Outside", beyond + 2 * hair, if bottom then DROP else 0, "stone", 10)
+	end
+
+	-- What stands free is solid white, over its own shadow on the grass.
+	for _, t in hole.wedges do
+		half("WedgeShadow", t, 1.4, "low", 7)
+		half("Wedge", t, 0, "wall", 11)
 	end
 	for _, r in hole.blocks do
-		box("BlockShadow", r.x, r.y + 1.4, r.w, r.h, "low", 5)
-		box("Block", r.x, r.y, r.w, r.h, "wall", 9)
+		box("BlockShadow", r.x, r.y + 1.4, r.w, r.h, "low", 7)
+		box("Block", r.x, r.y, r.w, r.h, "wall", 11)
 	end
 
 	local mover = hole.mover
@@ -271,14 +242,14 @@ function Course.draw(layer: Instance, hole: Holes.Hole, paint: Painter): Drawn
 		for i = 0, 14 do
 			local x = mover.x + mover.w / 2 + mover.dx * i / 14
 			local y = mover.y + mover.h / 2 + mover.dy * i / 14
-			disc(x, y, 0.8, "arrow", 6)
+			disc(x, y, 0.8, "arrow", 8)
 		end
 		-- orange, so it is never taken for a still one
 		local carriage = Kit.group({
 			Name = "Mover",
 			Position = place(mover.x, mover.y),
 			Size = place(mover.w, mover.h),
-			ZIndex = 9,
+			ZIndex = 11,
 			Parent = layer,
 		})
 		for i, key in { "low", "mover" } do
@@ -299,7 +270,7 @@ function Course.draw(layer: Instance, hole: Holes.Hole, paint: Painter): Drawn
 			b.r,
 			b.x,
 			b.y,
-			{ Name = "Bumper", BackgroundTransparency = 1, ZIndex = 9, Parent = layer }
+			{ Name = "Bumper", BackgroundTransparency = 1, ZIndex = 11, Parent = layer }
 		)
 		local function ring(scale: number, key: string, z: number, dy: number)
 			local frame = Kit.new("Frame", {
@@ -320,7 +291,7 @@ function Course.draw(layer: Instance, hole: Holes.Hole, paint: Painter): Drawn
 		drawn.bumpers[i] = group
 	end
 
-	local cup = disc(hole.cup.x, hole.cup.y, Holes.CUP, "cup", 10)
+	local cup = disc(hole.cup.x, hole.cup.y, Holes.CUP, "cup", 12)
 	cup.Name = "Cup"
 	drawn.cup = cup
 
