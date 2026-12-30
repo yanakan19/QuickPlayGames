@@ -303,7 +303,7 @@ end }
 				tap(world, a, "PlayAgain", 1)
 			else
 				show(world, a, "MathBattle")
-				t.ok(not a:find({ Name = "Easy" }), "no CPU for a game you can practise")
+				t.ok(not a:find({ Name = "Easy" }), "no CPU for a game you can practice")
 				tap(world, a, "Practice", 1)
 			end
 		end
@@ -364,7 +364,7 @@ end }
 		t.ok(not a:find({ Name = "Bests" }), a:tree())
 		tap(world, a, "ChangeOpponent", 1)
 		tap(world, a, "Practice", 1)
-		t.ok(a:find({ Name = "ToBeat" }), "practising again\n" .. a:tree())
+		t.ok(a:find({ Name = "ToBeat" }), "practicing again\n" .. a:tree())
 		finish(world, a)
 		tap(world, a, "ChangeOpponent", 1)
 		tap(world, a, "Play a friend", 2)

@@ -749,7 +749,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		press = nil
 		local point = screenPoint(input)
 		if not current.moved and canPin() and inside(point) then
-			Sound.play("tap")
+			Sound.play("tap", "plastic")
 			drop(point)
 		end
 	end))

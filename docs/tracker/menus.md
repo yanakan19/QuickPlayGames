@@ -142,10 +142,10 @@ Home, popups, end screens, settings, profile, text and layout.
 - Did: All done. "after today, and all time" was read as lines after Everyone and after All Time; the owner did not object.
 - Version: 1.8. Refs: 259fe75
 
-### MENU-029 · "Practice", never "Practise" · In progress
+### MENU-029 · "Practice", never "Practise" · Done
 - Asked: 29 Dec 01:26 for the game popup, and again 30 Dec 12:55 for all instances.
-- Did: Words players see were changed in 1.8. The rest (code, design files, video script) is being changed now.
-- Version: 1.8 and 1.9. Refs: 259fe75, sound worktree (not committed yet)
+- Did: Words players see were changed in 1.8, all code, tests and tools in 1.9. The word list keeps "practise", as players may type it.
+- Version: 1.8 and 1.9. Refs: 259fe75, cbb97af
 
 ### MENU-030 · Rematch after every match · Done
 - Asked: 30 Dec 11:14.

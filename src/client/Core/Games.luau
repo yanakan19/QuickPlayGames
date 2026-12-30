@@ -22,14 +22,14 @@ function Games.has(id: string): boolean
 		and views:FindFirstChild(id .. "View") ~= nil
 end
 
--- Played alone to practise; it has no computer opponent.
+-- Played alone to practice; it has no computer opponent.
 function Games.solo(id: string): boolean
 	local info = Catalog.byId[id]
 	return info ~= nil and info.solo == true
 end
 
 -- Can be played alone: a solo game, or one that offers both.
-function Games.practisable(id: string): boolean
+function Games.practiceable(id: string): boolean
 	local info = Catalog.byId[id]
 	return info ~= nil and (info.solo == true or info.practice == true)
 end

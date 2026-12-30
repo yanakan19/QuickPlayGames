@@ -203,7 +203,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		flags[i] = not flags[i] or nil
-		Sound.play("place")
+		Sound.play("place", "plastic")
 		paint()
 		if flags[i] then
 			Motion.pop(marks[i], 0.4, 0.2)
@@ -370,7 +370,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				pending = {}
 			elseif event.kind == "boom" and event.seat == seat then
 				pending[event.cell] = nil
-				Sound.play("bad")
+				Sound.play("bad", "explosion")
 				Motion.shake(board)
 			elseif event.kind == "open" and event.seat == seat then
 				Sound.play("good")

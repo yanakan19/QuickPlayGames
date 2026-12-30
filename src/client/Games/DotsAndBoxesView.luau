@@ -184,7 +184,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local _, _, flat = place(line)
 			stroke.Size = if flat then UDim2.fromScale(0, THICK) else UDim2.fromScale(THICK, 0)
 			Motion.to(stroke, 0.18, { Size = goal })
-			Sound.play("place")
+			Sound.play("place", "pencil")
 		end
 	end
 

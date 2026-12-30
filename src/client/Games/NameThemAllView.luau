@@ -150,7 +150,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			typed = string.sub(typed, 1, -2)
 		elseif #typed < LONGEST then
 			typed ..= key
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 		end
 		paintEntry()
 	end
@@ -355,11 +355,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				Motion.pulse(tally, 1, 1.08)
 			elseif event.kind == "already" then
 				say("Already named: " .. event.word, "quiet")
-				Sound.play("bad")
+				Sound.play("bad", "wrong")
 				Motion.shake(box)
 			elseif event.kind == "unknown" then
 				say("Not on the list: " .. string.upper(event.word), "bad")
-				Sound.play("bad")
+				Sound.play("bad", "wrong")
 				Motion.shake(box)
 			end
 		end

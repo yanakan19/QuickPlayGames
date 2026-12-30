@@ -206,7 +206,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		-- With less movement the colours change at once and the beat is kept.
 		settlesAt = os.clock() + longest
-		Sound.play("place")
+		Sound.play("place", "stone")
 	end
 
 	local function tap(cell: number)

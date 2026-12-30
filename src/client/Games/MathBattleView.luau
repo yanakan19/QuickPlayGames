@@ -308,7 +308,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 			entry = if entry == "0" then tostring(key) else entry .. key
 		end
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		showEntry()
 		if entry ~= "" and tonumber(entry) == Rules.solve(questions[shown]) then
 			submit()

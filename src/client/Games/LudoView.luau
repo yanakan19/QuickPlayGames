@@ -384,7 +384,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local who = if event.seat == me then "You roll " else them .. " rolls "
 		note.Text = who
 		Theme.bind(note, { TextColor3 = if event.seat == me then "you" else "opp" })
-		Sound.play("tap")
+		Sound.play("tap", "dice")
 		if not Motion.reduced() then
 			die.Rotation = 0
 			Motion.to(die, Rules.DIE - 0.15, { Rotation = 360 }, Enum.EasingStyle.Cubic)
@@ -420,7 +420,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					goTo(token, a:Lerp(nextAt, t) + Vector2.new(0, -math.sin(t * math.pi) * 0.45))
 				end)
 				last = nextAt
-				Sound.play("place")
+				Sound.play("place", "plastic")
 				if not alive then
 					return
 				end

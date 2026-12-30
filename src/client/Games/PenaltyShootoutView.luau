@@ -906,7 +906,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			if not current() then
 				return
 			end
-			Sound.play("place")
+			Sound.play("place", "kick")
 			over(KICK, function(past)
 				frame(past / KICK)
 			end)
@@ -915,7 +915,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		local good = scored == mine
-		Sound.play(if good then "good" else "bad")
+		Sound.play(if good then "good" else "bad", if scored then "swish" else "save")
 		banner.Text = words(record.outcome, mine)
 		banner.TextColor3 = Theme.color(if good then "you" else "opp")
 		banner.Size = UDim2.fromOffset(math.min(scene.Size.X.Offset - 8, banner.TextBounds.X + 44), 44)

@@ -330,7 +330,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local j = random:NextInteger(1, i)
 			spot[i], spot[j] = spot[j], spot[i]
 		end
-		Sound.play("tap")
+		Sound.play("tap", "cardShuffle")
 		placeWheel(true)
 	end, { Name = "Mix", Size = UDim2.fromOffset(MIX, 44), TextSize = 16, Parent = root })
 
@@ -359,7 +359,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		elseif not table.find(path, at) then
 			table.insert(path, at)
 			Motion.pop(faces[at], 0.9, 0.15)
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 		else
 			return
 		end
@@ -372,11 +372,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			say("Three letters or more", nil, true)
 		elseif sent[text] then
 			flash("Already found", "near")
-			Sound.play("bad")
+			Sound.play("bad", "wrong")
 			Motion.shake(chip)
 		elseif not Dictionary.has(text) then
 			flash("Not a word", "bad")
-			Sound.play("bad")
+			Sound.play("bad", "wrong")
 			Motion.shake(chip)
 		else
 			sent[text] = true

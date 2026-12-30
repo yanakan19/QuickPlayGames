@@ -341,7 +341,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				end
 			end)
 		end
-		Sound.play(if #gained > 0 then "place" else "tap")
+		Sound.play(if #gained > 0 then "place" else "tap", "plastic")
 		Motion.wait(far * step + 0.2)
 		outline()
 		floating(gained, seat)

@@ -342,7 +342,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	local function refuse(reason: string)
 		say(reason)
-		Sound.play("bad")
+		Sound.play("bad", "wrong")
 		Motion.shake(rowFrames[math.min(#rows + 1, 6)])
 	end
 
@@ -398,7 +398,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		elseif #typed < 5 then
 			typed ..= key
 			Motion.pop(grid[r][#typed].face, 0.85, 0.14)
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 			typingNow()
 		end
 		paintRow(r)
@@ -587,7 +587,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					Sound.play("good")
 					bounce(r)
 				else
-					Sound.play("place")
+					Sound.play("place", "letterReveal")
 				end
 			elseif event.kind == "guess" then
 				theirs[event.n] = event.row

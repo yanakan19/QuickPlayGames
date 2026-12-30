@@ -268,7 +268,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				(i - 1) * 0.08
 			)
 		end
-		Sound.play("place")
+		Sound.play("place", "cardShuffle")
 		Motion.wait(FLIGHT + 0.08 * math.min(count, #flyers))
 		for _, c in flyers do
 			c.frame.Visible = false

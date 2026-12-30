@@ -241,7 +241,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		sent[letter] = true
 		paintKeys()
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		ctx.act({ letter = letter })
 	end
 
@@ -305,7 +305,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					table.clear(sent)
 				elseif event.kind == "letter" then
 					sent[event.letter] = nil
-					Sound.play(if event.hit then "place" else "bad")
+					Sound.play(
+						if event.hit then "place" else "bad",
+						if event.hit then "letterReveal" else "wrong"
+					)
 					wrong = wrong or not event.hit
 				end
 			end

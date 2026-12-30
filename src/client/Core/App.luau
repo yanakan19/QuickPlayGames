@@ -310,11 +310,11 @@ function app.practice(gameId: string, warmup: string?)
 		return
 	end
 	Router.dismiss()
-	local rounds = if Settings.practised[gameId] then GamePage.rounds(gameId) else nil
+	local rounds = if Settings.practiced[gameId] then GamePage.rounds(gameId) else nil
 	openMatch(Session.solo(gameId, rounds, GamePage.untimed(gameId)), warmup)
 end
 
--- `level` is ignored for games you practise instead.
+-- `level` is ignored for games you practice instead.
 function app.playCpu(gameId: string, level: Types.Level, warmup: string?)
 	if Games.solo(gameId) then
 		app.practice(gameId, warmup)

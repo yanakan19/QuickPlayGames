@@ -236,7 +236,7 @@ const scenes = () => [
     `<figure class="card"><div class="pc"><img src="${shot("home_pc")}"></div></figure>` + phone("home_phone")],
   [3.6, "Board games", "Against a friend or the CPU", ["chess", "four", "dots", "ttt"].map((n) => phone(n)).join("")],
   [3.6, "Aim, flick and putt", "", ["CupPong", "Pool", "MiniGolf", "SeaBattle"].map((n) => phone(n)).join("")],
-  [3.6, "Words, flags and maths", "Practise on your own", ["wordguess", "WordHunt", "Flags", "MathBattle"].map((n) => phone(n)).join("")],
+  [3.6, "Words, flags and maths", "Practice on your own", ["wordguess", "WordHunt", "Flags", "MathBattle"].map((n) => phone(n)).join("")],
   [3.0, "1. Create a Lobby", "", phone("home_phone") + phone("lobby_alone")],
   [3.2, "2. Share the code or invite", "", phone("lobby_alone", "Robin") + phone("join", "Sam")],
   [2.8, "3. Both press Ready", "", phone("ready_a", "Robin") + phone("ready_b", "Sam")],

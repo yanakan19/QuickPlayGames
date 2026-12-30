@@ -302,7 +302,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		pending = true
 		Motion.pulse(cards[cell].body, 1, 0.92)
-		Sound.play("place")
+		Sound.play("place", "cardFlip")
 		ctx.act({ cell = cell })
 	end
 

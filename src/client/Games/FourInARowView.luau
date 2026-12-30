@@ -152,7 +152,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			if status ~= Enum.PlaybackState.Completed or not disc.Parent then
 				return
 			end
-			Sound.play("place")
+			Sound.play("place", "plastic")
 			if hop > 0 then
 				local up = home - UDim2.fromScale(0, 0.16 / 6)
 				local rise = Motion.to(disc, hop, { Position = up }, Enum.EasingStyle.Quad)

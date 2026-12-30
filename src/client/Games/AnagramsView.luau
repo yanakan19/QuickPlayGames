@@ -235,7 +235,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		else
 			table.insert(answer, tile)
 		end
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		arrange(true)
 	end
 
@@ -289,7 +289,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				home[i], home[j] = home[j], home[i]
 			end
 		until table.concat(home) ~= before
-		Sound.play("tap")
+		Sound.play("tap", "cardShuffle")
 		arrange(true)
 	end
 
@@ -304,7 +304,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local word = table.concat(parts)
 		if #word < 3 then
 			say("3 letters or more")
-			Sound.play("bad")
+			Sound.play("bad", "wrong")
 			Motion.shake(chip)
 			return
 		end
@@ -326,7 +326,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			tone = "bad"
 			say("Not a word", tone)
 		end
-		Sound.play(if tone == "good" then "good" else "bad")
+		Sound.play(if tone == "good" then "good" else "bad", if tone == "good" then nil else "wrong")
 		if tone ~= "good" then
 			Motion.shake(chip)
 		end

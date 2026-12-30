@@ -150,7 +150,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		stone.Position = home(cell) - UDim2.fromScale(0, 0.45 * STEP)
 		Motion.to(stone, 0.2, { Position = home(cell) }, Enum.EasingStyle.Back)
 		Motion.pop(stone, 1.35, 0.2)
-		Sound.play("place")
+		Sound.play("place", "stone")
 		mark(cell)
 	end
 

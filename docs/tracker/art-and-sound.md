@@ -62,7 +62,7 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: Shuffleboard, Air Hockey and Penalty merged. Fruit Slicer, Darts, Archery, Bowling and Snakes and Ladders built (PLAY-038, PLAY-039). Not redrawn, and no decision from the owner: Knockout, Block Tower, 8 Ball, Sea Battle, Tank Duel, Mancala, Basketball, Map Pin.
 - Version: 1.9. Refs: 2e965e1, 4505e78
 
-### ART-013 · A sound for each kind of hit · In progress
+### ART-013 · A sound for each kind of hit · Done
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.
-- Did: Being built. Sounds will need uploading, and the owner must judge them by ear.
-- Version: 1.9. Refs: sound worktree (not committed yet)
+- Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. A blank ID plays the old cue, so nothing changes until they are uploaded. Merged, not published, not yet judged by ear. Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
+- Version: 1.9. Refs: cbb97af

@@ -305,7 +305,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		sent[letter] = true
 		paintKey(letter, nil)
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		ctx.act({ letter = letter, word = number })
 	end
 
@@ -443,7 +443,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 							Motion.pop(slots[i].face, 0.6, 0.2)
 						end
 					end
-					Sound.play("place")
+					Sound.play("place", "letterReveal")
 				else
 					pop(balloons[event.left + 1])
 				end

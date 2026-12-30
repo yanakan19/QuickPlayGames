@@ -481,14 +481,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					return
 				end
 				carry(total - k)
-				Sound.play("place")
+				Sound.play("place", "stone")
 			end
 			shown[i] += 1
 			fill(i, not still)
 		end
 		hand.Visible = false
 		if still then
-			Sound.play("place")
+			Sound.play("place", "stone")
 			showRing(target, move.path[total])
 			-- Nothing travels, but there is the same time to take it in.
 			task.wait(total * step)

@@ -98,7 +98,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local _, ended = Rules.advance(me, seed, now)
 			if ended then
 				fellFrom = (Rules.at(me, me.step / 60))
-				Sound.play("bad")
+				Sound.play("bad", "crash")
 				Motion.shake(field)
 			end
 		end
@@ -163,7 +163,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		Rules.flap(me, now)
 		lastFlap = now
-		Sound.play("tap")
+		Sound.play("tap", "flap")
 		pending += 1
 		ctx.act({ at = now })
 	end

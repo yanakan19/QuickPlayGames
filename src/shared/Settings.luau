@@ -166,7 +166,7 @@ rounds(15, { 10, 15, 20 }, { "TowerClimb" }) -- ledges to the top
 Settings.rounds = byGame
 
 -- Games whose practice is played at the chosen setting too, not just the usual.
-Settings.practised = { Sudoku = true } :: { [string]: boolean }
+Settings.practiced = { Sudoku = true } :: { [string]: boolean }
 
 -- Games whose time limit can be switched off. The others need their clock.
 Settings.untimable = {

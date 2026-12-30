@@ -473,7 +473,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		tower.moving = true
 		if event.gain > 0 then
 			say(if event.gain == 2 then "Perfect! Two ledges" else "Up one", "good")
-			Sound.play("good")
+			Sound.play("good", "ladder")
 			local safe = state.safe[owner]
 			for height = event.from + 1, event.to do
 				-- reach with one hand and the other foot, then pull the body up

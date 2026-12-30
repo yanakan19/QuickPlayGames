@@ -197,7 +197,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		typed ..= letter
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		paintEntry()
 	end
 	function erase()
@@ -213,7 +213,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local why = Rules.refusal(typed, state.letter, #state.words, used)
 		if why then
 			note.Text = why
-			Sound.play("bad")
+			Sound.play("bad", "wrong")
 			Motion.shake(entry)
 			return
 		end
@@ -312,7 +312,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 						local tile = row.tiles[j]
 						tile.face.Visible = true
 						Motion.pop(tile.face, 0.2, 0.25)
-						Sound.play("tap")
+						Sound.play("tap", "letterReveal")
 						Motion.wait(0.08)
 						if not alive then
 							return

@@ -358,7 +358,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				Motion.to(card.face, 0.3, { Size = UDim2.fromScale(1, 1) }, nil, nil, 0.12)
 			end
 			if #added > 0 then
-				Sound.play("place")
+				Sound.play("place", "cardFlip")
 			end
 		end
 	end

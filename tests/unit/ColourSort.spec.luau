@@ -116,7 +116,7 @@ t.test("level on puzzles, finished bolts decide", function()
 	t.eq(Rules.result(state).winner, 0)
 end)
 
-t.test("practising alone", function()
+t.test("practicing alone", function()
 	local state = Rules.new(3, 1, { solo = true })
 	t.ok(Rules.view(state, 1).solo)
 	t.eq(Rules.view(state, 1).theirBolts, nil)

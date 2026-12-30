@@ -231,7 +231,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	-- Input ---------------------------------------------------------------
 	local function refuse(reason: string)
 		say(reason)
-		Sound.play("bad")
+		Sound.play("bad", "wrong")
 		Motion.shake(rowFrames[math.min(#words + 1, ROWS)])
 	end
 
@@ -256,7 +256,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 		elseif #typed < 5 then
 			typed ..= key
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 		end
 		paintRow(#words + 1)
 	end
@@ -418,7 +418,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			elseif event.kind == "fill" then
 				pending, typed, missed = false, "", nil
 				words[event.n] = event.word
-				Sound.play(if event.n == ROWS then "good" else "place")
+				Sound.play(
+					if event.n == ROWS then "good" else "place",
+					if event.n == ROWS then nil else "letterReveal"
+				)
 				flash += 1
 				for c = 1, 5 do
 					Motion.pop(grid[event.n][c].face, 0.8, 0.18 + c * 0.03)

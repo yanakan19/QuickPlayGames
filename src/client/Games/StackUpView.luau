@@ -384,7 +384,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				ringAge, ringBlock, ringY = 0, result.block, y - HIGH / 2
 				Sound.play(if result.grown then "win" else "good")
 			else
-				Sound.play("place")
+				Sound.play("place", "wood")
 			end
 		end
 		paint()

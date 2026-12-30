@@ -185,7 +185,7 @@ return function(t)
 
 	for i, look in LOOKS do
 		t.test(`flying by tapping ({look[1].name}, {look[2]})`, function()
-			-- one of them practises alone
+			-- one of them practices alone
 			local s = stage(look[1], look[2], 12, if i == 3 then true else nil)
 			local each = drive(s)
 			s.run(1, each)

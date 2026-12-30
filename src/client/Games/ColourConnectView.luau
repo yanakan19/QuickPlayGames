@@ -397,7 +397,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		skip.Visible = false
 		draw()
 		words()
-		Sound.play("place")
+		Sound.play("place", "plastic")
 		Motion.pulse(board, 1, 1.05)
 		ctx.act({ board = state.board, lines = lines })
 	end

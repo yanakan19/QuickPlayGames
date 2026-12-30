@@ -181,7 +181,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 		end
 		if #ids > 0 then
-			Sound.play("place")
+			Sound.play("place", "brick")
 		end
 	end
 
@@ -203,7 +203,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				local hits, caught = Rules.land(me, state.seed, state.total, x)
 				break_(hits)
 				if caught then
-					Sound.play("tap")
+					Sound.play("tap", "bounce")
 				else
 					lost = { x = at, t = down }
 					Sound.play("bad")
