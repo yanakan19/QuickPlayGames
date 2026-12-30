@@ -772,6 +772,17 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "Ludo",
+		name = "Ludo",
+		category = "board",
+		blurb = "Race your four home",
+		howTo = {
+			"Roll a six to bring a token out, and roll again.",
+			"Tap a ringed token to move it. Land on theirs to send it home.",
+			"Stars are safe. First with all four home wins.",
+		},
+	},
+	{
 		id = "GoFish",
 		name = "Go Fish",
 		category = "board",

@@ -111,6 +111,7 @@ Images.map = {
 	FruitSlicer = { sheet = "games-5", cell = 8 },
 	GoFish = { sheet = "games-5", cell = 9 },
 	BumbleDash = { sheet = "games-5", cell = 10 },
+	Ludo = { sheet = "games-5", cell = 11 },
 	-- Plain white interface icons, tinted with ImageColor3.
 	["ui:play"] = { sheet = "games-2", cell = 5 },
 	["ui:social"] = { sheet = "games-2", cell = 6 },

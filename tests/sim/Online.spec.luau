@@ -46,6 +46,7 @@ return function(t)
 		{ "Mancala", "StopTheClock", "Hangman", "WordChain" },
 		{ "BrickBreaker", "LaneDodger", "FruitSlicer" },
 		{ "SpotDifference", "GoFish", "BumbleDash" },
+		{ "Ludo" },
 	}
 
 	local function play(IDS)

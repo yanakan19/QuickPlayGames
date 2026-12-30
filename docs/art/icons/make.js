@@ -6,7 +6,7 @@ const names = ['chess', 'cup', 'pool', 'four', 'stack', 'golf', 'hunt', 'ttt', '
 // The third sheet: games added after the first two filled up.
 const more = ['penalty', 'mappin', 'darts', 'shapes', 'higher', 'tanks', 'capitals', 'names', 'bowling', 'sudoku', 'backwords', 'oddone', 'elements', 'shuffle', 'coloursort', 'memory'];
 const fourth = ['checkers', 'reversi', 'archery', 'emoji', 'animal', 'bits', 'wordcross', 'rescue', 'mines', 'knockout', 'airhockey', 'reaction', 'mancala', 'blocktower', 'basket', 'climb'];
-const fifth = ['eights', 'snakes', 'clock', 'hangman', 'wordchain', 'bricks', 'lanes', 'slicer', 'gofish', 'bumble'];
+const fifth = ['eights', 'snakes', 'clock', 'hangman', 'wordchain', 'bricks', 'lanes', 'slicer', 'gofish', 'bumble', 'ludo'];
 const lilita = require('fs').readFileSync(require.resolve(__dirname + '/../node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2')).toString('base64');
 // Plain white interface icons, drawn on a 24 grid and tinted in the game. They take
 // cells 5 to 16 of the second sheet, in this order (Images.luau, "ui:<name>").
