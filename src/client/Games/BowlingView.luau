@@ -438,7 +438,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		theirRing.Visible = theirs == true
 		rack(standing)
 		ball.Visible, ballShadow.Visible = true, true
-		Sound.play("tap")
+		Sound.play("tap", "whoosh")
 		local started = os.clock()
 		local knocked = false
 		local function show(index: number, t: number)
@@ -461,7 +461,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				show(math.min(#frames, math.floor(t / SAMPLE) + 1), t)
 				if not knocked and flight.hit > 0 and t >= flight.hit then
 					knocked = true
-					Sound.play("place")
+					Sound.play("place", "pins")
 				end
 				task.wait()
 			end

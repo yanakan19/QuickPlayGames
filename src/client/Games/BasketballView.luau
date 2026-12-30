@@ -477,9 +477,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local function say()
 			said.Text = SAID[path.how] or ""
 			Theme.bind(said, { TextColor3 = if path.made then "good" else "onColor" })
-			Sound.play(if path.made then "good" else "tap")
+			Sound.play(if path.made then "good" else "tap", if path.made then "swish" else nil)
 		end
-		Sound.play("place")
+		Sound.play("place", "whoosh")
 		if Motion.reduced() then
 			local first = path.legs[1]
 			placeBall(
@@ -503,9 +503,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					local hit = path.legs[reached].hit
 					if hit == "rim" then
 						jolted = t
-						Sound.play("tap")
+						Sound.play("tap", "clang")
 					elseif hit == "board" then
-						Sound.play("tap")
+						Sound.play("tap", "rail")
 					elseif hit == "net" then
 						swung = t
 					end

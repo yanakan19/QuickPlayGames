@@ -16,7 +16,7 @@ export type Event = { kind: string, seat: number?, only: number?, pause: number?
 -- winner: 1, 2, or 0 for a draw. score: what to print, if the game has scores.
 export type Result = { winner: number, reason: string, score: { number }? }
 
--- solo: one person practising, always seat 1. Seat 2 never acts, so the match must
+-- solo: one person practicing, always seat 1. Seat 2 never acts, so the match must
 -- be able to end without it, and `view` includes `solo = true`.
 -- rounds: a chosen length (see shared/Settings), nil for the usual one. A game may ignore
 -- it. Practice (solo) is always one round.

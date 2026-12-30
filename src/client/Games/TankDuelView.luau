@@ -769,7 +769,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		burst.Visible, puff.Visible = false, false
 		paintTrail()
-		Sound.play("place")
+		Sound.play("place", "cannon")
 		if not Motion.reduced() then
 			local points = #path // 2
 			local gap = Physics.SAMPLE * Physics.STEP
@@ -837,7 +837,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		banner.Visible = true
 		fit(banner, 34)
 		at(banner, width / 2, 92)
-		Sound.play(if them > 0 then "good" elseif me > 0 then "bad" else "tap")
+		Sound.play(
+			if them > 0 then "good" elseif me > 0 then "bad" else "tap",
+			if event.hit ~= "out" then "explosion" else nil
+		)
 		if event.hit ~= "out" then
 			local x, y = pixel(event.x, event.y)
 			local big = unit * Physics.BLAST * 2

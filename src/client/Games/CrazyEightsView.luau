@@ -352,7 +352,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Enum.EasingStyle.Sine,
 			Enum.EasingDirection.InOut
 		)
-		Sound.play("tap")
+		Sound.play("tap", "cardFlip")
 		task.spawn(function()
 			if face ~= becomes then
 				Motion.to(
@@ -568,7 +568,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 					end
 					pileCard, shownSuit = event.card, event.suit
 					showPile()
-					Sound.play("place")
+					Sound.play("place", "cardFlip")
 					Motion.pulse(chip, 1, 1.2)
 					sent = nil
 				elseif event.kind == "draw" then

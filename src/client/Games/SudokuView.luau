@@ -252,7 +252,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		grid[i] = value
 		wrong[i] = nil
 		pending += 1
-		Sound.play("tap")
+		Sound.play("tap", "letterTap")
 		ctx.act({ cell = i, value = value })
 		paint()
 	end

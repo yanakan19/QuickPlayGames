@@ -282,7 +282,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		puck.sunk = true
-		Sound.play("place")
+		Sound.play("place", "pocket")
 		if Motion.reduced() then
 			puck.root.Visible = false
 			return
@@ -588,7 +588,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				end
 				if sim.hits > hits and os.clock() - lastHit > 0.08 then
 					hits, lastHit = sim.hits, os.clock()
-					Sound.play("tap")
+					Sound.play("tap", "puck")
 				end
 			end
 		end

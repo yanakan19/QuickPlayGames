@@ -76,7 +76,7 @@ const game = (c, wide) => popup(c, wide, home(c, wide),
   col(0, tile('golf', 96) + `<div class="t28" style="margin-top:12px">Mini Golf</div>` + q('Fewest shots wins', 't14', 'margin-top:4px') + `<div class="t14" style="margin-top:8px">Your best: <b>8 shots</b></div>`, 'align-items:center;margin-top:-32px') +
   col(8, q('Holes') + seg(c, ['3', '6', '9'], 0), 'margin-top:24px') +
   col(16, btn('Play a Friend', 'brand') + btn('Find an Opponent', 'main'), 'margin-top:24px') +
-  col(8, q('Practise against the CPU') + seg(c, ['Easy', 'Medium', 'Hard'], 1), 'margin-top:24px'));
+  col(8, q('Practice against the CPU') + seg(c, ['Easy', 'Medium', 'Hard'], 1), 'margin-top:24px'));
 // ---------- 4 quick match / searching ----------
 const quick = (c, wide) => {
   const on = ['pool', 'cup', 'four', 'hunt', 'golf'], size = wide ? 112 : 64, cw = wide ? 144 : 80;

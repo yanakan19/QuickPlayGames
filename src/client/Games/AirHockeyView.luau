@@ -381,7 +381,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		struck = nil
-		Sound.play("place")
+		Sound.play("place", "puck")
 		if Motion.reduced() then
 			return
 		end

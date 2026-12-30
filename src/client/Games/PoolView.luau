@@ -503,7 +503,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				frame.Visible = false
 			end
 		end)
-		Sound.play("good")
+		Sound.play("good", "pocket")
 	end
 
 	-- Plays one shot from the strike to the last ball stopping. Yields.
@@ -535,7 +535,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		drawCue(0)
-		Sound.play("place")
+		Sound.play("place", "billiard", strength)
 		local sim = Physics.start(balls, ux, uy, strength)
 		local potted, clicks, lastClick = 0, 0, 0
 		began = os.clock()
@@ -560,7 +560,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 			if sim.clicks > clicks and os.clock() - lastClick > 0.07 then
 				clicks, lastClick = sim.clicks, os.clock()
-				Sound.play("tap")
+				Sound.play("tap", "billiard")
 			end
 			if sim.time > 0.3 then
 				shaft.Visible, butt.Visible, tip.Visible = false, false, false

@@ -18,7 +18,7 @@ local Result = {}
 local FRESH = { all = "New best!", today = "Best today!" }
 
 -- The headline of a practice popup is simply what you did.
-local function practised(session: any): string
+local function practiced(session: any): string
 	local info = Games.info(session.gameId)
 	-- A high-score game that earned nothing still has a score to say: zero.
 	local score = session.ended and session.ended.result.score
@@ -239,7 +239,7 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 			Parent = panel,
 		})
 		if session.solo then
-			Common.centered(practised(session), 40, nil, { Name = "Title", LayoutOrder = 1, Parent = head })
+			Common.centered(practiced(session), 40, nil, { Name = "Title", LayoutOrder = 1, Parent = head })
 			Common.centered(
 				Games.name(session.gameId) .. " practice",
 				14,

@@ -124,7 +124,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		pressed = at
 		face.Text = "Stopped"
 		note.Text = "Waiting for " .. them
-		Sound.play("tap")
+		Sound.play("tap", "clockStop")
 		Motion.pop(dial, 0.92)
 		ctx.act({ round = state.round, at = at })
 	end

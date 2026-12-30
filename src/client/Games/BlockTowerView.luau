@@ -351,7 +351,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 		end
 		fallAge = 0
-		Sound.play("bad")
+		Sound.play("bad", "wood")
 		if Motion.reduced() then
 			for _, part in falling do
 				local x = math.clamp(part.x + part.vx * 0.7, block / 2, width - block / 2)
@@ -449,7 +449,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Motion.to(carried, 0.3, goal(x, y - layer * 0.3))
 		meter(cost)
 		say("Up it goes")
-		Sound.play("place")
+		Sound.play("place", "wood")
 		ctx.act({ kind = "pull", layer = held.layer, slot = held.slot, steps = held.steps })
 	end
 
@@ -543,7 +543,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		else
 			say(if added < 9 then "A bit off" else "Way off", "opp")
 		end
-		Sound.play(if added == 0 then "good" else "place")
+		Sound.play(if added == 0 then "good" else "place", if added == 0 then nil else "wood")
 		ctx.act({ kind = "drop", at = at })
 	end
 
@@ -647,7 +647,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Motion.wait(0.15)
 			local lx, ly = spot(event.layer, event.slot - 2 + math.clamp(event.offset, -0.3, 0.3))
 			Motion.to(carried, 0.22, goal(lx, ly))
-			Sound.play("place")
+			Sound.play("place", "wood")
 			Motion.wait(0.3)
 		end
 	end

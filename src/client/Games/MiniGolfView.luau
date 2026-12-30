@@ -449,7 +449,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			if knock and t >= knock.t then
 				nextKnock += 1
 				if loud then
-					Sound.play(if knock.kind == "bumper" then "tap" else "place")
+					Sound.play(
+						if knock.kind == "bumper" then "tap" else "place",
+						if knock.kind == "bumper" then "clang" else "rail"
+					)
 				end
 				if knock.kind == "bumper" then
 					for n, bumper in hole.bumpers do
@@ -504,21 +507,21 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		rolling = true
 		banner.Visible = false
 		paintHeader()
-		Sound.play("tap")
+		Sound.play("tap", "putt")
 		Motion.pop(ball.body, 0.75, 0.15)
 		if not roll(ball, flight, current, true) then
 			return
 		end
 		myBall = { x = flight.x, y = flight.y }
 		if sunk then
-			Sound.play("good")
+			Sound.play("good", "pocket")
 			sink(ball, flight.x, flight.y)
 			Motion.pulse((drawn :: Course.Drawn).cup, 1, 1.35)
 		elseif flight.outcome == "water" then
 			local path = flight.path :: { number }
 			ball.root.Visible = false
 			splash(path[#path - 1], path[#path])
-			Sound.play("bad")
+			Sound.play("bad", "splash")
 			say("Splash! +1", 0.9)
 			Motion.wait(0.55)
 		end

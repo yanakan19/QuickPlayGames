@@ -428,7 +428,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		picked = nil
 		done = Board.solved(bolts)
 		settle(true)
-		Sound.play(if done or Board.full(bolts[to]) then "place" else "tap")
+		Sound.play(if done or Board.full(bolts[to]) then "place" else "tap", "plastic")
 		act({ from = from, to = to })
 		words()
 		if done then

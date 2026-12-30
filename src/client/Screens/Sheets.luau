@@ -161,7 +161,7 @@ function Sheets.changeOpponent(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
-			if Games.practisable(id) then
+			if Games.practiceable(id) then
 				add(Common.button("Practice", "soft", function()
 					app.play("practice", id)
 				end, { Name = "Practice", LayoutOrder = if Games.solo(id) then 2 else 1, Parent = body }))

@@ -113,7 +113,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		marks[cell] = drawn
 		if animate then
 			Motion.pop(drawn.root, 0.4, 0.2)
-			Sound.play("place")
+			Sound.play("place", "pencil")
 		end
 	end
 

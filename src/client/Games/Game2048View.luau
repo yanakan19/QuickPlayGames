@@ -108,7 +108,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Theme = { TextColor3 = "quiet" },
 		Parent = column,
 	})
-	-- Their biggest tile (mine when practising): all that may be told of their board.
+	-- Their biggest tile (mine when practicing): all that may be told of their board.
 	local chip = Kit.group({
 		Name = "Chip",
 		AnchorPoint = Vector2.new(1, 0),
@@ -265,7 +265,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		tiles = moved
 		shown = cells
-		Sound.play(if merged then "place" else "tap")
+		Sound.play(if merged then "place" else "tap", "plastic", if merged then 1 else 0.3)
 		return true
 	end
 

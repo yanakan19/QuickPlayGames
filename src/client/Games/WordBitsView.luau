@@ -252,7 +252,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		place(p, 0.1)
 		if changed then
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 			paint()
 			ctx.act({ piece = p, col = current.col, row = current.row })
 		end

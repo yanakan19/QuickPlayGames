@@ -271,7 +271,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local who = if seat == me then "You roll " else them .. " rolls "
 		note.Text = who
 		Theme.bind(note, { TextColor3 = if seat == me then "you" else "opp" })
-		Sound.play("tap")
+		Sound.play("tap", "dice")
 		if Motion.reduced() then
 			face(value)
 			Motion.wait(0.1)
@@ -310,12 +310,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				local at = a:Lerp(b, t)
 				token.Position = UDim2.fromScale(at.X, at.Y - math.sin(t * math.pi) * 0.04)
 			end)
-			Sound.play("place")
+			Sound.play("place", "wood")
 		end
 		if final ~= to then
 			local up = final > to
 			note.Text = who .. value .. (if up then ". Up the ladder!" else ". Down the snake!")
-			Sound.play(if up == (seat == me) then "good" else "bad")
+			Sound.play(if up == (seat == me) then "good" else "bad", if up then "ladder" else "snake")
 			animate(Rules.SLIDE, function(t)
 				local at = along(to :: number, final, t * t * (3 - 2 * t))
 				token.Position = UDim2.fromScale(at.X, at.Y)

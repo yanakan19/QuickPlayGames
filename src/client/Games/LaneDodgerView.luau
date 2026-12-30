@@ -98,7 +98,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local _, crashed = Rules.advance(me, seed, now)
 			if crashed then
 				crashAge = 0
-				Sound.play("bad")
+				Sound.play("bad", "crash")
 				Motion.shake(road)
 			end
 		end

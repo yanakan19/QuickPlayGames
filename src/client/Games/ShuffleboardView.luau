@@ -515,7 +515,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			all[i] = { x = body.x, y = body.y, seat = body.seat }
 		end
 		local frames = drawPucks(all)
-		Sound.play("place")
+		Sound.play("place", "puck")
 		local began, clicks, lastClick = os.clock(), 0, 0
 		while alive and generation == run and not sim.done do
 			if Motion.reduced() then
@@ -544,7 +544,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 			if sim.clicks > clicks and os.clock() - lastClick > 0.08 then
 				clicks, lastClick = sim.clicks, os.clock()
-				Sound.play("tap")
+				Sound.play("tap", "puck")
 			end
 		end
 		if alive and generation == run then

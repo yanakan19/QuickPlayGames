@@ -424,7 +424,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			drag = nil
 			drawSea(seat)
 		end
-		Sound.play("place")
+		Sound.play("place", "wood")
 		shade()
 		ctx.act({ ships = layout })
 		shuffleButton.Visible = false
@@ -593,7 +593,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		pending = cell
 		seas[them].target(cell, true)
 		say("Firing...", "you")
-		Sound.play("tap")
+		Sound.play("tap", "cannon")
 		ctx.act({ cell = cell })
 	end
 
@@ -653,7 +653,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		else
 			if held.ok then
 				layout[held.i] = { c = held.c, v = layout[held.i].v }
-				Sound.play("place")
+				Sound.play("place", "wood")
 			end
 			local hull = seas[seat].ship(held.i, layout[held.i], "afloat")
 			shade()
@@ -661,7 +661,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				-- It goes back, and says why.
 				Motion.shake(hull)
 				say("Ships can't touch each other", "opp")
-				Sound.play("bad")
+				Sound.play("bad", "wrong")
 			end
 		end
 	end))
@@ -731,7 +731,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if event.hit and not Motion.reduced() then
 			Motion.pop(mark, 0.5)
 		end
-		Sound.play(if not event.hit then "tap" elseif shooter == seat then "good" else "bad")
+		Sound.play(
+			if not event.hit then "tap" elseif shooter == seat then "good" else "bad",
+			if event.hit then "explosion" else "splash"
+		)
 		local ship = event.sunk
 		if ship then
 			Motion.wait(0.2)

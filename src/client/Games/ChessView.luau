@@ -410,7 +410,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			place(move.to, kind * sign)
 			Motion.pop(pieces[move.to].frame, 0.4)
 		end
-		Sound.play("place")
+		Sound.play("place", "wood")
 	end
 
 	-- Draws our move at once, then sends it.

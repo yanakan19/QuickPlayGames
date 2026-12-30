@@ -75,7 +75,7 @@ function Rounds.wrap<T>(rules: T, config: Config): T
 	end
 
 	function out.new(seed: number, first: number, options: any): any
-		-- Practising alone there is nobody to win rounds from.
+		-- Practicing alone there is nobody to win rounds from.
 		local total = if options and options.solo then 1 else Rounds.count(config, options)
 		local state = base.new(seed, first, options)
 		if total > 1 then

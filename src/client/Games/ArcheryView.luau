@@ -482,7 +482,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		flyer.Visible = false
 		flying = false
 		if alive then
-			Sound.play("place")
+			Sound.play("place", "arrowThud")
 		end
 	end
 

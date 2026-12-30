@@ -676,7 +676,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 		local knock = 1
 		-- the front of the cup the ball drops into, drawn over the ball
 		local lip: Frame? = nil
-		Sound.play("tap")
+		Sound.play("tap", "whoosh")
 		while alive and generation == run do
 			local t = math.min((os.clock() - started) * rate, flight.time)
 			local at = t / Physics.SAMPLE
@@ -687,7 +687,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 			local nextKnock = flight.knocks[knock]
 			if nextKnock and t >= nextKnock then
 				knock += 1
-				Sound.play("place")
+				Sound.play("place", "plastic")
 				nudge(owner, px, py)
 			end
 			local x, y = shown(owner, px, py)
@@ -734,7 +734,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 			return
 		end
 		if flight.hit > 0 then
-			Sound.play(if thrower == seat then "good" else "bad")
+			Sound.play(if thrower == seat then "good" else "bad", "splash")
 			hideBall()
 			removeCup(owner, flight.hit)
 			-- the cup is seen to go before anything else happens
@@ -1170,7 +1170,7 @@ function View.mount(ctx: Types.ViewContext, mode: Mode?): Types.GameView
 				end
 			end
 		end
-		Sound.play("place")
+		Sound.play("place", "plastic")
 		task.wait(times.slide + times.hold)
 		message:Destroy()
 		for _, mark in marks do

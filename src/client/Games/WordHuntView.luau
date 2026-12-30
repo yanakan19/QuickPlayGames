@@ -27,7 +27,7 @@ local function count(n: number): string
 end
 
 -- What a race for words shows when time is up: your list beside theirs, or yours
--- alone in two columns when practising, then the best that were missed. Also used
+-- alone in two columns when practicing, then the best that were missed. Also used
 -- by Anagrams. Returns the panel and a function to fit it to the height there is.
 function View.endLists(
 	parent: Instance,
@@ -352,7 +352,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Sound.play("good")
 			ctx.act({ path = table.clone(path) })
 		else
-			Sound.play("bad")
+			Sound.play("bad", "wrong")
 			Motion.shake(chip)
 			if kind == "already" then
 				spelled.Text = "Already found"
@@ -387,7 +387,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		then
 			table.insert(path, cell)
 			Motion.pop(tiles[cell], 0.93, 0.15)
-			Sound.play("tap")
+			Sound.play("tap", "letterTap")
 		else
 			return
 		end
@@ -455,7 +455,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			if #path < 8 then
 				table.insert(path, cell)
 				Motion.pop(tiles[cell], 0.93, 0.15)
-				Sound.play("tap")
+				Sound.play("tap", "letterTap")
 			end
 		end
 		show(point)

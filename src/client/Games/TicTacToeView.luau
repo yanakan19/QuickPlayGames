@@ -73,7 +73,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 		end
 		if animate then
-			Sound.play("place")
+			Sound.play("place", "pencil")
 		end
 	end
 

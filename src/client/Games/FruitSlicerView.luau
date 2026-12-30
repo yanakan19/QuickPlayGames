@@ -285,7 +285,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			bomb = bomb or items[i].bomb
 			burst(i, now)
 		end
-		Sound.play(if bomb then "bad" else "good")
+		Sound.play(if bomb then "bad" else "good", if bomb then "explosion" else "squish")
 		if bomb then
 			Motion.shake(field)
 		end

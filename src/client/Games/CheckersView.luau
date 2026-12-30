@@ -303,7 +303,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			place(move.to, piece.value * 2)
 			Motion.pop(pieces[move.to].frame, 0.5)
 		end
-		Sound.play("place")
+		Sound.play("place", "wood")
 	end
 
 	-- Draws our move at once, then sends it.
@@ -342,7 +342,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			-- A piece that may not move while another has to jump.
 			local open = hops()
 			if mine(board[square]) and open[1] and open[1].over then
-				Sound.play("bad")
+				Sound.play("bad", "wrong")
 				Motion.pulse(note, 1, 1.15)
 			end
 			-- In the middle of a run the jumping piece stays picked.
