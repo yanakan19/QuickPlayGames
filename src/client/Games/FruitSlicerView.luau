@@ -9,6 +9,7 @@ local FruitArt = require(script.Parent.FruitArt)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
+local Pictures = require(script.Parent.Pictures)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Rules = require(ReplicatedStorage.Shared.Games.FruitSlicer.Rules)
@@ -20,7 +21,16 @@ local MARKS = 40 -- enough for that long at 120 moves a second or more
 
 local View = {}
 
-type Piece = { frame: Frame, x: number, y: number, vx: number, vy: number, age: number, life: number }
+type Piece = {
+	frame: GuiObject,
+	x: number,
+	y: number,
+	vx: number,
+	vy: number,
+	age: number,
+	life: number,
+	spin: number, -- degrees a second, for a cut half
+}
 type Mark = { frame: Frame, age: number, long: number }
 type Ring = { frame: Frame, stroke: UIStroke, label: TextLabel, age: number }
 
@@ -55,7 +65,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	Kit.new("UIAspectRatioConstraint", { AspectRatio = W / H, Parent = field })
 	Kit.outline(field)
 
-	local pool: { FruitArt.Fruit } = {}
+	local pictures = Pictures.has("play-fruit")
+	local pool: { [number]: { FruitArt.Fruit } } = {} -- by look
+	local halves: { ImageLabel } = {}
 	local shown: { [number]: FruitArt.Fruit } = {} -- by item
 	local pieces: { Piece } = {}
 	local spare: { Frame } = {}
@@ -92,7 +104,35 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		f.BackgroundColor3 = colour
 		f.BackgroundTransparency = 0
 		f.Visible = true
-		table.insert(pieces, { frame = f, x = x, y = y, vx = vx, vy = vy, age = 0, life = life })
+		table.insert(pieces, { frame = f, x = x, y = y, vx = vx, vy = vy, age = 0, life = life, spin = 0 })
+	end
+
+	-- One half of a cut fruit, turning away as it falls.
+	local function half(kind: number, x: number, y: number, way: number)
+		local label = table.remove(halves)
+		if label then
+			Pictures.show(label, "half" .. kind)
+		else
+			label = Pictures.new(
+				"half" .. kind,
+				{ Name = "Half", AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 5, Parent = field }
+			)
+		end
+		local f = label :: ImageLabel
+		f.Size = UDim2.fromScale(15 / W, 15 / H)
+		f.Rotation = way * 20
+		f.ImageTransparency = 0
+		f.Visible = true
+		table.insert(pieces, {
+			frame = f,
+			x = x + way * 3,
+			y = y,
+			vx = way * 22,
+			vy = -18,
+			age = 0,
+			life = 0.8,
+			spin = way * 140,
+		})
 	end
 
 	local function burst(i: number, at: number)
@@ -110,8 +150,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		-- two halves fall apart, with a little juice
 		for _, way in { -1, 1 } do
-			piece(x + way * 3, y, 9, FruitArt.SKIN[item.kind], way * 22, -18, 0.8)
-			piece(x + way * 2, y, 5.5, FruitArt.FLESH[item.kind], way * 22, -18, 0.8)
+			if pictures then
+				half(item.kind, x, y, way)
+			else
+				piece(x + way * 3, y, 9, FruitArt.SKIN[item.kind], way * 22, -18, 0.8)
+				piece(x + way * 2, y, 5.5, FruitArt.FLESH[item.kind], way * 22, -18, 0.8)
+			end
 		end
 		for n = 1, 4 do
 			local a = n * math.pi / 2 + i
@@ -166,9 +210,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				if now <= item.t + item.life and not table.find(me.cut, i) then
 					local fruit = shown[i]
 					if not fruit then
-						fruit = table.remove(pool) or FruitArt.make(field)
-						FruitArt.dress(fruit, item.bomb, item.kind)
-						local wide = if item.bomb then 14 else 16
+						local look = if item.bomb then 0 else item.kind
+						local spares = pool[look]
+						fruit = (spares and table.remove(spares)) or FruitArt.make(field, look)
+						local wide = if item.bomb then 15 else 17
 						fruit.frame.Size = UDim2.fromScale(wide / W, wide / H)
 						shown[i] = fruit
 					end
@@ -186,7 +231,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			if not seen[i] then
 				fruit.frame.Visible = false
 				shown[i] = nil
-				table.insert(pool, fruit)
+				pool[fruit.look] = pool[fruit.look] or {}
+				table.insert(pool[fruit.look], fruit)
 			end
 		end
 		for n = #pieces, 1, -1 do
@@ -196,10 +242,21 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			p.x += p.vx * dt
 			p.y += p.vy * dt
 			p.frame.Position = UDim2.fromScale(p.x / W, p.y / H)
-			p.frame.BackgroundTransparency = math.clamp(p.age / p.life * 2 - 1, 0, 1)
+			local fade = math.clamp(p.age / p.life * 2 - 1, 0, 1)
+			local image = p.frame:IsA("ImageLabel")
+			if image then
+				(p.frame :: ImageLabel).ImageTransparency = fade
+				p.frame.Rotation += p.spin * dt
+			else
+				p.frame.BackgroundTransparency = fade
+			end
 			if p.age >= p.life then
 				p.frame.Visible = false
-				table.insert(spare, p.frame)
+				if image then
+					table.insert(halves, p.frame :: ImageLabel)
+				else
+					table.insert(spare, p.frame :: Frame)
+				end
 				table.remove(pieces, n)
 			end
 		end

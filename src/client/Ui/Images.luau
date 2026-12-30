@@ -23,6 +23,7 @@ Images.sheets = {
 	["play-map"] = "rbxassetid://125326797223634",
 	["play-pool"] = "rbxassetid://97892681549085",
 	["play-sea"] = "rbxassetid://105274657637288",
+	["play-fruit"] = "", -- Fruit Slicer's fruit, halves and bomb (play-fruit.js)
 	["play-road"] = "", -- Lane Dodger's cars and roadblocks (play-road.js)
 	["play-soil"] = "rbxassetid://72642912571088", -- Tank Duel's ground, a tile that repeats (play-tanks.js)
 	["welcome"] = "", -- What's New's banner, 4 : 1 (welcome.png)

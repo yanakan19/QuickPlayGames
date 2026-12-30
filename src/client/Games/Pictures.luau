@@ -119,6 +119,11 @@ pieces.roadBarrier = piece("road", 0, 460, 320, 150)
 pieces.roadCones = piece("road", 340, 460, 320, 150)
 pieces.roadWorks = piece("road", 680, 460, 320, 150)
 pieces.roadBush = piece("road", 0, 630, 160, 160)
+-- Fruit Slicer: twelve fruit, the twelve cut open, a bomb (play-fruit.js)
+for n = 0, 24 do
+	local name = if n < 12 then "fruit" .. (n + 1) elseif n < 24 then "half" .. (n - 11) else "fruitBomb"
+	pieces[name] = piece("fruit", (n % 6) * 170, (n // 6) * 170, 170, 170)
+end
 -- Mancala's own two sheets (make-mancala.js)
 local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
 	return { sheet = "mancala-" .. sheet, x = x, y = y, w = w, h = h }

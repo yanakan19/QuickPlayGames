@@ -23,7 +23,7 @@ local Rules = {
 	G = 70,
 	FRUIT = 8, -- reach around a fruit's centre
 	BOMB = 6, -- and a bomb's, a little kinder
-	KINDS = 5,
+	KINDS = 12,
 	STROKE = 40, -- the longest one message may be
 	PENALTY = 3,
 }

@@ -28,6 +28,10 @@ return function(t)
 		local Rules = client:require(shared.Games.FruitSlicer.Rules)
 		local Cpu = client:require(shared.Games.FruitSlicer.Cpu)
 		local Rng = client:require(shared.Rng)
+		-- the phone plays with the uploaded pictures, the rest with frames
+		if screen == PHONE then
+			client:require(scripts.Ui.Images).sheets["play-fruit"] = "rbxasset://harness/play-fruit.png"
+		end
 		local View = client:require(scripts.Games.FruitSlicerView)
 		local Theme = client:require(scripts.Ui.Theme)
 		local Motion = client:require(scripts.Ui.Motion)
@@ -213,7 +217,7 @@ return function(t)
 			s.world:advance(1)
 			s.shot("end")
 			t.ok(s.Rules.result(s.state))
-			t.ok(most < 450, "instances " .. most)
+			t.ok(most < 900, "instances " .. most)
 		end)
 	end
 
