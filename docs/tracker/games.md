@@ -109,17 +109,17 @@ Which games exist and which were asked for. How each one plays and looks is in [
 
 ### GAME-022 · Flappy game (Bumble Dash) · Done
 - Asked: 30 Dec 11:45. A Flappy Bird inspired game with "that classic pixelated look".
-- Did: Built as Bumble Dash, with our own bee, hives and bricks. Merged, category "action". Not published.
+- Did: Built as Bumble Dash, with our own bee, hives and bricks. Merged, category "action". Live in 1.9.
 - Version: 1.9. Refs: 3ff8336, `src/shared/Games/BumbleDash/`
 
 ### GAME-023 · Ludo · Done
 - Asked: 30 Dec 11:47.
-- Did: Two players or the CPU. Merged, category "cards". Shows each player's tokens home as the score. Lobbies hold two, so four-player was not done. Not published.
+- Did: Two players or the CPU. Merged, category "cards". Shows each player's tokens home as the score. Lobbies hold two, so four-player was not done. Live in 1.9.
 - Version: 1.9. Refs: 651be65, `src/shared/Games/Ludo/`
 
 ### GAME-024 · Practice for the solo-style games · Done
 - Asked: 30 Dec 11:14. "some games are against cpu but i think are better suited for single player mode like the car one, identify these and make a list".
-- Did: Lane Dodger, Brick Breaker, Fruit Slicer, Stop the Clock and Minesweeper keep the CPU and gained Practice with their own bests. Merged, not published. The owner has not said whether they want these solo only.
+- Did: Lane Dodger, Brick Breaker, Fruit Slicer, Stop the Clock and Minesweeper keep the CPU and gained Practice with their own bests. Live in 1.9. The owner has not said whether they want these solo only.
 - Version: 1.9. Refs: f0d2f72, practice worktree (not committed yet)
 
 ### GAME-025 · Game ideas offered but not picked · Dropped

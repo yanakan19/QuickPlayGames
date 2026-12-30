@@ -149,20 +149,20 @@ Home, popups, end screens, settings, profile, text and layout.
 
 ### MENU-030 · Rematch after every match · Done
 - Asked: 30 Dec 11:14.
-- Did: "Rematch" against the CPU or a person, "Play Again" alone. Shows waiting, accept and declined. Merged, not published.
+- Did: "Rematch" against the CPU or a person, "Play Again" alone. Shows waiting, accept and declined. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72
 
 ### MENU-031 · New categories and clearer Practice · Done
 - Asked: 30 Dec 11:14. More categories for easier picking, Practice more obvious, non-person stats renamed "Single-Player and CPU VS stats or something like that".
-- Did: Eight categories: Board, Cards and Dice, Sports, Aim and Throw, Action, Words, Quiz, Puzzles. "Single-Player" badge, "Practice (Single-Player)" button, "Single-Player and CPU Stats". Math Battle went into Quiz: the owner wrote "quic" on 30 Dec 11:46. Merged, not published.
+- Did: Eight categories: Board, Cards and Dice, Sports, Aim and Throw, Action, Words, Quiz, Puzzles. "Single-Player" badge, "Practice (Single-Player)" button, "Single-Player and CPU Stats". Math Battle went into Quiz: the owner wrote "quic" on 30 Dec 11:46. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72, `src/shared/Catalog.luau`, `src/client/Core/Listing.luau`
 
 ### MENU-032 · No Favourites row on Home · Done
 - Asked: 30 Dec 11:18. Favourites only under the Favourites tab.
-- Did: Done. Merged, not published.
+- Did: Done. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72
 
 ### MENU-033 · Room for long names on Home · Done
 - Asked: 30 Dec 11:18. Name, level and XP too tight; must suit the longest names.
-- Did: Name and level on separate lines, very long names shortened with dots. Merged, not published.
+- Did: Name and level on separate lines, very long names shortened with dots. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72

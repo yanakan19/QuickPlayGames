@@ -39,28 +39,26 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 
 ## Where things stand (30 December 2026)
 
-- **Live:** 1.8, "Game On" (PUB-010).
-- **Next:** 1.9, "Fresh Looks" (PUB-011). Not published.
-- **Merged for 1.9:** everything: menus, categories, Rematch, Practice, Ludo, Bumble Dash, our own sounds (ART-013), all redraws, Mini Golf, Air Hockey, tiled icons, store art, notes. Prompt given, waiting for the publish report.
+- **Live:** 1.9, "Fresh Looks", since 30 December (PUB-011). Nobody has reported playing it yet.
+- **Next:** nothing started. Fixes from the owner's own testing come first.
 - **Games:** 64 catalog entries.
 
 ## Waiting on the owner
 
 Ask about these when it fits, most important first. Do not decide them alone.
 
-1. **The 1.9 report:** is it live, and what are the 10 new picture IDs and 34 sound IDs? (PUB-011, ART-010)
+1. **How 1.9 plays on a real phone and PC:** the new aiming, sounds, music and redraws (PUB-011).
 2. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
 3. **Under-16s:** the steps in Roblox, and whether 21 Race stays (SAFE-003).
 4. **Four-player games and player-count icons:** wanted or not? (ONLINE-005)
 5. **Table Tennis:** still wanted? It was in the first message (GAME-004).
 6. **Solo-style games:** keep the CPU as well as Practice, or solo only? (GAME-024)
-7. **Uploads by hand:** icon, three thumbnails, YouTube banner, and the trailer on the game page (ART-011, VIDEO-001).
+7. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the trailer on the game page (ART-011, VIDEO-001).
 8. **Shop:** needs passes made in Roblox (SAFE-002).
 9. **Smaller:** remake the Day 2 video (VIDEO-015), a lighter font for small text (MENU-015), Cup Pong style for the remaining games (ART-012), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
 
-- Save the IDs from the publish report, then commit them (ART-010).
 - Small leftovers from testing (PLAY-025), Shuffleboard labels overlapping on the smallest phone (PLAY-032).
 - README is out of date (PUB-015). `docs/SOCIAL-CAPTIONS.md` has old hashtags (VIDEO-013).
 

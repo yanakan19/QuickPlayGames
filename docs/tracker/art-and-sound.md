@@ -47,14 +47,14 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: Done, plus Lane Dodger and Brick Breaker, in the new sheet `games-5`. Needs uploading.
 - Version: 1.9. Refs: d568df6
 
-### ART-010 · Picture IDs missing from the repo · Partly
+### ART-010 · Picture IDs missing from the repo · Done
 - Asked: 29 Dec, promised by the chat: save the picture and music IDs after each publish.
-- Did: The seven 1.8 pictures and four tracks are saved. Still blank until the 1.9 report: games-5, play-shuffle, play-archery, play-airhockey, play-darts, play-bowling, play-goal, play-fruit, play-snakes, play-road, and the 34 sounds.
+- Did: All picture, sound and music IDs up to 1.9 are saved (30 Dec). None are blank. After each publish, save new ones the same way.
 - Version: 1.9. Refs: `src/client/Ui/Images.luau`
 
 ### ART-011 · Banner and thumbnails with the new name · Partly
 - Asked: 30 Dec 11:18. The banner or thumbnail needs to match the new name.
-- Did: New icon, three thumbnails and a YouTube banner are made. The owner uploads them by hand. The small icon inside `welcome.png` still shows the old six tiles.
+- Did: New icon and three thumbnails are live since 30 Dec. The old Pocket Duels thumbnail is still there for the owner to delete, and the YouTube banner is theirs to upload. The small icon inside `welcome.png` still shows the old six tiles.
 - Version: 1.9. Refs: d568df6, `docs/art/`
 
 ### ART-012 · Cup Pong style for all picture games · In progress
@@ -64,5 +64,5 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 
 ### ART-013 · A sound for each kind of hit · Done
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.
-- Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. A blank ID plays the old cue, so nothing changes until they are uploaded. Merged, not published. The owner listened to all 34 and approved them (30 Dec). Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
+- Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. Uploaded and live in 1.9. The owner listened to all 34 and approved them (30 Dec). Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
 - Version: 1.9. Refs: cbb97af

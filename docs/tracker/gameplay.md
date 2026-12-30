@@ -169,32 +169,32 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 
 ### PLAY-034 · Lane Dodger rework · Done
 - Asked: 30 Dec 11:14. More realistic car, barriers and road. Swipe on mobile, arrows or A and D on PC.
-- Did: All done. Merged, not published.
+- Did: All done. Live in 1.9.
 - Version: 1.9. Refs: 2e965e1
 
 ### PLAY-035 · Fruit Slicer: hold to keep slicing · Done
 - Asked: 30 Dec 11:14. One long slice while holding down.
-- Did: The blade was being dropped on every update. Fixed, and more fruit per throw. Merged, not published.
+- Did: The blade was being dropped on every update. Fixed, and more fruit per throw. Live in 1.9.
 - Version: 1.9. Refs: 2e965e1
 
 ### PLAY-036 · Mini Golf redesign and aiming · Done
 - Asked: 30 Dec 11:49, with a picture. Match that look, and replace the "tacky" drag-back arrow.
-- Did: Flat green course on stone, dotted aim whose length is the power, finer soft putts, own hole layouts. Merged, not published.
+- Did: Flat green course on stone, dotted aim whose length is the power, finer soft putts, own hole layouts. Live in 1.9.
 - Version: 1.9. Refs: 48a6546
 
 ### PLAY-037 · Air Hockey fixes · Done
 - Asked: 30 Dec 11:45. The red paddle looks off centre, hits leave a black mark, and it should be smoother.
-- Did: Paddles centred, mark removed, physics at 240 steps a second. Merged, not published.
+- Did: Paddles centred, mark removed, physics at 240 steps a second. Live in 1.9.
 - Version: 1.9. Refs: 0d93854
 
 ### PLAY-038 · Fruit Slicer: more fruit, Cup Pong style · Done
 - Asked: 30 Dec 11:47. More kinds of fruit, and fruit and bombs in "the graphic style of ping pong".
-- Did: Twelve fruits with cut halves, and a bomb. "ping pong" was read as Cup Pong; the owner has not corrected it. Merged, not published.
+- Did: Twelve fruits with cut halves, and a bomb. "ping pong" was read as Cup Pong; the owner has not corrected it. Live in 1.9.
 - Version: 1.9. Refs: d411bd8
 
 ### PLAY-039 · Darts, Archery, Bowling, Snakes and Ladders redrawn · Done
 - Asked: 30 Dec 11:49 and 11:53.
-- Did: Redrawn with more depth. Merged, not published.
+- Did: Redrawn with more depth. Live in 1.9.
 - Version: 1.9. Refs: 4505e78
 
 ### PLAY-040 · A solved Colour Sort level · Done

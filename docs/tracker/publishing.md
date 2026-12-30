@@ -52,9 +52,9 @@ What went live, how publishing is done, and the repository. Player-facing notes 
 - Did: Published at 4b1c9f5, as the PC session said on 30 Dec. Its picture and music IDs are saved.
 - Version: 1.8. Refs: 4b1c9f5
 
-### PUB-011 · 1.9, one publish prompt · In progress
+### PUB-011 · 1.9, one publish prompt · Done
 - Asked: 30 Dec 11:18. A single prompt for the whole new version.
-- Did: Everything is merged and the prompt was given at ee9a535. Two sessions on the owner's PC started it at once, one with an older prompt (b1913d6, without the Ludo score); one was to be stopped. Waiting for the publish report and its IDs (ART-010).
+- Did: Published 30 Dec 14:48 UTC from ee9a535, as place version 18, with 17 pictures, 34 sounds, 4 tracks, the description and the icon. Not yet played by anyone in Roblox.
 - Version: 1.9. Refs: 2e965e1, d568df6, f0d2f72, d960d5b
 
 ### PUB-012 · Repository renamed to QuickPlayGames · Done
