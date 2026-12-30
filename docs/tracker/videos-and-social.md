@@ -67,12 +67,12 @@ Trailers, posts, captions, accounts and growth. Files are in `docs/art/video/`.
 - Did: Every caption ends `#roblox #mobilegaming #gaming #gamedev #minigame`. `docs/SOCIAL-CAPTIONS.md` still has the older hashtags.
 - Version: none. Refs: chat only
 
-### VIDEO-014 · Male voice for Day 1 · Done
+### VIDEO-014 · Male voice for Day 1 · Superseded by VIDEO-019
 - Asked: 29 Dec 04:13 and 04:14. Match the voice and timing of the story video.
 - Did: `day1-diary-male.mp4`, 10.4 s. The owner said "no this is fine"; which Day 1 version gets posted is up to them. The same voice is used for Days 3 to 11.
 - Version: none. Refs: 3ee2999
 
-### VIDEO-015 · Remake Day 2 to match the others · Queued
+### VIDEO-015 · Remake Day 2 to match the others · Done
 - Asked: Not asked. Offered 29 Dec 15:37 when the owner asked for their second video.
 - Did: The Cup Pong video is 16.3 s with no title or voice. No answer to the offer.
 - Version: none. Refs: `docs/art/video/day1-gameplay.mp4`
@@ -93,8 +93,8 @@ Trailers, posts, captions, accounts and growth. Files are in `docs/art/video/`.
 - Left: the owner uploads it, or records the same scenes in Roblox.
 - Version: 1.9. Refs: `docs/art/video/page-video.js`, `docs/art/video/page-video.mp4`. Replaces the older VIDEO-001 trailer for the page.
 
-### VIDEO-019 · No day labels and no voice on the gameplay videos · In progress
+### VIDEO-019 · No day labels and no voice on the gameplay videos · Done
 - Asked: 30 Dec. "get rid of the day blocks at the top, and no voiceover needed, ensure all videos match this".
 - Did: Days 3 to 11 are remade: no "Day #" pill, narrator or word captions. Titles no longer say the day.
-- Left: Day 1 and Cup Pong (now dark, to match) and their wide copies are rendering.
+- Also: Day 1 and Cup Pong match (Cup Pong now dark, 10.4 s), with their wide copies; the voiced male copy is removed. Trailers, skit and game page video had no day label and no sound. Footage in Days 3 to 11 is from before 1.9.
 - Version: 1.9. Refs: `docs/art/video/series.js`, `docs/art/video/day1.js`
