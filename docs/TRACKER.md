@@ -55,7 +55,7 @@ Ask about these when it fits, most important first. Do not decide them alone.
 6. **Solo-style games:** keep the CPU as well as Practice, or solo only? (GAME-024)
 7. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
 8. **Shop:** needs passes made in Roblox (SAFE-002).
-9. **Smaller:** remake the Day 2 video (VIDEO-015), a lighter font for small text (MENU-015), Cup Pong style for the remaining games (ART-012), wide copies of the diary videos (VIDEO-011).
+9. **Smaller:** a lighter font for small text (MENU-015), Cup Pong style for the remaining games (ART-012), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
 
@@ -93,7 +93,7 @@ Ask about these when it fits, most important first. Do not decide them alone.
 **Videos and posts**
 - 10 to 11 seconds, 30 fps, real gameplay, smooth fades, dark and colourful, ending on "Play Now" and "Link in Bio". (VIDEO-006, VIDEO-010, VIDEO-012)
 - Captions: no dashes, at most five hashtags: `#roblox #mobilegaming #gaming #gamedev #minigame`. Never a shorts hashtag. (VIDEO-004, VIDEO-013)
-- The male voice of Days 3 to 11 is the current one. No 16+ label. (VIDEO-014, DROP-009)
+- Gameplay videos have no voice and no day labels (VIDEO-019). No 16+ label. (DROP-009)
 
 ## Must not come back
 
