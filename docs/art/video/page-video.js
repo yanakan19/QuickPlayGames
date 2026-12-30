@@ -3,7 +3,6 @@
 // Roblox's rules for these: current gameplay, sparse text that names what is on screen, no voice,
 // no adverts ("Play Now", links), current art only. Three uploads a month, and refused ones count.
 const fs = require("fs"), path = require("path"), cp = require("child_process");
-process.env.DIARY = "1"; // dark theme
 process.env.SCALE = "2"; // 1280x720 drawn at 2560x1440, so a scene can be brought closer
 const WORK = path.resolve(process.argv[2] || "/tmp/quick-play-games-page");
 process.argv[2] = WORK;

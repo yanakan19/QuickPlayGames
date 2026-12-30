@@ -1,7 +1,6 @@
-// Days 3 to 11 of the build diary, one game each: diary-day03.mp4 and so on, dark theme, male narrator.
-//   python series_voice.py MODEL_DIR && node series.js [work folder]     Screens come from the project's simulator.
-const fs = require("fs"), path = require("path"), cp = require("child_process");
-process.env.DIARY = "1"; // the dark theme
+// One game each: diary-day03.mp4 and so on, dark theme, silent.
+//   node series.js [work folder]     Screens come from the project's simulator.
+const fs = require("fs"), path = require("path");
 const WORK = path.resolve(process.argv[2] || "/tmp/quick-play-games-series");
 process.argv[2] = WORK;
 const { chromium } = require("playwright");
@@ -259,7 +258,7 @@ const GAMES = {
 		end`,
 };
 
-// day, stage, what the title says under the day, and the second half's title
+// file number, stage, and the titles of the two halves
 const DAYS = [
   [3, "knockout", "Last one on the <i>ice</i> wins", "Aim. Lock in.<br><font color=#ffd84d>Hold on.</font>"],
   [4, "basketball", "I rebuilt <i>Basketball</i>", "Would you have<br><font color=#ffd84d>sunk it?</font>"],
@@ -276,16 +275,10 @@ async function day(browser, [n, stage, first, second]) {
   const all = fs.readdirSync(SHOTS).filter((f) => new RegExp(`(^|_)${stage}\\d{4}\\.png$`).test(f)).sort().map((f) => f.slice(0, -4));
   const want = Math.round(SECONDS * FPS);
   const frames = Array.from({ length: want }, (_, i) => all[Math.min(i, all.length - 1)]);
-  const voice = JSON.parse(fs.readFileSync(path.join(WORK, `voice${n}.json`)));
   const half = Math.round(want / 2);
   const out = path.join(__dirname, `diary-day${String(n).padStart(2, "0")}.mp4`);
-  await video(browser, out, [[`<div class="day"><b>Day #${n}</b>${first}</div>`, frames.slice(0, half)], [second, frames.slice(half)]], voice.words);
+  await video(browser, out, [[first, frames.slice(0, half)], [second, frames.slice(half)]]);
   await addEnd(out, out, true);
-  const silent = out.replace(".mp4", ".silent.mp4");
-  fs.renameSync(out, silent);
-  cp.execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.join(WORK, `voice${n}.wav`),
-    "-af", "loudnorm=I=-16:TP=-1.5,apad", "-c:v", "copy", "-c:a", "aac", "-ar", "48000", "-b:a", "128k", "-shortest", "-movflags", "+faststart", out]);
-  fs.unlinkSync(silent);
   console.log("made", path.basename(out));
 }
 

@@ -92,3 +92,9 @@ Trailers, posts, captions, accounts and growth. Files are in `docs/art/video/`.
 - Did: `docs/art/video/page-video.js` films 10 games in the wide PC view, silent, names only, no "Play Now", as Roblox's rules ask. It is drawn by the simulator, not recorded in Roblox, so Roblox may refuse it; three uploads a month and refusals count. Suggested: record the same scenes in Roblox on the PC.
 - Left: the owner uploads it, or records the same scenes in Roblox.
 - Version: 1.9. Refs: `docs/art/video/page-video.js`, `docs/art/video/page-video.mp4`. Replaces the older VIDEO-001 trailer for the page.
+
+### VIDEO-019 · No day labels and no voice on the gameplay videos · In progress
+- Asked: 30 Dec. "get rid of the day blocks at the top, and no voiceover needed, ensure all videos match this".
+- Did: Days 3 to 11 are remade: no "Day #" pill, narrator or word captions. Titles no longer say the day.
+- Left: Day 1 and Cup Pong (now dark, to match) and their wide copies are rendering.
+- Version: 1.9. Refs: `docs/art/video/series.js`, `docs/art/video/day1.js`
