@@ -78,4 +78,14 @@ t.test("CPU games finish, and hard beats easy", function()
 	t.ok(wins >= 10, "hard won " .. wins)
 end)
 
+t.test("practice: no ball is served to the empty seat", function()
+	local state = Rules.new(3, 1, { solo = true })
+	for now = 1, 60 do
+		Rules.tick(state, now)
+	end
+	t.ok(state.players[1].n > 0)
+	t.eq(state.players[2].n, 0)
+	t.ok(not Rules.result(state))
+end)
+
 t.done()

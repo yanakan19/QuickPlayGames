@@ -221,9 +221,10 @@ local function daily(gameId: string): number
 end
 
 -- The number to keep from a finished game, for games that keep one.
-local function earned(rules: any, gameId: string, state: any, result: Types.Result): number?
+local function earned(rules: any, gameId: string, state: any, result: Types.Result, solo: boolean): number?
 	local info = Games.info(gameId)
-	if not info or not info.best or result.reason == "timeout" then
+	local way = info and (info.best or if solo then info.practiceBest else nil)
+	if not way or result.reason == "timeout" then
 		return nil
 	end
 	local best: ((any, number) -> number?)? = rules.best
@@ -231,7 +232,7 @@ local function earned(rules: any, gameId: string, state: any, result: Types.Resu
 		return best(state, 1)
 	end
 	-- A high-score game without the function: its score is the number.
-	return if info.best == "high" and result.score then result.score[1] else nil
+	return if way == "high" and result.score then result.score[1] else nil
 end
 
 -- The engine loop from docs/ARCHITECTURE.md, run here. The player is seat 1.
@@ -334,7 +335,7 @@ local function here(gameId: string, level: Types.Level?, rounds: number?, untime
 			elseif result.winner == 1 then "win"
 			else "loss"
 		-- A score made without the clock is not a best.
-		session.value = if untimed then nil else earned(rules, gameId, state, result)
+		session.value = if untimed then nil else earned(rules, gameId, state, result, solo)
 		seconds = math.min(seconds, 7200)
 		task.spawn(function()
 			local reply = if solo

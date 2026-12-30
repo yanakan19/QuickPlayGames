@@ -42,6 +42,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local seat, other = ctx.seat, 3 - ctx.seat
 	local state: any = ctx.state
 	local seed: number = state.seed
+	local solo: boolean = state.solo == true
 	local alive, mine = true, false
 	local me = copy(state.players[seat])
 	local pending = 0
@@ -68,6 +69,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local shown: { [number]: { frame: GuiObject, kind: number } } = {} -- by row and lane
 
 	local ghost: Car = { frame = RoadArt.car(road, "TheirCar", "opp", 0.5, 4), x = 0.5 }
+	ghost.frame.Visible = not solo
 	local own: Car = { frame = RoadArt.car(road, "MyCar", "you", 0, 5), x = 0.5 }
 
 	local note = Kit.text("", 20, {
@@ -161,12 +163,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		note.Text = if state.over
 			then "Time!"
 			elseif me.out then "Crashed!"
-			elseif them.out then "They crashed!"
+			elseif them.out and not solo then "They crashed!"
 			elseif now < 3 then (if UserInputService.TouchEnabled
 				then "Swipe or tap"
 				else "Arrow keys or A and D")
 			else ""
-		if them.out and not me.out and me.passed > them.passed then
+		if not solo and them.out and not me.out and me.passed > them.passed then
 			note.Text = "You are further!"
 		end
 	end
@@ -266,7 +268,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if real.out and not me.out and pending == 0 then
 			adopt()
 		end
-		if state.over or (real.out and state.players[other].out) then
+		if state.over or (real.out and (solo or state.players[other].out)) then
 			Motion.wait(0.9)
 		end
 	end

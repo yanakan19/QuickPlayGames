@@ -22,11 +22,12 @@ local function practised(session: any): string
 	local info = Games.info(session.gameId)
 	-- A high-score game that earned nothing still has a score to say: zero.
 	local score = session.ended and session.ended.result.score
-	local value = session.value or (if info and info.best == "high" and score then score[1] else nil)
+	local value = session.value
+		or (if info and (info.best or info.practiceBest) == "high" and score then score[1] else nil)
 	if value then
 		return Common.amount(value, info and info.unit)
 	end
-	if info and info.practice and score then
+	if info and info.practice and not info.practiceBest and score then
 		return Common.amount(score[1], "points")
 	end
 	-- Solved with a hint: nothing to keep, but it was solved.

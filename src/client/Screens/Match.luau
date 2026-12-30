@@ -193,7 +193,12 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			local today, all = Bests.score(Store.get("profile"), session.gameId)
 			local line = if session.state and session.state.untimed
 				then "No time limit"
-				elseif not (Games.info(session.gameId) :: any).best then "Single-Player"
+				elseif
+					not (
+						(Games.info(session.gameId) :: any).best
+						or (Games.info(session.gameId) :: any).practiceBest
+					)
+				then "Single-Player"
 				else Common.bests("score", today, all)
 			topBar.sub.Name = "ToBeat"
 			topBar.sub.Text = if line == "" then "No best yet" else line

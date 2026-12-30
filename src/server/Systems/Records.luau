@@ -264,9 +264,12 @@ end
 -- A score game: compared with the better of your matches and your practice, and
 -- kept under `key`. `value` is nil when nothing was earned.
 local function scored(data: Profiles.Data, gameId: string, key: string, value: number?): Types.Best
-	local way = (Catalog.byId[gameId] :: any).best :: string
+	local info = Catalog.byId[gameId] :: any
+	local way = (info.best or info.practiceBest) :: string
 	seed(data, gameId)
-	local people, practice = data.marks[gameId], data.marks[gameId .. "/practice"]
+	-- A practice-only best has its own: the mark against people is a win streak.
+	local people = if info.best then data.marks[gameId] else nil
+	local practice = data.marks[gameId .. "/practice"]
 	local before = pick(way, todayOf(people), todayOf(practice))
 	local ever = pick(way, people and people.all, practice and practice.all)
 	if value then

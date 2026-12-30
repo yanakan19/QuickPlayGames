@@ -209,4 +209,15 @@ t.test("the levels against a sensible person", function()
 	end
 end)
 
+t.test("practice keeps the time it took to clear", function()
+	local state = Rules.new(9, 1, { solo = true })
+	for i, mine in state.mines do
+		if not mine and Rules.validate(state, 1, { open = i }, 30) then
+			Rules.apply(state, 1, { open = i }, 30)
+		end
+	end
+	t.eq((Rules :: any).best(state, 1), 30)
+	t.eq((Rules.result(state) :: any).winner, 0)
+end)
+
 t.done()

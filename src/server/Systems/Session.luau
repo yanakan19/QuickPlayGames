@@ -146,11 +146,12 @@ end
 -- The number a client says it earned, or false if it could not be real.
 local function reported(gameId: string, value: any): (boolean, number?)
 	local info = Catalog.byId[gameId]
-	if value == nil or not info or not info.best then
+	local way = info and (info.best or info.practiceBest)
+	if value == nil or not way then
 		return true, nil
 	end
 	-- You cannot solve something in no guesses, or finish a course in no strokes.
-	if not Check.number(value, if info.best == "low" then 1 else 0, MAX_VALUE) then
+	if not Check.number(value, if way == "low" then 1 else 0, MAX_VALUE) then
 		return false, nil
 	end
 	return true, value

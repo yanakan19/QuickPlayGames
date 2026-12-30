@@ -553,6 +553,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "Minesweeper",
+		practice = true,
+		practiceBest = "low",
+		unit = "seconds",
 		name = "Minesweeper Race",
 		category = "puzzles",
 		blurb = "Clear the Field First",
@@ -681,6 +684,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "StopTheClock",
+		practice = true,
+		practiceBest = "high",
+		unit = "points",
 		name = "Stop the Clock",
 		category = "action",
 		blurb = "Count it in your head",
@@ -714,6 +720,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "BrickBreaker",
+		practice = true,
+		practiceBest = "high",
+		unit = "bricks",
 		name = "Brick Breaker Race",
 		category = "action",
 		blurb = "Clear your wall first",
@@ -725,6 +734,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "LaneDodger",
+		practice = true,
+		practiceBest = "high",
+		unit = "rows",
 		name = "Lane Dodger",
 		category = "action",
 		blurb = "Dodge and go further",

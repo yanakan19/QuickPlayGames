@@ -54,4 +54,19 @@ t.test("hostile input and full matches", function()
 	t.ok(hard > 75, "hard won only " .. hard)
 end)
 
+t.test("practice: one stopper plays every round for points", function()
+	local state = Rules.new(5, 1, { solo = true })
+	local now = 0
+	for round = 1, state.total do
+		now += Rules.READY
+		Rules.tick(state, now)
+		local at = state.target
+		Rules.apply(state, 1, { round = round, at = at }, now + at)
+		t.eq(state.phase, "reveal")
+		now += at + Rules.REVEAL
+		Rules.tick(state, now)
+	end
+	t.eq((Rules.result(state) :: any).score[1], 500)
+end)
+
 t.done()

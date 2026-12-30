@@ -72,6 +72,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 	local myMeter = meter("Mine", "You", "you")
 	local theirMeter = meter("Theirs", "Them", "opp")
+	theirMeter.row.Visible = not state.solo
 
 	local board = Kit.new("Frame", {
 		Name = "Field",
@@ -335,7 +336,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local across = math.max(w, math.min(width - 6, 300))
 			local left = (width - across) // 2
 			local half = (across - gap * 2) // 2
-			place(myMeter, left, top, half)
+			place(myMeter, left, top, if state.solo then across else half)
 			place(theirMeter, left + across - half, top, half)
 			put(frozen, left, top - 4, across, 32)
 			put(board, (width - w) // 2, top + 26 + gap, w, h)

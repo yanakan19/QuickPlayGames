@@ -21,6 +21,7 @@ export type State = {
 	wins: { number },
 	winner: number, -- of the round being revealed
 	done: boolean,
+	solo: boolean?, -- practice: one stopper, and `wins[1]` is points
 }
 
 local CHOICES = { 3, 5, 7 }
@@ -57,6 +58,7 @@ function Rules.new(seed: number, _first: number, options: Types.Options?): State
 		wins = { 0, 0 },
 		winner = 0,
 		done = false,
+		solo = options ~= nil and options.solo == true,
 	}
 	start(state)
 	return state
@@ -87,7 +89,11 @@ end
 local function reveal(state: State, now: number): Types.Event
 	local a, b = miss(state, 1), miss(state, 2)
 	state.winner = if a == b then 0 elseif a < b then 1 else 2
-	if state.winner ~= 0 then
+	if state.solo then
+		-- A point for every hundredth inside a second of the target.
+		state.winner = 0
+		state.wins[1] += if a < 100 then 100 - a else 0
+	elseif state.winner ~= 0 then
 		state.wins[state.winner] += 1
 	end
 	state.phase = "reveal"
@@ -101,7 +107,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 	local at = if claimed >= mine - Rules.LAG and claimed <= mine + Rules.AHEAD then claimed else mine
 	state.stops[seat] = math.round(math.max(0, at) * 100) / 100
 	local events: { Types.Event } = { { kind = "stop", seat = seat, only = seat } }
-	if state.stops[1] >= 0 and state.stops[2] >= 0 then
+	if state.stops[1] >= 0 and (state.solo or state.stops[2] >= 0) then
 		table.insert(events, reveal(state, now))
 	end
 	return events
@@ -129,7 +135,7 @@ function Rules.tick(state: State, now: number): { Types.Event }
 		return {}
 	end
 	local left = state.total - state.round
-	if left <= 0 or math.abs(state.wins[1] - state.wins[2]) > left then
+	if left <= 0 or (not state.solo and math.abs(state.wins[1] - state.wins[2]) > left) then
 		state.done = true
 		return { { kind = "done" } }
 	end
@@ -145,6 +151,9 @@ function Rules.result(state: State): Types.Result?
 		return nil
 	end
 	local a, b = state.wins[1], state.wins[2]
+	if state.solo then
+		return { winner = 0, reason = "rounds", score = { a, 0 } }
+	end
 	return { winner = if a == b then 0 elseif a > b then 1 else 2, reason = "rounds", score = { a, b } }
 end
 
@@ -160,14 +169,17 @@ function Rules.view(state: State, seat: number): any
 		theirs = if shown then state.stops[3 - seat] else -1,
 		winner = if shown then state.winner else 0,
 		score = table.clone(state.wins),
-		series = {
-			mode = "rounds",
-			round = state.round,
-			total = state.total,
-			wins = table.clone(state.wins),
-			over = false,
-			winner = 0,
-		},
+		solo = state.solo,
+		series = if state.solo
+			then nil
+			else {
+				mode = "rounds",
+				round = state.round,
+				total = state.total,
+				wins = table.clone(state.wins),
+				over = false,
+				winner = 0,
+			},
 		done = state.done,
 	}
 end

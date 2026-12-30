@@ -61,6 +61,7 @@ export type GameInfo = {
 	howTo: { string }, -- 2 to 4 short lines
 	solo: boolean?, -- offers Practice instead of a CPU
 	best: ("high" | "low")?, -- keeps Rules.best, and which way is better. Without it a win streak is kept
+	practiceBest: ("high" | "low")?, -- the same for Practice only; people and CPU keep streaks
 	unit: string?, -- what `best` counts, e.g. "guesses"
 	variantOf: string?, -- the same game played another way: shown inside that game, not on its own
 	variant: string?, -- what this way of playing is called there

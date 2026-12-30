@@ -34,6 +34,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local seat, other = ctx.seat, 3 - ctx.seat
 	local state: any = ctx.state
 	local alive, mine = true, false
+	local solo: boolean = state.solo == true
+	local top = if solo then 0 else STRIP -- practice has no rival wall
 	local me = copy(state.players[seat])
 	local them = copy(state.players[other])
 	local before: Rules.Player? = nil -- their last flight, until the new one begins
@@ -46,6 +48,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.fromScale(0.5, 0),
 		Size = UDim2.fromOffset(172, STRIP - 6),
+		Visible = not solo,
 		Parent = root,
 	})
 	local rival = Kit.new("Frame", {
@@ -93,8 +96,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- Mine ----------------------------------------------------------------------
 	local area = Kit.group({
-		Position = UDim2.fromOffset(0, STRIP),
-		Size = UDim2.new(1, 0, 1, -STRIP),
+		Position = UDim2.fromOffset(0, top),
+		Size = UDim2.new(1, 0, 1, -top),
 		Parent = root,
 	})
 	local field = Kit.new("Frame", {
@@ -262,10 +265,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		px += (toward / W - px) * math.min(1, dt * 8)
 		theirPaddle.Position = UDim2.fromScale(px, Rules.LINE / H)
 
-		note.Visible = me.cleared >= 0 or them.cleared >= 0 or state.over or now < 4
+		note.Visible = me.cleared >= 0 or (not solo and them.cleared >= 0) or state.over or now < 4
 		note.Text = if me.cleared >= 0
 			then "Wall cleared!"
-			elseif them.cleared >= 0 then "They cleared theirs"
+			elseif not solo and them.cleared >= 0 then "They cleared theirs"
 			elseif state.over then "Time!"
 			else "Drag to move"
 		local count = 0

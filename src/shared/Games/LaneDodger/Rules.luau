@@ -13,7 +13,7 @@ export type Player = {
 	passed: number, -- rows got through
 	out: boolean,
 }
-export type State = { seed: number, over: boolean, players: { Player } }
+export type State = { seed: number, over: boolean, solo: boolean?, players: { Player } }
 
 local Rules = { duration = 90, LANES = 3 }
 
@@ -77,11 +77,12 @@ function Rules.advance(player: Player, seed: number, upto: number): (number, boo
 	return passed, false
 end
 
-function Rules.new(seed: number, _first: number, _options: Types.Options?): State
+function Rules.new(seed: number, _first: number, options: Types.Options?): State
 	local function player(): Player
 		return { lane = 2, moves = {}, passed = 0, out = false }
 	end
-	return { seed = seed, over = false, players = { player(), player() } }
+	local solo = options ~= nil and options.solo == true
+	return { seed = seed, over = false, solo = solo, players = { player(), player() } }
 end
 
 function Rules.turn(_state: State): number
@@ -114,6 +115,10 @@ end
 
 local function judge(state: State, upto: number, events: { Types.Event })
 	for seat, player in state.players do
+		-- Practice: nobody is in the other car.
+		if state.solo and seat ~= 1 then
+			continue
+		end
 		local passed, crashed = Rules.advance(player, state.seed, upto)
 		if crashed then
 			table.insert(events, { kind = "crash", seat = seat, row = player.passed + 1 } :: Types.Event)
@@ -141,6 +146,12 @@ end
 
 function Rules.result(state: State): Types.Result?
 	local a, b = state.players[1], state.players[2]
+	if state.solo then
+		if not (state.over or a.out) then
+			return nil
+		end
+		return { winner = 0, reason = if a.out then "crashed" else "time", score = { a.passed, 0 } }
+	end
 	local decided = state.over
 		or (a.out and b.out)
 		or (a.out and b.passed > a.passed)
@@ -170,6 +181,7 @@ function Rules.view(state: State, _seat: number): any
 	return {
 		seed = state.seed,
 		over = state.over,
+		solo = state.solo,
 		players = players,
 		score = { state.players[1].passed, state.players[2].passed },
 	}

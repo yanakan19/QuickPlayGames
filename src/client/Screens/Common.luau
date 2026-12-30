@@ -842,7 +842,14 @@ function Common.number(value: number): string
 	return (sign :: string) .. (string.gsub(grouped, "^,", "")) .. (rest :: string)
 end
 
-local UNITS = { guesses = "guess", points = "point", strokes = "stroke", seconds = "second" }
+local UNITS = {
+	guesses = "guess",
+	points = "point",
+	strokes = "stroke",
+	seconds = "second",
+	rows = "row",
+	bricks = "brick",
+}
 
 function Common.amount(value: number, unit: string?): string
 	local word = unit or "points"

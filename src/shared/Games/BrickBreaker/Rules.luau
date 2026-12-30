@@ -20,7 +20,7 @@ export type Player = {
 	seen: number,
 	cleared: number, -- when the wall was finished, or -1
 }
-export type State = { seed: number, total: number, over: boolean, players: { Player } }
+export type State = { seed: number, total: number, over: boolean, solo: boolean?, players: { Player } }
 export type Hit = { t: number, i: number }
 export type Point = { t: number, x: number, y: number }
 export type Flight = { time: number, x: number, hits: { Hit }, path: { Point } }
@@ -228,7 +228,7 @@ function Rules.build(seed: number): ({ boolean }, number)
 	return wall, total
 end
 
-function Rules.new(seed: number, _first: number, _options: Types.Options?): State
+function Rules.new(seed: number, _first: number, options: Types.Options?): State
 	local wall, total = Rules.build(seed)
 	local players = {}
 	for seat = 1, 2 do
@@ -246,7 +246,8 @@ function Rules.new(seed: number, _first: number, _options: Types.Options?): Stat
 			cleared = -1,
 		}
 	end
-	return { seed = seed, total = total, over = false, players = players }
+	local solo = options ~= nil and options.solo == true
+	return { seed = seed, total = total, over = false, solo = solo, players = players }
 end
 
 function Rules.turn(_state: State): number
@@ -293,7 +294,8 @@ function Rules.tick(state: State, now: number): { Types.Event }
 	end
 	local upto = math.min(now, Rules.duration)
 	for seat, player in state.players do
-		if player.cleared >= 0 then
+		-- Practice: no ball is served to the empty seat.
+		if player.cleared >= 0 or (state.solo and seat ~= 1) then
 			continue
 		end
 		local hits = Rules.count(player, state.total, upto)
@@ -329,6 +331,9 @@ function Rules.result(state: State): Types.Result?
 		return nil
 	end
 	local a, b = state.players[1], state.players[2]
+	if state.solo then
+		return { winner = 0, reason = if a.cleared >= 0 then "cleared" else "bricks", score = { a.broken, 0 } }
+	end
 	local winner = if a.broken > b.broken then 1 elseif b.broken > a.broken then 2 else 0
 	if a.cleared >= 0 and b.cleared >= 0 then
 		winner = if a.cleared < b.cleared then 1 elseif b.cleared < a.cleared then 2 else 0
@@ -356,8 +361,9 @@ function Rules.view(state: State, _seat: number): any
 		seed = state.seed,
 		total = state.total,
 		over = state.over,
+		solo = state.solo,
 		players = players,
-		score = { state.players[1].broken, state.players[2].broken },
+		score = { state.players[1].broken, if state.solo then 0 else state.players[2].broken },
 	}
 end
 

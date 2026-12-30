@@ -25,6 +25,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local state: any = ctx.state
 	local them: string = (ctx :: any).opponent or "Them"
 	local active, alive, showing = false, true, false
+	local solo: boolean = state.solo == true
 	local pressed: number? = nil -- what you stopped on, this round
 
 	local root = maid:add(Kit.group({ Name = "StopTheClock", ClipsDescendants = true, Parent = ctx.parent }))
@@ -92,6 +93,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 	local myDot, myLabel = marker("Mine", "you", true)
 	local theirDot, theirLabel = marker("Theirs", "opp", false)
+	theirDot.Visible, theirLabel.Visible = not solo, not solo
 
 	local stop: () -> ()
 	local button = Kit.button("Stop", "main", function()
@@ -123,7 +125,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local at = math.round((ctx.now() - runStart()) * 100) / 100
 		pressed = at
 		face.Text = "Stopped"
-		note.Text = "Waiting for " .. them
+		note.Text = if solo then "" else "Waiting for " .. them
 		Sound.play("tap")
 		Motion.pop(dial, 0.92)
 		ctx.act({ round = state.round, at = at })
@@ -175,7 +177,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		place(myDot, myLabel, 0, true)
 		place(theirDot, theirLabel, 0, false)
-		note.Text = "And the stops are..."
+		note.Text = if solo then "And your stop is..." else "And the stops are..."
 		local length = if Motion.reduced() then 0.05 else 1.2
 		local elapsed = 0
 		while elapsed < length and alive do
@@ -190,7 +192,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 		myLabel.Text = text("You", mine)
 		theirLabel.Text = text(them, theirs)
-		if state.winner == 0 then
+		if solo then
+			local off = math.round(math.abs(mine - state.target) * 100)
+			local points = if mine >= 0 then math.max(0, 100 - off) else 0
+			note.Text = `+{points} {if points == 1 then "point" else "points"}`
+			Sound.play(if points > 0 then "good" else "bad")
+		elseif state.winner == 0 then
 			note.Text = "A tie: no point"
 		else
 			note.Text = if state.winner == me then "You win the round" else them .. " wins the round"

@@ -20,9 +20,13 @@ end
 -- Today's and all-time best to beat: your own practice counts for your own eyes.
 function Bests.score(profile: any, gameId: string): (number?, number?)
 	local info = Games.info(gameId)
-	local way = info and info.best
+	local way = info and (info.best or info.practiceBest)
+	-- Without `best`, the mark against people is a win streak, not a score.
+	local keys = if info and info.practiceBest
+		then { gameId .. "/practice" }
+		else { gameId, gameId .. "/practice" }
 	local day, all = nil :: number?, nil :: number?
-	for _, key in { gameId, gameId .. "/practice" } do
+	for _, key in keys do
 		local mark = profile and profile.marks and profile.marks[key]
 		if mark then
 			all = pick(way, all, mark.all)
@@ -56,6 +60,8 @@ function Bests.remember(gameId: string, from: string, best: any)
 		if from ~= "people" then
 			key ..= "/practice"
 		end
+	elseif from == "practice" and info and info.practiceBest then
+		key ..= "/practice"
 	elseif from ~= "people" then
 		key ..= "/" .. from
 	end

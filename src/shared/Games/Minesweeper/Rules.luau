@@ -19,6 +19,8 @@ export type State = {
 	hits: { number },
 	winner: number, -- 0 until someone clears it
 	over: boolean, -- time ran out
+	solo: boolean?, -- practice: one field
+	clearedAt: number?,
 }
 
 local USUAL = 9
@@ -45,6 +47,7 @@ function Rules.new(seed: number, _first: number, options: Types.Options?): State
 		hits = { 0, 0 },
 		winner = 0,
 		over = false,
+		solo = options ~= nil and options.solo == true,
 	}
 end
 
@@ -77,6 +80,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 	local events: { Types.Event } = { { kind = "open", seat = seat, only = seat, cells = opened } }
 	if state.cleared[seat] >= state.goal then
 		state.winner = seat
+		state.clearedAt = now
 		table.insert(events, { kind = "cleared", seat = seat } :: any)
 	end
 	return events
@@ -96,13 +100,22 @@ function Rules.result(state: State): Types.Result?
 	if not ended(state) then
 		return nil
 	end
-	local score = { share(state, 1), share(state, 2) }
+	local score = { share(state, 1), if state.solo then 0 else share(state, 2) }
+	if state.solo then
+		return { winner = 0, reason = if state.winner == 1 then "field cleared" else "time", score = score }
+	end
 	if state.winner ~= 0 then
 		return { winner = state.winner, reason = "field cleared", score = score }
 	end
 	local a, b = state.cleared[1], state.cleared[2]
 	local winner = if a == b then 0 elseif a > b then 1 else 2
 	return { winner = winner, reason = "most cleared", score = score }
+end
+
+-- Practice keeps the whole seconds it took to clear the field.
+function Rules.best(state: State, seat: number): number?
+	local at = state.clearedAt
+	return if at and state.winner == seat then math.max(1, math.ceil(at)) else nil
 end
 
 -- Where the mines are is never sent, and of the other player only the share.
@@ -113,6 +126,7 @@ function Rules.view(state: State, seat: number): any
 		cells = table.clone(state.seen[seat]),
 		frozen = state.frozen[seat],
 		done = ended(state),
+		solo = state.solo,
 		score = { share(state, 1), share(state, 2) },
 	}
 end
