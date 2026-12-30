@@ -13,9 +13,9 @@ export type Skill = {
 }
 
 Cpu.skills = {
-	easy = { every = 0.11, late = 0.18, speed = 0.97, miss = 0.35 },
-	medium = { every = 0.09, late = 0.14, speed = 1.3, miss = 0.25 },
-	hard = { every = 0.083, late = 0.12, speed = 1.5, miss = 0.21 },
+	easy = { every = Physics.SEND, late = 0.18, speed = 0.97, miss = 0.35 },
+	medium = { every = Physics.SEND, late = 0.14, speed = 1.3, miss = 0.25 },
+	hard = { every = Physics.SEND, late = 0.12, speed = 1.5, miss = 0.21 },
 } :: { [string]: Skill }
 
 -- One guess per touch of the puck, so it commits to it and does not dither.

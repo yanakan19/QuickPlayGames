@@ -91,7 +91,7 @@ function Rules.apply(state: State, seat: number, action: any, now: number): { Ty
 	end
 	table.insert(keys, { t = t, x = x, y = y })
 	-- A flood of points cannot grow the state.
-	while #keys > 24 do
+	while #keys > 40 do
 		table.remove(keys, 1)
 	end
 	return events
