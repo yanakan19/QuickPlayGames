@@ -289,7 +289,9 @@ async function day(browser, [n, stage, first, second]) {
   console.log("made", path.basename(out));
 }
 
-(async () => {
+module.exports = { HEAD, TAIL, GAMES };
+
+if (require.main === module) (async () => {
   fs.mkdirSync(SHOTS, { recursive: true });
   const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
   const queue = DAYS.filter((d) => !only || only.includes(d[1]));

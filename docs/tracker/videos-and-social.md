@@ -86,3 +86,8 @@ Trailers, posts, captions, accounts and growth. Files are in `docs/art/video/`.
 - Asked: 29 Dec 00:57.
 - Did: Made. A newer banner came with 1.9 (ART-011); the owner uploads it by hand.
 - Version: none. Refs: `docs/art/youtube-banner.png`
+
+### VIDEO-018 · Video for the 1.9 game page · In progress
+- Asked: 30 Dec, after 1.9 went live. "can you make a video thumbnail for it".
+- Did: `docs/art/video/page-video.js` films 10 games in the wide PC view, silent, names only, no "Play Now", as Roblox's rules ask. It is drawn by the simulator, not recorded in Roblox, so Roblox may refuse it; three uploads a month and refusals count. Suggested: record the same scenes in Roblox on the PC.
+- Version: 1.9. Refs: `docs/art/video/page-video.js`. Replaces the older VIDEO-001 trailer for the page.

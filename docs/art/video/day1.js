@@ -177,7 +177,7 @@ function capture(stage, source = SPEC) {
     if (!text.includes(from)) throw new Error("render.js has changed: " + from);
     fs.writeFileSync(render, text.replace(from, to));
   };
-  edit("deviceScaleFactor: 1", "deviceScaleFactor: 2");
+  edit("deviceScaleFactor: 1", `deviceScaleFactor: ${process.env.SCALE || 2}`);
   edit(" + btn(12, 44) + btn(64, 44)", "");
   // only this stage's test
   const spec = source.replace("__THEME__", DIARY ? "dark" : "light").replace("__STAGE__", stage).replace("return function(t)",
