@@ -26,15 +26,29 @@ function field() {
   for (let x = -10; x < 575; x += 17) s += `<circle cx="${n2(x)}" cy="${n2(292 - rnd() * 14)}" r="${n2(14 + rnd() * 11)}" fill="${rnd() > 0.5 ? '#3E7D4A' : '#356F42'}"/>`;
   s += '<rect y="300" width="560" height="400" fill="url(#grass)"/>';
   for (let i = -5; i <= 5; i += 2) s += `<path d="M${280 + i * 14} 300 H${280 + (i + 1) * 14} L${280 + (i + 1) * 105} 700 H${280 + i * 105}Z" fill="#fff" opacity=".09"/>`;
-  return s + '<rect y="300" width="560" height="400" fill="#000" filter="url(#blades)" opacity=".4"/>';
+  s += '<rect y="300" width="560" height="400" fill="#000" filter="url(#blades)" opacity=".4"/>';
+  // a rail fence at the far end, flags and straw bales down the sides
+  s += '<path d="M0 312H560M0 322H560" stroke="#B98A55" stroke-width="3"/>';
+  for (let x = 8; x < 560; x += 34) s += `<rect x="${x}" y="304" width="5" height="24" rx="1" fill="#8A5F33"/>`;
+  for (const [x, y, k, c] of [[34, 372, 0.8, '#E8473C'], [526, 372, 0.8, '#2F8FD8'], [16, 470, 1.15, '#FFD23F'], [544, 470, 1.15, '#E8473C']]) {
+    const way = x < 280 ? 1 : -1;
+    s += `<ellipse cx="${x + way * 12 * k}" cy="${y + 2}" rx="${18 * k}" ry="${4 * k}" fill="#000" opacity=".25"/><path d="M${x} ${y}V${y - 74 * k}" stroke="#E9E4D6" stroke-width="${4 * k}"/><path d="M${x} ${y - 74 * k}q${way * 16 * k} ${-4 * k} ${way * 34 * k} ${9 * k}q${-way * 18 * k} ${2 * k} ${-way * 34 * k} ${13 * k}Z" fill="${c}"/>`;
+  }
+  for (const [x, y] of [[-8, 540], [502, 540]]) {
+    s += `<ellipse cx="${x + 40}" cy="${y + 46}" rx="48" ry="11" fill="#000" opacity=".3"/><rect x="${x}" y="${y}" width="66" height="46" rx="8" fill="url(#bale)"/><rect x="${x}" y="${y}" width="66" height="46" rx="8" fill="#000" filter="url(#straw)" opacity=".5"/><path d="M${x + 18} ${y}v46M${x + 48} ${y}v46" stroke="#7A4A20" stroke-width="4"/>`;
+  }
+  return s + '<rect width="560" height="700" fill="url(#vignette)"/>';
 }
 
 // the target, 440 x 520: a straw boss with the face, on a wooden stand
 function target() {
   const C = 220, R = 200;
   const colours = ['#F4F1E8', '#2B2833', '#2F8FD8', '#DF3F36', '#FFD23F'];
-  let s = '';
+  // the stand's shadow on the grass
+  let s = `<ellipse cx="${C + 18}" cy="508" rx="190" ry="12" fill="#000" opacity=".3"/>`;
   for (const side of [-1, 1]) s += `<path d="M${C + side * 90} 330 L${C + side * 150} 514" stroke="#5B3718" stroke-width="30" stroke-linecap="round"/><path d="M${C + side * 90} 330 L${C + side * 150} 514" stroke="#A8672F" stroke-width="20" stroke-linecap="round"/>`;
+  // the boss has depth: its side shows down and to the right
+  s += `<circle cx="${C + 1}" cy="${C + 1}" r="219" fill="#6E4A14"/>`;
   s += `<circle cx="${C}" cy="${C}" r="219" fill="#B98A35"/><circle cx="${C}" cy="${C}" r="216" fill="#E2B658"/><circle cx="${C}" cy="${C}" r="216" fill="#000" filter="url(#straw)" opacity=".6"/>`;
   for (let ring = 1; ring <= 10; ring++) {
     const band = Math.floor((ring - 1) / 2);
@@ -48,7 +62,9 @@ function target() {
 function bow() {
   const limb = 'M22 164 C70 74 150 80 250 76 C300 62 400 62 450 76 C550 80 630 74 678 164';
   const stroke = (w, c, d = limb) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  let s = stroke(26, '#3A1F0E') + stroke(19, 'url(#wood)') + stroke(4, '#F0B978', 'M40 139 C85 74 160 78 250 73 C300 60 400 60 450 73 C540 78 615 74 660 139');
+  // a soft shadow under the limbs
+  let s = `<g transform="translate(6 12)" opacity=".22">${stroke(24, '#000')}</g>`;
+  s += stroke(26, '#3A1F0E') + stroke(19, 'url(#wood)') + stroke(4, '#F0B978', 'M40 139 C85 74 160 78 250 73 C300 60 400 60 450 73 C540 78 615 74 660 139');
   s += stroke(40, '#1E1A26', 'M296 68 C330 64 370 64 404 68');
   for (let x = 306; x < 400; x += 13) s += `<path d="M${x} 50 l-7 34" stroke="#5A536B" stroke-width="3"/>`;
   return s + `<circle cx="22" cy="164" r="10" fill="#E8E2D0" stroke="#3A1F0E" stroke-width="4"/><circle cx="678" cy="164" r="10" fill="#E8E2D0" stroke="#3A1F0E" stroke-width="4"/>`;
@@ -74,6 +90,8 @@ function end(you) {
 (async () => {
   const defs = grad('sky', [[0, '#6FC0F2'], [1, '#D8F1FB']]) + grad('grass', [[0, '#5DA848'], [1, '#3F8A35']])
     + grad('wood', [[0, '#C9813F'], [1, '#7A4520']]) + grad('shaft', [[0, '#8A5A2B'], [0.5, '#F0CB8C'], [1, '#8A5A2B']], 'x1="0" y1="0" x2="1" y2="0"')
+    + grad('bale', [[0, '#F5D272'], [1, '#B0812C']])
+    + grad('vignette', [[0.62, '#000', 0], [1, '#000', 0.32]], 'cx=".5" cy=".46" r=".72"', 'radial')
     + grad('dome', [[0, '#fff', 0.1], [0.6, '#fff', 0], [1, '#000', 0.2]], 'cx=".42" cy=".36" r=".68"', 'radial')
     + noise('blades', '.5 .12', [0, 0.15, 0], 2, -0.8, 4) + noise('straw', '.04 .5', [0.45, 0.3, 0], 2.4, -0.9, 5) + noise('paper', '.8', [0, 0, 0], 1.5, -0.55, 3);
   const s = cell(0, 0, 560, 700, field()) + cell(572, 0, 440, 520, target()) + cell(0, 712, 700, 200, bow())

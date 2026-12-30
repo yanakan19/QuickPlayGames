@@ -3,6 +3,7 @@
 -- The die tumbles, the token hops square by square, then climbs or slides.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Pictures = require(script.Parent.Pictures)
 local Keys = require(script.Parent.Parent.Ui.Keys)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
@@ -61,8 +62,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local board = Kit.new("Frame", { Name = "Table", Theme = { BackgroundColor3 = "card" }, Parent = root })
 	Kit.outline(board)
 	local side = 300
+	local pictures = Pictures.has("play-snakes")
+	if pictures then
+		-- the squares, ladders and snakes are all painted on it
+		Pictures.new("snakeBoard", { Name = "Art", Size = UDim2.fromScale(1, 1), Parent = board })
+	end
 
-	for n = 1, 100 do
+	for n = 1, if pictures then 0 else 100 do
 		local at = spot(n)
 		local row, col = (n - 1) // 10, math.floor(at.X * 10)
 		Kit.new("TextLabel", {
@@ -102,6 +108,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	local function drawPaths()
 		paths:ClearAllChildren()
+		if pictures then
+			return
+		end
 		local cell = side / 10
 		for foot, top in Rules.LADDERS do
 			local a, b = spot(foot) * side, spot(top) * side
@@ -166,7 +175,19 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Theme = { BackgroundColor3 = if seat == me then "you" else "opp" },
 			Parent = board,
 		})
-		Kit.new("UIStroke", { Thickness = 2, Theme = { Color = "card" }, Parent = token })
+		if pictures then
+			token.BackgroundTransparency = 1
+			Pictures.new(if seat == me then "snakeTokenYou" else "snakeTokenOpp", {
+				Name = "Art",
+				AnchorPoint = Vector2.new(0.5, 0.6),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1.6, 1.6),
+				ZIndex = 8 + seat,
+				Parent = token,
+			})
+		else
+			Kit.new("UIStroke", { Thickness = 2, Theme = { Color = "card" }, Parent = token })
+		end
 		tokens[seat] = token
 	end
 
@@ -208,7 +229,20 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Parent = die,
 		})
 	end
+	local dieArt: ImageLabel? = nil
+	if pictures then
+		die.BackgroundTransparency = 1
+		local stroke = die:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke:Destroy()
+		end
+		dieArt = Pictures.new("die1", { Name = "Art", Size = UDim2.fromScale(1.1, 1.1), Parent = die })
+	end
 	local function face(value: number)
+		if dieArt then
+			Pictures.show(dieArt, "die" .. math.clamp(value, 1, 6))
+			return
+		end
 		local on = PIPS[value] or {}
 		for i, pip in pips do
 			pip.Visible = table.find(on, i) ~= nil

@@ -23,6 +23,13 @@ return function(t)
 			})
 			Store.set("settings", settings)
 		end)
+		-- the phone plays with the uploaded picture, the rest with frames
+		if viewport.X == 390 then
+			c:run(function()
+				c:require(c.ctx.playerScripts.Client.Ui.Images).sheets["play-snakes"] =
+					"rbxasset://harness/play-snakes.png"
+			end)
+		end
 		c:run(c:require(c.ctx.playerScripts.Client.Ui.Theme).set, theme)
 		if less then
 			c:run(function()

@@ -46,6 +46,7 @@ return function(t)
 				"play-airhockey",
 				"play-blocktower",
 				"play-road",
+				"play-snakes",
 				"play-fruit",
 			}
 		do

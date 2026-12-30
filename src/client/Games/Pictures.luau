@@ -79,6 +79,7 @@ pieces.laneArt = piece("bowling", 0, 0, 600, 960)
 pieces.pin = piece("bowling", 620, 0, 120, 270)
 pieces.pinDown = piece("bowling", 620, 290, 264, 120)
 pieces.bowlingBall = piece("bowling", 620, 430, 200, 200)
+pieces.dartShadow = piece("darts", 0, 800, 224, 224)
 pieces.dartBoard = piece("darts", 0, 0, 800, 800)
 pieces.dartYou = piece("darts", 812, 0, 200, 200)
 pieces.dartOpp = piece("darts", 812, 204, 200, 200)
@@ -123,6 +124,13 @@ pieces.roadBush = piece("road", 0, 630, 160, 160)
 for n = 0, 24 do
 	local name = if n < 12 then "fruit" .. (n + 1) elseif n < 24 then "half" .. (n - 11) else "fruitBomb"
 	pieces[name] = piece("fruit", (n % 6) * 170, (n // 6) * 170, 170, 170)
+end
+-- Snakes and Ladders: the painted board, the two tokens and the die (play-snakes.js)
+pieces.snakeBoard = piece("snakes", 0, 0, 880, 880)
+pieces.snakeTokenYou = piece("snakes", 900, 0, 120, 120)
+pieces.snakeTokenOpp = piece("snakes", 900, 124, 120, 120)
+for n = 1, 6 do
+	pieces["die" .. n] = piece("snakes", 900, 260 + (n - 1) * 124, 120, 120)
 end
 -- Mancala's own two sheets (make-mancala.js)
 local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
