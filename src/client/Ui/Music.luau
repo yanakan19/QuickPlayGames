@@ -8,7 +8,12 @@ local GIVE_UP = 15 -- seconds a track may take to show its length
 
 local Music = {
 	-- "rbxassetid://..." strings. With none it is silent.
-	tracks = {} :: { string },
+	tracks = {
+		"rbxassetid://1840094142", -- Gentle Breeze (APM)
+		"rbxassetid://1848354536", -- Relaxed Scene (APM)
+		"rbxassetid://1842327973", -- Summer Country (APM)
+		"rbxassetid://1839128813", -- Sunny Journey (APM)
+	} :: { string },
 	level = "off",
 }
 

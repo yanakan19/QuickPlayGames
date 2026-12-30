@@ -27,9 +27,9 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: The red and blue cups were not changed to plain ones for the age rating. Do not redraw them unless asked. See SAFE-003.
 - Version: 1.4. Refs: chat only
 
-### ART-006 · Background music · Partly
+### ART-006 · Background music · Done
 - Asked: 29 Dec 01:26. A looped playlist of uplifting but calm songs, Off, Soft or Loud.
-- Did: The player and settings are built. `Music.tracks` in the repo is empty: four free licensed tracks were to be chosen when publishing 1.8, and no IDs came back. Silent until they are filled in.
+- Did: The player and settings are built. Four free APM tracks, chosen when publishing 1.8, are in `Music.tracks` (IDs saved 30 Dec).
 - Version: 1.8. Refs: 883b501, `src/client/Ui/Music.luau`
 
 ### ART-007 · Off, Soft and Loud for game sounds · Done
@@ -47,9 +47,9 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: Done, plus Lane Dodger and Brick Breaker, in the new sheet `games-5`. Needs uploading.
 - Version: 1.9. Refs: d568df6
 
-### ART-010 · Picture IDs missing from the repo · Queued
+### ART-010 · Picture IDs missing from the repo · Partly
 - Asked: 29 Dec, promised by the chat: save the picture and music IDs after each publish.
-- Did: The 1.8 report never came back, so its IDs are not saved, and 1.9 changes more sheets. To upload with 1.9, once the games worktree is merged: games-3, games-4, games-5, play-shuffle, play-archery, play-airhockey, play-darts, play-bowling, play-goal, play-fruit, play-snakes, play-road, welcome, mancala-board, mancala-bits, basket-court, basket-bits, and four music tracks. Check `Images.sheets` for empty IDs before writing the prompt.
+- Did: The seven 1.8 pictures and four tracks are saved. Still blank until the 1.9 report: games-5, play-shuffle, play-archery, play-airhockey, play-darts, play-bowling, play-goal, play-fruit, play-snakes, play-road, and the 34 sounds.
 - Version: 1.9. Refs: `src/client/Ui/Images.luau`
 
 ### ART-011 · Banner and thumbnails with the new name · Partly

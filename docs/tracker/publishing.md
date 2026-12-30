@@ -47,14 +47,14 @@ What went live, how publishing is done, and the repository. Player-facing notes 
 - Did: Prompt given at e02d3e5. No message in the chat confirms the publish.
 - Version: 1.7. Refs: e02d3e5
 
-### PUB-010 · 1.8 Game On · Partly
+### PUB-010 · 1.8 Game On · Done
 - Asked: 29 Dec 01:26. A prompt that publishes straight away with no tests.
-- Did: Prompt given at 4b1c9f5. The report with picture and music IDs never came back. The owner's comments of 30 Dec are about games new in 1.8, so it is very likely live.
+- Did: Published at 4b1c9f5, as the PC session said on 30 Dec. Its picture and music IDs are saved.
 - Version: 1.8. Refs: 4b1c9f5
 
 ### PUB-011 · 1.9, one publish prompt · In progress
 - Asked: 30 Dec 11:18. A single prompt for the whole new version.
-- Did: Everything is merged. Notes "Fresh Looks" and the store text (64 games) are written, and the publish prompt was given on 30 Dec. Waiting for the owner to publish and paste back the picture, sound and music IDs (ART-010).
+- Did: Everything is merged and the prompt was given at ee9a535. Two sessions on the owner's PC started it at once, one with an older prompt (b1913d6, without the Ludo score); one was to be stopped. Waiting for the publish report and its IDs (ART-010).
 - Version: 1.9. Refs: 2e965e1, d568df6, f0d2f72, d960d5b
 
 ### PUB-012 · Repository renamed to QuickPlayGames · Done

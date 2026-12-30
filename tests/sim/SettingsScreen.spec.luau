@@ -123,9 +123,9 @@ return function(t)
 
 	t.test("sound levels set the volumes, and the music loops its list", function()
 		local world = t.World.new()
-		local c = world:startServer():join({ UserId = 1, Name = "Robin", viewport = PHONE })
+		local server = world:startServer()
+		local c = server:join({ UserId = 1, Name = "Robin", viewport = PHONE })
 		world:advance(3)
-		local Sound, Music = module(c, "Ui", "Sound"), module(c, "Ui", "Music")
 		local function heard(name)
 			local out
 			c:run(function()
@@ -133,6 +133,21 @@ return function(t)
 			end)
 			return out
 		end
+		local shipped = module(c, "Ui", "Music").tracks
+		t.ok(#shipped > 0, "there is music to play")
+		t.eq(heard("Music").SoundId, shipped[1])
+
+		-- Someone who turned music off hears none when they come back.
+		server:run(function()
+			local Profiles = require(game:GetService("ServerScriptService").Server.Systems.Profiles)
+			Profiles.data(1).settings.music = "off"
+		end)
+		c:leave()
+		world:advance(10)
+		c = server:join({ UserId = 1, Name = "Robin", viewport = PHONE })
+		world:advance(3)
+		local Sound, Music = module(c, "Ui", "Sound"), module(c, "Ui", "Music")
+		t.ok(not heard("Music"), "silent when off")
 		local function volume(level)
 			c:run(function()
 				Sound.level = level
@@ -142,6 +157,10 @@ return function(t)
 		end
 		t.eq(volume("loud"), 0.45)
 		t.near(volume("soft"), 0.18, 0.001)
+		c:run(function()
+			Music.tracks = {}
+			Music.set("soft")
+		end)
 		t.ok(not heard("Music"), "silent with no tracks")
 		c:run(function()
 			Music.tracks = { "rbxassetid://1", "rbxassetid://2" }

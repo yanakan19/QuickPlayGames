@@ -39,7 +39,7 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 
 ## Where things stand (30 December 2026)
 
-- **Live:** very likely 1.8, "Game On". Its publish report never came back (PUB-010).
+- **Live:** 1.8, "Game On" (PUB-010).
 - **Next:** 1.9, "Fresh Looks" (PUB-011). Not published.
 - **Merged for 1.9:** everything: menus, categories, Rematch, Practice, Ludo, Bumble Dash, our own sounds (ART-013), all redraws, Mini Golf, Air Hockey, tiled icons, store art, notes. Prompt given, waiting for the publish report.
 - **Games:** 64 catalog entries.
@@ -48,7 +48,7 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 
 Ask about these when it fits, most important first. Do not decide them alone.
 
-1. **The 1.8 report:** did it publish, and what are the picture and music IDs? Without them the next build has no music and falls back to drawn art in places (PUB-010, ART-010).
+1. **The 1.9 report:** is it live, and what are the 10 new picture IDs and 34 sound IDs? (PUB-011, ART-010)
 2. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
 3. **Under-16s:** the steps in Roblox, and whether 21 Race stays (SAFE-003).
 4. **Four-player games and player-count icons:** wanted or not? (ONLINE-005)
@@ -104,5 +104,5 @@ Spot the Difference (DROP-001), Pokémon or other brands (DROP-002), the name Po
 ## What this could not confirm
 
 - Some answers from 25 December, 21:50 to 22:00 (four-player plan, DevEx, promotion) are not in the chat text, only the questions.
-- No message confirms the publishes of 1.1, 1.7 or 1.8.
+- No message confirms the publishes of 1.1 or 1.7.
 - Whether the owner's uploads by hand (trailer, thumbnails, banner) and social posts happened.
