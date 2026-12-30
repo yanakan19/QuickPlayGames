@@ -18,7 +18,7 @@ type Skill = { aim: number, power: number, dirs: number, powers: number, refine:
 local LEVELS: { [string]: Skill } = {
 	easy = { aim = 0.128, power = 0.113, dirs = 24, powers = 6, refine = 0, blunder = 0.12 },
 	medium = { aim = 0.073, power = 0.069, dirs = 36, powers = 7, refine = 0, blunder = 0.05 },
-	hard = { aim = 0.04, power = 0.038, dirs = 48, powers = 9, refine = 30, blunder = 0.01 },
+	hard = { aim = 0.031, power = 0.03, dirs = 48, powers = 9, refine = 30, blunder = 0.01 },
 }
 
 Cpu.LEVELS = LEVELS

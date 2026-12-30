@@ -98,7 +98,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		BackgroundTransparency = 1,
 		Parent = root,
 	})
-	Course.frame(field, paint)
+	local stone = Course.stone(root, paint)
 	local ground = Kit.group({ Name = "Ground", ZIndex = 1, Parent = field })
 
 	local function makeBall(name: string, ghost: boolean): Ball
@@ -683,12 +683,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		reference = math.floor(width * Holes.H / Holes.W)
 		local rim = math.ceil(unit * Course.MARGIN)
 		local height = math.floor(width * Holes.H / Holes.W)
-		local top = math.max(0, (size.Y - HEADER - 5 - height - 2 * rim) // 2)
+		local top = 0
+		-- the course sits in the middle of the stone
+		rim += math.max(0, (size.Y - HEADER - 5 - height - 2 * rim) // 2)
 		-- the words get a little more room than a narrow course has
 		header.Size = UDim2.fromOffset(math.min(size.X - 8, math.max(width + 10, 340)), HEADER)
 		header.Position = UDim2.new(0.5, 0, 0, top)
 		field.Size = UDim2.fromOffset(width, height)
 		field.Position = UDim2.new(0.5, 0, 0, top + HEADER + 5 + rim)
+		stone.Position = UDim2.fromOffset(0, HEADER + 3)
+		stone.Size = UDim2.new(1, 0, 1, -(HEADER + 3))
 		stopAim()
 	end
 
