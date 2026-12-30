@@ -19,7 +19,6 @@ Images.sheets = {
 	["play-bowling"] = "",
 	["play-cup"] = "rbxassetid://84153571020748",
 	["play-goal"] = "",
-	["play-golf"] = "rbxassetid://72133928057089",
 	["play-map"] = "rbxassetid://125326797223634",
 	["play-pool"] = "rbxassetid://97892681549085",
 	["play-sea"] = "rbxassetid://105274657637288",

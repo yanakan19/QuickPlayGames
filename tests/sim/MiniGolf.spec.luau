@@ -145,8 +145,8 @@ return function(t)
 		-- Where to press and let go for a given putt.
 		function s.gesture(action)
 			local field = s.find("Course")
-			local full = math.clamp(field.AbsoluteSize.Y * 0.36, 90, 170)
-			local length = 16 + (full - 16) * action.power
+			local full = math.clamp(field.AbsoluteSize.Y * 0.4, 110, 190)
+			local length = 14 + (full - 14) * action.power ^ (1 / 1.6)
 			local from = s.area.AbsolutePosition + s.area.AbsoluteSize / 2
 			return from, from - Vector2.new(action.x, action.y) * length
 		end
@@ -214,7 +214,7 @@ return function(t)
 			local a, b = s.gesture(action)
 			s.client:run(function()
 				s.client.ctx.globals.task.delay(0.5, function()
-					t.ok(s.find("Shaft"), "no arrow while pulling")
+					t.ok(s.find("Dot7").Visible, "no dots while pulling")
 					s.shot(name .. "_aim")
 				end)
 			end)
@@ -302,18 +302,10 @@ return function(t)
 
 	t.test("every hole draws, in both themes", function()
 		local s = stage(PHONE, 1, { solo = true }, "light")
-		local names = {
-			"Camber",
-			"Beach",
-			"Pinball",
-			"The Fork",
-			"Zigzag",
-			"Shutter",
-			"Uphill",
-			"Keep",
-			"Moat",
-			"Creek",
-		}
+		local names = {}
+		for _, hole in s.Holes.list do
+			table.insert(names, hole.name)
+		end
 		for i, name in names do
 			s.state = s.Rules.new(1, 1, { solo = true })
 			local id = holeId(s, name)
