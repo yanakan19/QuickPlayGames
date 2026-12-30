@@ -45,7 +45,7 @@ return function(t)
 		{ "AirHockey", "BlockTower" },
 		{ "Mancala", "StopTheClock", "Hangman", "WordChain" },
 		{ "BrickBreaker", "LaneDodger", "FruitSlicer" },
-		{ "SpotDifference", "GoFish" },
+		{ "GoFish" },
 	}
 
 	local function play(IDS)

@@ -65,8 +65,10 @@ return function(t)
 		t.ok(not a:find({ Name = "Favourites" }), "no Favourites row to begin with")
 		a:tap(star(a, "TicTacToe"))
 		world:advance(0.02)
-		t.ok(a:find({ Name = "Favourites" }), "the row is there before the reply\n" .. a:tree())
+		local pill = a:find({ Name = "WayFavourites" })
+		t.eq(pill.Text, "Favourites (1)", "counted before the reply")
 		world:advance(1)
+		t.ok(not a:find({ Name = "Favourites" }), "still no row on the home page")
 		t.eq(star(a, "TicTacToe"):GetAttribute("On"), true)
 		t.ok(not a:find({ Name = "Panel" }), "the star does not open the game")
 	end)
@@ -116,12 +118,65 @@ return function(t)
 		end)
 		a:tap(star(a, "TicTacToe"))
 		world:advance(0.02)
-		t.ok(a:find({ Name = "Favourites" }))
+		local pill = a:find({ Name = "WayFavourites" })
+		t.eq(pill.Text, "Favourites (1)")
 		world:advance(40)
-		t.ok(not a:find({ Name = "Favourites" }), a:tree())
+		t.eq(pill.Text, "Favourites (0)", a:tree())
 		server:run(function()
 			net.Parent = game:GetService("ReplicatedStorage")
 		end)
+	end)
+
+	t.test("a 20 letter name and large numbers fit the greeting", function()
+		for _, size in { Vector2.new(320, 568), PHONE, Vector2.new(1365, 768), PC } do
+			local world, _, a = boot(size)
+			a:run(function()
+				local Store = require(
+					game:GetService("Players").LocalPlayer.PlayerScripts:FindFirstChild("Store", true)
+				)
+				local profile = table.clone(Store.get("profile"))
+				profile.name, profile.xp = string.rep("W", 20), 987654321
+				profile.flairs = {}
+				Store.set("profile", profile)
+			end)
+			world:advance(0.5)
+			local level = a:find({ Name = "Level" })
+			local name = a:find({ Name = "NameTag" })
+			t.ok(level.TextFits, `{level.Text} is cut at {size.X}`)
+			t.ok(
+				name.AbsolutePosition.Y + name.AbsoluteSize.Y + 4 <= level.AbsolutePosition.Y,
+				"name over level"
+			)
+			t.ok(name.AbsolutePosition.X + name.AbsoluteSize.X <= size.X, "name off the screen")
+			local quick = a:find({ Name = "QuickMatch" })
+			local beside = quick.AbsolutePosition.X >= name.AbsolutePosition.X + name.AbsoluteSize.X
+			local below = quick.AbsolutePosition.Y >= level.AbsolutePosition.Y + level.AbsoluteSize.Y
+			t.ok(beside or below, `the buttons touch the greeting at {size.X}`)
+			a:shot(`header-{size.X}`)
+		end
+	end)
+
+	t.test("home rows and chips: every game in one group, no favourites row", function()
+		local world, _, a = boot(Vector2.new(320, 568))
+		for _, name in
+			{
+				"Popular",
+				"Board",
+				"Cards and Dice",
+				"Sports",
+				"Aim and Throw",
+				"Action",
+				"Words",
+				"Quiz",
+				"Puzzles",
+			}
+		do
+			t.ok(a:find({ Name = name, ClassName = "Frame" }), "no row " .. name)
+		end
+		a:shot("cats-home")
+		tap(world, a, "SeeAll", 1)
+		a:shot("cats-all")
+		t.ok(a:find({ Name = "Puzzles", ClassName = "TextButton" }), "no chip")
 	end)
 
 	t.test("All Games: search, sort and group", function()
@@ -131,9 +186,9 @@ return function(t)
 		t.ok(all > 10, "every game is listed")
 		tap(world, a, "A to Z", 0.3)
 		t.eq({ listed(a)[1], listed(a)[2] }, { "Game2048", "TwentyOne" })
-		tap(world, a, "Brain", 0.3)
+		tap(world, a, "Cards and Dice", 0.3)
 		for _, id in listed(a) do
-			t.ok(id ~= "Chess", "a board game in Brain")
+			t.ok(id ~= "Chess", "a board game among the cards")
 		end
 		tap(world, a, "All", 0.3)
 		a:type(a:find({ Name = "Search" }), "ches")
@@ -158,9 +213,10 @@ return function(t)
 		for _, size in { PHONE, Vector2.new(360, 740), Vector2.new(1365, 768), Vector2.new(1100, 700), PC } do
 			local world, _, a = boot(size)
 			tap(world, a, "SeeAll", 1)
-			local arcade = a:find({ Name = "Arcade", ClassName = "TextButton" })
-			local right = arcade.AbsolutePosition.X + arcade.AbsoluteSize.X
-			t.ok(right + 3 <= size.X - 13, `Arcade ends at {right} of {size.X}`)
+			-- The group chips scroll, inside the page.
+			local groups = a:find({ Name = "Groups" })
+			local right = groups.AbsolutePosition.X + groups.AbsoluteSize.X
+			t.ok(right <= size.X - 13, `the chips end at {right} of {size.X}`)
 			a:shot(`release-all-{size.X}`)
 			tap(world, a, "Back", 1)
 			tap(world, a, "QuickMatch", 1)

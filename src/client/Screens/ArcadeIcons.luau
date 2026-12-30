@@ -1,5 +1,5 @@
 --!strict
--- The icons of Brick Breaker Race, Lane Dodger, Fruit Slicer, Spot the Difference
+-- The icons of Brick Breaker Race, Lane Dodger, Fruit Slicer
 -- and Go Fish, drawn with Screens/Icons' own shapes.
 return function(drawings: any, box: any, dot: any, ring: any, letter: any)
 	function drawings.BrickBreaker(root)
@@ -35,16 +35,6 @@ return function(drawings: any, box: any, dot: any, ring: any, letter: any)
 		box(root, 76, 22, 14, 4, "onInk", 0.3, 45)
 		box(root, 76, 22, 14, 4, "onInk", 0.3, -45)
 		box(root, 48, 54, 104, 6, "text", 0.5, -38)
-	end
-
-	function drawings.SpotDifference(root)
-		for _, y in { 25, 75 } do
-			box(root, 50, y, 92, 44, "youSoft", 0.14)
-			box(root, 30, y + 8, 22, 20, "good", 0.2)
-			dot(root, 30, y - 8, 20, "good")
-		end
-		dot(root, 72, 16, 17, "accent")
-		ring(root, 72, 66, 26, "opp", 4)
 	end
 
 	function drawings.GoFish(root, s)

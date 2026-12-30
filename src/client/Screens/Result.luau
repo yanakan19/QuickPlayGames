@@ -26,6 +26,9 @@ local function practised(session: any): string
 	if value then
 		return Common.amount(value, info and info.unit)
 	end
+	if info and info.practice and score then
+		return Common.amount(score[1], "points")
+	end
 	-- Solved with a hint: nothing to keep, but it was solved.
 	if session.ended and session.ended.result.reason == "solved" then
 		return "Solved"
@@ -202,6 +205,17 @@ export type Context = {
 	xpShown: boolean, -- the bar only fills the first time
 }
 
+-- Another go at the same thing: the same CPU level, practice again, or ask them.
+function Result.again(app: any, session: any)
+	if session.online then
+		app.rematch()
+	elseif session.solo then
+		app.practice(session.gameId, app.warmupKind())
+	else
+		app.playCpu(session.gameId, session.level, app.warmupKind())
+	end
+end
+
 function Result.show(context: Context): ((Types.Room?) -> ())?
 	local app, session, ending = context.app, context.session, context.ending
 	local seat = session.seat
@@ -280,6 +294,7 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 		context.xpShown = true
 		local note: TextLabel? = nil
 		local gone: Frame? = nil
+		local leftText: TextLabel
 		if session.online then
 			local versus = ending.versus
 			if versus then
@@ -307,25 +322,24 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 				Kit.pad(12, 8),
 				Kit.stack("y", 0),
 			})
-			Common.centered(themName .. " has left", 20, "opp", { FontFace = Theme.Title, Parent = box })
+			leftText = Common.lines(themName .. " has left", 20, "opp", {
+				FontFace = Theme.Title,
+				TextXAlignment = Enum.TextXAlignment.Center,
+				Parent = box,
+			})
 			gone = box
 		end
 
 		local function again()
-			if session.online then
-				app.rematch()
-			elseif session.solo then
-				app.practice(session.gameId, app.warmupKind())
-			else
-				app.playCpu(session.gameId, session.level, app.warmupKind())
-			end
+			Result.again(app, session)
 		end
 		sheet.primary = again
-		local againButton = Common.button("Play Again", "primary", again, {
-			Name = if session.online then "Rematch" else "PlayAgain",
-			LayoutOrder = 9,
-			Parent = content,
-		})
+		local againButton =
+			Common.button(if session.solo then "Play Again" else "Rematch", "primary", again, {
+				Name = if session.online then "Rematch" else "PlayAgain",
+				LayoutOrder = 9,
+				Parent = content,
+			})
 		local opponentButton = Common.button("Change Opponent", "soft", function()
 			app.changeOpponent(session.gameId)
 		end, { Name = "ChangeOpponent", LayoutOrder = 10, Parent = content })
@@ -345,6 +359,7 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 			})
 
 			local myId = session.players[seat].userId
+			local asking = false -- I asked for a rematch at some point
 			function refresh(room: Types.Room?)
 				local here = false
 				for _, member in if room then room.members else {} do
@@ -352,16 +367,20 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 				end
 				local asked = room ~= nil and table.find(room.rematch, them.userId) ~= nil
 				local mine = room ~= nil and table.find(room.rematch, myId) ~= nil
-				local text, label = "", "Play Again"
+				local text, label = "", "Rematch"
 				if here and asked then
 					local other = room and room.gameId ~= session.gameId
 					text = if other
 						then `{themName} wants to play {Games.name((room :: Types.Room).gameId)}`
-						else themName .. " wants to play again"
-					label = "Accept"
+						else themName .. " wants a rematch"
+					label = if other then "Accept" else "Accept Rematch"
 				end
 				if here and mine then
 					label = `Waiting for {themName}...`
+				end
+				asking = asking or mine
+				if not here and asking then
+					leftText.Text = themName .. " declined the rematch and left"
 				end
 				local shown = note :: TextLabel
 				shown.Text = text

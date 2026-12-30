@@ -28,6 +28,12 @@ function Games.solo(id: string): boolean
 	return info ~= nil and info.solo == true
 end
 
+-- Can be played alone: a solo game, or one that offers both.
+function Games.practisable(id: string): boolean
+	local info = Catalog.byId[id]
+	return info ~= nil and (info.solo == true or info.practice == true)
+end
+
 function Games.hasCpu(id: string): boolean
 	return not Games.solo(id) and shared(id, "Cpu") ~= nil
 end
