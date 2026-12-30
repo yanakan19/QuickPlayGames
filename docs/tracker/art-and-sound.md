@@ -64,5 +64,5 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 
 ### ART-013 · A sound for each kind of hit · Done
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.
-- Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. A blank ID plays the old cue, so nothing changes until they are uploaded. Merged, not published, not yet judged by ear. Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
+- Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. A blank ID plays the old cue, so nothing changes until they are uploaded. Merged, not published. The owner listened to all 34 and approved them (30 Dec). Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
 - Version: 1.9. Refs: cbb97af
