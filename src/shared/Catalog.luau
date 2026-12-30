@@ -735,6 +735,21 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "BumbleDash",
+		name = "Bumble Dash",
+		category = "arcade",
+		blurb = "Flap through the gaps",
+		solo = true,
+		daily = true,
+		best = "high",
+		unit = "gaps",
+		howTo = {
+			"Tap, click or press Space to beat your wings.",
+			"Fly between the hives and the brick stacks.",
+			"One bump ends it. Furthest wins.",
+		},
+	},
+	{
 		id = "FruitSlicer",
 		name = "Fruit Slicer",
 		category = "arcade",
