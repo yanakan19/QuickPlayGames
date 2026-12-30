@@ -215,7 +215,7 @@ local function practiceResult(player: Player, payload: any): (any, string?)
 		value = nil
 	end
 	if
-		not info.solo
+		not (info.solo or info.practice)
 		or not fine
 		or not allowed
 		or not Settings.untimed(gameId, payload.untimed)
@@ -289,7 +289,12 @@ function Session.init()
 		end
 		local at = table.find(data.favourites, gameId)
 		if on and not at then
-			if #data.favourites >= MAX_FAVOURITES then
+			-- A game that is gone does not take up a place.
+			local kept = 0
+			for _, id in data.favourites do
+				kept += if Catalog.byId[id] then 1 else 0
+			end
+			if kept >= MAX_FAVOURITES then
 				return nil, "That's as many favourites as you can have"
 			end
 			table.insert(data.favourites, gameId)

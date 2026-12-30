@@ -110,7 +110,10 @@ return function(t)
 		while at do
 			if at.ClassName == "ScrollingFrame" then
 				local by = card.AbsolutePosition - at.AbsolutePosition - Vector2.new(8, 8)
-				local x, y = at.CanvasPosition.X, at.CanvasPosition.Y
+				-- A page that has grown shorter keeps a position past its end.
+				local most = at.AbsoluteCanvasSize - at.AbsoluteWindowSize
+				local x = math.min(at.CanvasPosition.X, math.max(0, most.X))
+				local y = math.min(at.CanvasPosition.Y, math.max(0, most.Y))
 				if at.Name == "Strip" then
 					x = math.max(0, x + by.X)
 				else

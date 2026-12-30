@@ -193,6 +193,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			local today, all = Bests.score(Store.get("profile"), session.gameId)
 			local line = if session.state and session.state.untimed
 				then "No time limit"
+				elseif not (Games.info(session.gameId) :: any).best then "Single-Player"
 				else Common.bests("score", today, all)
 			topBar.sub.Name = "ToBeat"
 			topBar.sub.Text = if line == "" then "No best yet" else line
@@ -261,6 +262,21 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			Parent = page,
 		})
 		Theme.bind(resultButton, { TextColor3 = "quiet" })
+		-- The finished board offers another go too, not only the popup.
+		local againButton = Common.button(if solo then "Play Again" else "Rematch", "brand", function()
+			Result.again(app, session)
+			if session.online and resultContext then
+				refreshResult = Result.show(resultContext)
+			end
+		end, {
+			Name = "BoardRematch",
+			AnchorPoint = Vector2.new(0.5, 1),
+			Size = UDim2.fromOffset(112, 36),
+			TextSize = 14,
+			Visible = false,
+			ZIndex = 3,
+			Parent = page,
+		})
 
 		-- Which game of the lobby this is, the score in games, and asking to skip.
 		local lobbyBar: Frame? = nil
@@ -542,6 +558,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				pill.Position = UDim2.fromOffset(x - spots.pill // 2, middle + 112)
 				resultButton.Position = UDim2.fromOffset(x - spots.pill // 2, middle + 112)
 				resultButton.Size = UDim2.fromOffset(112, 36)
+				againButton.Position = UDim2.fromOffset(x - spots.pill // 2, middle + 156)
 			else
 				local centre = Layout.size().X // 2
 				status.AnchorPoint = Vector2.new(0.5, 0)
@@ -549,8 +566,9 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				local least = spots.top + (spots.area.Min.Y - spots.top - high) // 2
 				status.Position = UDim2.fromOffset(centre, math.max(least, top - high - 14))
 				pill.Position = UDim2.fromOffset(centre, spots.bottom - 8)
-				resultButton.Position = UDim2.fromOffset(centre, spots.bottom - 2)
+				resultButton.Position = UDim2.fromOffset(centre - 62, spots.bottom - 2)
 				resultButton.Size = UDim2.fromOffset(112, 36)
+				againButton.Position = UDim2.fromOffset(centre + 62, spots.bottom - 2)
 			end
 		end
 		-- Again once a view has laid itself out, and once it has stopped moving.
@@ -926,7 +944,11 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 
 		-- The result button shows whenever the result sheet has been put away.
 		maid:add(RunService.Heartbeat:Connect(function()
-			resultButton.Visible = ending ~= nil and not party and Router.sheetName() == nil
+			local over = ending ~= nil and not party and Router.sheetName() == nil
+			resultButton.Visible = over
+			-- Nobody to ask once they have gone.
+			local room: Types.Room? = Store.get("room")
+			againButton.Visible = over and (not session.online or (room ~= nil and #room.members == 2))
 		end))
 
 		turnChanged()

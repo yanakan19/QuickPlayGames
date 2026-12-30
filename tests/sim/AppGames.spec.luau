@@ -434,20 +434,20 @@ end }
 		tap(world, a, "Invite", 1)
 		tap(world, b, "Accept", 14)
 		t.eq(sheetButtons(a), {
-			"Rematch:Play Again",
+			"Rematch:Rematch",
 			"ChangeOpponent:Change Opponent",
 			"ResultLeave:Main Menu",
 			"ChangeGame:Change Game",
 		})
 		t.ok(a:findText("Win streak 1"), a:tree())
 		tap(world, b, "Rematch", 1)
-		t.eq(a:find({ Name = "Rematch" }).Text, "Accept")
+		t.eq(a:find({ Name = "Rematch" }).Text, "Accept Rematch")
 		a:shot("phone-result-online-asked")
 		tap(world, a, "ChangeOpponent", 1)
 		t.ok(not b:findText("has left"), "nothing picked yet")
 		tap(world, a, "Medium", 0.3)
 		tap(world, a, "PlayCpu", 2)
-		t.ok(b:findText("has left"), b:tree())
+		t.ok(b:findText("declined the rematch"), b:tree())
 		t.ok(a:findText("Medium"), a:tree())
 		tap(world, a, "Leave")
 		tap(world, a, "Confirm", 1)

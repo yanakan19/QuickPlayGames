@@ -708,9 +708,18 @@ function Lobby.open(app: any, first: Types.Room): LobbyScreen
 				players()
 				half(2)
 				local waiting = ready and them ~= nil
-				main(if waiting then `Waiting for {themName}...` else "Play Again", "LobbyReady", function()
-					send("LobbyReady", { on = not ready })
-				end, not waiting)
+				local asked = them ~= nil and table.find(lobby.ready, them.userId) ~= nil
+				main(
+					if waiting
+						then `Waiting for {themName}...`
+						elseif asked then "Accept Rematch"
+						else "Rematch",
+					"LobbyReady",
+					function()
+						send("LobbyReady", { on = not ready })
+					end,
+					not waiting
+				)
 				table.insert(small, { "Choose Games", "Choose", "LobbyChoose" })
 			end
 

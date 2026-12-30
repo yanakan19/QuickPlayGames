@@ -60,7 +60,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordGuess",
 		name = "Word Guess",
-		category = "brain",
+		category = "words",
 		blurb = "Crack the Word",
 		solo = true,
 		best = "low",
@@ -74,7 +74,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordHunt",
 		name = "Word Hunt",
-		category = "brain",
+		category = "words",
 		blurb = "Swipe Words",
 		solo = true,
 		best = "high",
@@ -84,7 +84,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "MathBattle",
 		name = "Math Battle",
-		category = "brain",
+		category = "quiz",
 		blurb = "Fastest Sums",
 		solo = true,
 		best = "high",
@@ -98,7 +98,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Game2048",
 		name = "2048",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Slide and Join Matching Tiles",
 		solo = true,
 		best = "high",
@@ -112,7 +112,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "ColourConnect",
 		name = "Colour Connect",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Join the Dots, Fill the Board",
 		solo = true,
 		best = "high",
@@ -126,7 +126,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "ColourSort",
 		name = "Colour Sort",
-		category = "brain",
+		category = "puzzles",
 		blurb = "One Colour on Every Bolt",
 		solo = true,
 		best = "high",
@@ -140,7 +140,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Flags",
 		name = "Flags",
-		category = "brain",
+		category = "quiz",
 		blurb = "Name the Flag",
 		solo = true,
 		best = "high",
@@ -150,7 +150,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "CountryShapes",
 		name = "Country Shapes",
-		category = "brain",
+		category = "quiz",
 		blurb = "Name the Outline",
 		solo = true,
 		best = "high",
@@ -164,7 +164,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Capitals",
 		name = "Capitals",
-		category = "brain",
+		category = "quiz",
 		blurb = "Match Countries and Capitals",
 		solo = true,
 		best = "high",
@@ -178,7 +178,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "MapPin",
 		name = "Map Pin",
-		category = "brain",
+		category = "quiz",
 		blurb = "Tap the Place on the Map",
 		solo = true,
 		best = "high",
@@ -192,7 +192,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "HigherLower",
 		name = "Higher or Lower",
-		category = "brain",
+		category = "quiz",
 		blurb = "Which Way Does It Go?",
 		solo = true,
 		best = "high",
@@ -206,7 +206,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "EmojiRiddles",
 		name = "Emoji Riddles",
-		category = "brain",
+		category = "quiz",
 		blurb = "Work Out the Emojis",
 		solo = true,
 		best = "high",
@@ -220,7 +220,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "MysteryAnimal",
 		name = "Mystery Animal",
-		category = "brain",
+		category = "quiz",
 		blurb = "Guess It from the Clues",
 		solo = true,
 		best = "high",
@@ -235,7 +235,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "CupPong",
 		name = "Cup Pong",
-		category = "arcade",
+		category = "aim",
 		blurb = "Sink Every Cup",
 		variant = "Flick",
 		howTo = {
@@ -247,7 +247,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "CupPongAim",
 		name = "Cup Pong: Aim",
-		category = "arcade",
+		category = "aim",
 		blurb = "Aim, Then Stop the Power Bar",
 		variantOf = "CupPong",
 		variant = "Aim",
@@ -260,7 +260,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Pool",
 		name = "8 Ball Pool",
-		category = "arcade",
+		category = "sports",
 		blurb = "Clear Your Group",
 		howTo = {
 			"Drag to aim, then pull the cue back and let go.",
@@ -271,7 +271,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "MiniGolf",
 		name = "Mini Golf",
-		category = "arcade",
+		category = "sports",
 		blurb = "Fewest Shots Wins",
 		solo = true,
 		daily = true,
@@ -286,7 +286,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "StackUp",
 		name = "Stack Up",
-		category = "arcade",
+		category = "action",
 		blurb = "Build It Tall",
 		solo = true,
 		best = "high",
@@ -300,7 +300,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "BlockTower",
 		name = "Block Tower",
-		category = "arcade",
+		category = "action",
 		blurb = "Pull One Out, Put It on Top",
 		howTo = {
 			"Drag a block out slowly, then tap to drop it on top.",
@@ -311,7 +311,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Archery",
 		name = "Archery",
-		category = "arcade",
+		category = "aim",
 		blurb = "Mind the Wind",
 		solo = true,
 		best = "high",
@@ -325,7 +325,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Darts",
 		name = "Darts",
-		category = "arcade",
+		category = "aim",
 		blurb = "Race from 301 to Zero",
 		howTo = {
 			"Drag down from the dart to aim, then let go or flick up.",
@@ -336,7 +336,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Bowling",
 		name = "Bowling",
-		category = "arcade",
+		category = "sports",
 		blurb = "Five Frames, All at Once",
 		solo = true,
 		best = "high",
@@ -350,7 +350,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "PenaltyShootout",
 		name = "Penalty Shootout",
-		category = "arcade",
+		category = "sports",
 		blurb = "Shoot, Then Save",
 		howTo = {
 			"Tap one of five spots to kick to, or to dive to.",
@@ -361,7 +361,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "TankDuel",
 		name = "Tank Duel",
-		category = "arcade",
+		category = "aim",
 		blurb = "Angle, Power, Fire",
 		howTo = {
 			"Drag or slide to set the angle, set the power, then Fire.",
@@ -372,7 +372,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Shuffleboard",
 		name = "Shuffleboard",
-		category = "arcade",
+		category = "sports",
 		blurb = "Slide Onto the Big Numbers",
 		howTo = {
 			"Tap where your puck should stop, then Launch.",
@@ -383,7 +383,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Knockout",
 		name = "Knockout",
-		category = "arcade",
+		category = "aim",
 		blurb = "Push Them off the Edge",
 		howTo = {
 			"Drag from each of your pucks to where it should slide.",
@@ -394,7 +394,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "ReactionDuel",
 		name = "Reaction Duel",
-		category = "arcade",
+		category = "action",
 		blurb = "Tap When It Turns Green",
 		best = "low",
 		unit = "ms",
@@ -437,7 +437,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Anagrams",
 		name = "Anagrams",
-		category = "brain",
+		category = "words",
 		blurb = "Unscramble",
 		solo = true,
 		best = "high",
@@ -447,7 +447,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordBits",
 		name = "Word Bits",
-		category = "brain",
+		category = "words",
 		blurb = "Slide Pieces Into Words",
 		solo = true,
 		best = "high",
@@ -461,7 +461,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordCross",
 		name = "Word Cross",
-		category = "brain",
+		category = "words",
 		blurb = "Swipe Letters, Fill the Grid",
 		solo = true,
 		best = "high",
@@ -475,7 +475,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordRescue",
 		name = "Word Rescue",
-		category = "brain",
+		category = "words",
 		blurb = "Guess It Letter by Letter",
 		solo = true,
 		best = "high",
@@ -489,7 +489,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "NameThemAll",
 		name = "Name Them All",
-		category = "brain",
+		category = "quiz",
 		blurb = "List As Many As You Can",
 		solo = true,
 		best = "high",
@@ -504,7 +504,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "TwentyOne",
 		name = "21 Race",
-		category = "board",
+		category = "cards",
 		blurb = "Get Close to 21",
 		howTo = {
 			"Draw cards to get close to 21. J, Q and K are 10, an Ace is 1 or 11.",
@@ -515,7 +515,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Sudoku",
 		name = "Sudoku",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Fill the Grid",
 		solo = true,
 		best = "low",
@@ -529,7 +529,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Backwords",
 		name = "Backwords",
-		category = "brain",
+		category = "words",
 		blurb = "Find Words for the Colours",
 		solo = true,
 		best = "low",
@@ -543,7 +543,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "MemoryMatch",
 		name = "Memory Match",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Find the Pairs",
 		howTo = {
 			"Tap two cards to turn them over.",
@@ -554,7 +554,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Minesweeper",
 		name = "Minesweeper Race",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Clear the Field First",
 		howTo = {
 			"Tap to open squares. Clear every safe one first.",
@@ -598,7 +598,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "AirHockey",
 		name = "Air Hockey",
-		category = "arcade",
+		category = "sports",
 		blurb = "Hit the Puck In",
 		howTo = {
 			"Drag your mallet to knock the puck into the other goal.",
@@ -609,7 +609,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "OddOneOut",
 		name = "Odd One Out",
-		category = "brain",
+		category = "puzzles",
 		blurb = "Spot the Misfit",
 		solo = true,
 		best = "high",
@@ -623,7 +623,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "ElementSymbols",
 		name = "Element Symbols",
-		category = "brain",
+		category = "quiz",
 		blurb = "Name the Element",
 		solo = true,
 		best = "high",
@@ -637,7 +637,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Basketball",
 		name = "Basketball",
-		category = "arcade",
+		category = "sports",
 		blurb = "Flick It Through the Hoop",
 		howTo = {
 			"Drag up and let go. Point at the hoop.",
@@ -648,7 +648,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "TowerClimb",
 		name = "Tower Climb",
-		category = "arcade",
+		category = "action",
 		blurb = "Climb Higher, or Stop to Stay Safe",
 		howTo = {
 			"Tap Climb while the marker is in the green.",
@@ -659,7 +659,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "CrazyEights",
 		name = "Crazy Eights",
-		category = "board",
+		category = "cards",
 		blurb = "Shed your cards first",
 		howTo = {
 			"Play a card with the same shape or number as the top one.",
@@ -671,7 +671,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "SnakesAndLadders",
 		name = "Snakes and Ladders",
-		category = "board",
+		category = "cards",
 		blurb = "Climb up, slide down",
 		howTo = {
 			"Roll the die and move. A six rolls again.",
@@ -682,7 +682,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "StopTheClock",
 		name = "Stop the Clock",
-		category = "arcade",
+		category = "action",
 		blurb = "Count it in your head",
 		howTo = {
 			"The clock shows for two seconds, then hides.",
@@ -693,7 +693,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "Hangman",
 		name = "Hangman",
-		category = "brain",
+		category = "words",
 		blurb = "Guess it, save the petals",
 		howTo = {
 			"You both guess the same hidden word.",
@@ -704,7 +704,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "WordChain",
 		name = "Word Chain",
-		category = "brain",
+		category = "words",
 		blurb = "Last letter starts the next",
 		howTo = {
 			"Make a word starting with the last letter of theirs.",
@@ -715,7 +715,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "BrickBreaker",
 		name = "Brick Breaker Race",
-		category = "arcade",
+		category = "action",
 		blurb = "Clear your wall first",
 		howTo = {
 			"Drag to move the paddle under the ball.",
@@ -726,7 +726,7 @@ local games: { Types.GameInfo } = {
 	{
 		id = "LaneDodger",
 		name = "Lane Dodger",
-		category = "arcade",
+		category = "action",
 		blurb = "Dodge and go further",
 		howTo = {
 			"Tap left or right to change lane.",
@@ -736,8 +736,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "FruitSlicer",
+		practice = true,
 		name = "Fruit Slicer",
-		category = "arcade",
+		category = "action",
 		blurb = "Swipe fruit, not bombs",
 		howTo = {
 			"Swipe across fruit to slice it.",
@@ -746,20 +747,9 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
-		id = "SpotDifference",
-		name = "Spot the Difference",
-		category = "brain",
-		blurb = "Find what changed",
-		howTo = {
-			"Tap what is not the same in the two pictures.",
-			"A difference goes to whoever taps it first.",
-			"Find three to win. A wrong tap makes you wait.",
-		},
-	},
-	{
 		id = "GoFish",
 		name = "Go Fish",
-		category = "board",
+		category = "cards",
 		blurb = "Ask, fish, make sets",
 		howTo = {
 			"Tap one of your cards to ask for that number.",

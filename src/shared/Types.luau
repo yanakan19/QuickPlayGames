@@ -3,7 +3,7 @@
 
 export type Seat = number -- 1 or 2
 export type Level = "easy" | "medium" | "hard"
-export type Category = "board" | "brain" | "arcade"
+export type Category = "board" | "cards" | "sports" | "aim" | "action" | "words" | "quiz" | "puzzles"
 
 -- Games ---------------------------------------------------------------------
 
@@ -56,6 +56,7 @@ export type GameInfo = {
 	id: string,
 	name: string,
 	category: Category,
+	practice: boolean?, -- can be played alone as well as against the CPU
 	blurb: string, -- one short line for the card
 	howTo: { string }, -- 2 to 4 short lines
 	solo: boolean?, -- offers Practice instead of a CPU
@@ -122,6 +123,7 @@ export type Stats = {
 	cpu: Tally,
 	peopleRate: number?,
 	cpuRate: number?,
+	solo: number?, -- single-player games played; your own only
 	games: { [string]: Split },
 }
 export type Profile = {

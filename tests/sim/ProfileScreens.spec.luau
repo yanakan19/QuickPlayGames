@@ -44,8 +44,25 @@ return function(t)
 					level = "easy",
 				},
 			}
-			data.marks =
-				{ ["Anagrams/practice"] = { all = 1500, today = 900, day = math.floor(os.time() / 86400) } }
+			data.marks = {
+				["Anagrams/practice"] = {
+					all = 1500,
+					today = 900,
+					day = math.floor(os.time() / 86400),
+					n = 4,
+				},
+			}
+			-- A save that still names a game that has since been removed.
+			data.games.SpotDifference = { w = 9, l = 0, d = 0, streak = 0, bestStreak = 9 }
+			data.cpu.SpotDifference = { easy = { w = 0, l = 0, d = 0 } }
+			data.favourites = { "SpotDifference" }
+			table.insert(data.history, {
+				game = "SpotDifference",
+				opponentId = 7,
+				opponent = "Sam",
+				outcome = "win",
+				at = os.time(),
+			})
 			out.data = data
 		end)
 		tap(world, c, "Profile", 2)
@@ -59,6 +76,9 @@ return function(t)
 			t.ok(c:findText("61%"), c:tree())
 			t.ok(c:findText("People 12 - 7 · CPU 5 - 2"), c:tree())
 			t.ok(not c:find({ Name = "PracticeHead" }), c:tree())
+			t.ok(c:findText("Single-Player and CPU Stats"), c:tree())
+			t.eq(c:find({ Name = "SinglePlayer" }).Text, "Single-player games: 4")
+			t.ok(not c:findText("SpotDifference"), "a removed game is not shown")
 			c:shot("profile-" .. case[1])
 			t.ok(c:findText("Won against Sam"), c:tree())
 

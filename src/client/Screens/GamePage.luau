@@ -300,11 +300,17 @@ function GamePage.open(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
-			if Games.solo(id) then
-				add(Common.button("Practice", "plain", function()
+			if Games.practisable(id) then
+				add(Common.button("Practice (Single-Player)", "soft", function()
 					app.play("practice", id)
-				end, { Name = "Practice", LayoutOrder = 8, Parent = body }))
-			elseif Games.hasCpu(id) then
+				end, {
+					Name = "Practice",
+					LayoutOrder = 7,
+					Size = UDim2.new(1, 0, 0, tall),
+					Parent = body,
+				}))
+			end
+			if Games.hasCpu(id) then
 				if id == "TwentyOne" then
 					-- One CPU, with a printed rule: there is no level to choose.
 					add(Common.button("Play the CPU", "plain", function()
@@ -316,7 +322,7 @@ function GamePage.open(app: any, gameId: string)
 					local box = add(
 						Kit.group({ Size = UDim2.new(1, 0, 0, y + tall), LayoutOrder = 8, Parent = body })
 					)
-					Kit.text("Practice against the CPU", 14, {
+					Kit.text("Play the CPU", 14, {
 						Size = UDim2.new(1, 0, 0, 18),
 						Theme = { TextColor3 = "quiet" },
 						Parent = box,

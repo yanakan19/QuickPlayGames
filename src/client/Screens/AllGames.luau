@@ -14,8 +14,12 @@ local Theme = require(script.Parent.Parent.Ui.Theme)
 
 local SORTS = { "popular", "az", "newest", "favourites" }
 local SORT_NAMES = { "Popular", "A to Z", "Newest", "Favourites" }
-local GROUPS = { "all", "board", "brain", "arcade" }
-local GROUP_NAMES = { "All", "Board", "Brain", "Arcade" }
+local GROUPS = { "all" }
+local GROUP_NAMES = { "All" }
+for _, group in Listing.GROUPS do
+	table.insert(GROUPS, group.id)
+	table.insert(GROUP_NAMES, group.name)
+end
 
 local AllGames = {}
 
@@ -70,7 +74,14 @@ function AllGames.open(app: any, group: string?, sort: string?, typing: boolean?
 		local function drawPills(wide: boolean)
 			pills:clean()
 			local sorts = pills:add(Kit.group({ Size = UDim2.new(1, 0, 0, 44), Parent = tools }))
-			local groups = pills:add(Kit.group({ Size = UDim2.new(1, 0, 0, 44), Parent = tools }))
+			-- Too many groups for one line on a phone: they scroll sideways.
+			local groups: ScrollingFrame = pills:add(Kit.new("ScrollingFrame", {
+				Name = "Groups",
+				Size = UDim2.new(1, 0, 0, 44 + Theme.Outline * 2),
+				ScrollingDirection = Enum.ScrollingDirection.X,
+				Parent = tools,
+			}))
+			local chips = Kit.group({ Position = UDim2.fromOffset(3, 3), Parent = groups })
 			local ways =
 				pills:add(Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), Parent = tools }))
 			Common.filter(ways, Listing.WAY_NAMES, table.find(Listing.WAYS, Listing.way()), function(i)
@@ -81,41 +92,34 @@ function AllGames.open(app: any, group: string?, sort: string?, typing: boolean?
 				chosenSort = SORTS[i]
 				refresh()
 			end, nil, wide)
-			Common.pills(groups, GROUP_NAMES, table.find(GROUPS, chosenGroup), function(i)
+			Common.pills(chips, GROUP_NAMES, table.find(GROUPS, chosenGroup), function(i)
 				chosenGroup = GROUPS[i]
 				refresh()
-			end, nil, wide)
+			end, nil, true)
+			local row = chips:FindFirstChildWhichIsA("Frame") :: Frame
+			local across = row.Size.X.Offset + Theme.Outline * 2
+			chips.Size = UDim2.fromOffset(across, 44)
+			groups.CanvasSize = UDim2.fromOffset(across, 0)
+			-- Opened on one group: its chip is in view.
+			local chosen = row:FindFirstChild(GROUP_NAMES[table.find(GROUPS, chosenGroup) or 1]) :: GuiObject
+			groups.CanvasPosition = Vector2.new(math.max(0, chosen.Position.X.Offset - 48), 0)
 			if wide then
-				-- Field on the left, the two sets of choices on the right.
-				local function across(row: Frame): number
-					return (row:FindFirstChildWhichIsA("Frame") :: Frame).Size.X.Offset
-				end
-				local sortsWide, groupsWide = across(sorts), across(groups)
+				-- Field on the left and the order on the right; the groups under them.
+				local sortsWide = (sorts:FindFirstChildWhichIsA("Frame") :: Frame).Size.X.Offset
 				local width = math.min(Layout.size().X, Layout.PAGE + 32) - 32
-				local narrow = width < 320 + sortsWide + groupsWide + 64 -- no room for one line
+				local narrow = width < 320 + sortsWide + 32 -- no room for one line
 				field.Size = UDim2.fromOffset(if narrow then 200 else 320, 44)
-				sorts.Size, groups.Size = UDim2.fromOffset(sortsWide, 44), UDim2.fromOffset(groupsWide, 44)
-				groups.AnchorPoint, sorts.AnchorPoint = Vector2.new(1, 0), Vector2.new(1, 0)
-				groups.Position = UDim2.new(1, -Theme.Outline, 0, if narrow then 56 else 0)
-				sorts.Position = if narrow
-					then UDim2.new(1, -Theme.Outline, 0, 0)
-					else UDim2.new(1, -Theme.Outline - groupsWide - 33, 0, 0)
-				if not narrow then
-					pills:add(Kit.new("Frame", {
-						Position = UDim2.new(1, -Theme.Outline - groupsWide - 18, 0, 6),
-						Size = UDim2.fromOffset(3, 32),
-						Theme = { BackgroundColor3 = "line" },
-						Parent = tools,
-					}))
-				end
-				local under = if narrow then 112 else 56
+				sorts.Size = UDim2.fromOffset(sortsWide, 44)
+				sorts.AnchorPoint = Vector2.new(1, 0)
+				sorts.Position = UDim2.new(1, -Theme.Outline, 0, 0)
+				groups.Position = UDim2.fromOffset(0, 53)
 				ways.Size = UDim2.fromOffset(420, 40)
 				ways.AnchorPoint = Vector2.new(1, 0)
-				ways.Position = UDim2.new(1, -Theme.Outline, 0, under)
-				tools.Size = UDim2.new(1, 0, 0, under + 40 + Theme.Outline)
+				ways.Position = UDim2.new(1, -Theme.Outline, 0, 112)
+				tools.Size = UDim2.new(1, 0, 0, 112 + 40 + Theme.Outline)
 			else
 				field.Size = UDim2.new(1, -Theme.Outline * 2, 0, 44)
-				sorts.Position, groups.Position = UDim2.fromOffset(0, 56), UDim2.fromOffset(0, 112)
+				sorts.Position, groups.Position = UDim2.fromOffset(0, 56), UDim2.fromOffset(0, 109)
 				ways.Position, ways.Size = UDim2.fromOffset(3, 168), UDim2.new(1, -6, 0, 40)
 				tools.Size = UDim2.new(1, 0, 0, 212)
 			end

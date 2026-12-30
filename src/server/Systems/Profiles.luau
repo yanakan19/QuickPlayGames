@@ -395,12 +395,23 @@ function Profiles.stats(data: Data, own: boolean?): Types.Stats
 		return found
 	end
 	for gameId, record in data.games do
-		add(game(gameId).people, record)
+		if Catalog.byId[gameId] then
+			add(game(gameId).people, record)
+		end
 	end
+	local solo = 0
 	if own then
+		for key, mark in data.marks do
+			local info = Catalog.byId[string.match(key, "^(.-)/practice$") or ""]
+			if info and (info.solo or info.practice) then
+				solo += mark.n or 0
+			end
+		end
 		for gameId, levels in data.cpu do
 			for _, tally in levels do
-				add(game(gameId).cpu, tally)
+				if Catalog.byId[gameId] then
+					add(game(gameId).cpu, tally)
+				end
 				add(cpu, tally)
 			end
 		end
@@ -419,6 +430,7 @@ function Profiles.stats(data: Data, own: boolean?): Types.Stats
 		cpu = cpu,
 		peopleRate = rate(people),
 		cpuRate = rate(cpu),
+		solo = if own then solo else nil,
 		games = games,
 	}
 end
@@ -428,11 +440,18 @@ local function public(userId: number, data: Data, own: boolean?): Types.Profile
 	local favourite, most = nil :: string?, 0
 	for gameId, record in data.games do
 		local count = record.w + record.l + record.d
-		if count > most or (count == most and favourite and gameId < favourite) then
+		if
+			Catalog.byId[gameId] and (count > most or (count == most and favourite and gameId < favourite))
+		then
 			favourite, most = gameId, count
 		end
 	end
 	local games: any = copy(data.games)
+	for gameId in table.clone(games) do
+		if not Catalog.byId[gameId] then
+			games[gameId] = nil
+		end
+	end
 	for gameId, record in games do
 		local info = Catalog.byId[gameId]
 		local mark = data.marks[gameId]
@@ -446,14 +465,21 @@ local function public(userId: number, data: Data, own: boolean?): Types.Profile
 	end
 	local marks: { [string]: Mark } = {}
 	for key, mark in data.marks do
-		if own or not string.find(key, "/", 1, true) then
+		local known = Catalog.byId[string.match(key, "^[^/]+") or ""]
+		if known and (own or not string.find(key, "/", 1, true)) then
 			marks[key] = copy(mark)
 		end
 	end
 	local history: { Types.HistoryEntry } = {}
 	for _, entry in data.history do
-		if own or entry.opponentId ~= 0 then
+		if Catalog.byId[entry.game] and (own or entry.opponentId ~= 0) then
 			table.insert(history, copy(entry))
+		end
+	end
+	local cpu: any = if own then copy(data.cpu) else {}
+	for gameId in table.clone(cpu) do
+		if not Catalog.byId[gameId] then
+			cpu[gameId] = nil
 		end
 	end
 	return {
@@ -465,7 +491,7 @@ local function public(userId: number, data: Data, own: boolean?): Types.Profile
 		favourite = favourite,
 		total = copy(data.total),
 		games = games,
-		cpu = if own then copy(data.cpu) else {},
+		cpu = cpu,
 		history = history,
 		marks = marks,
 		stats = Profiles.stats(data, own),

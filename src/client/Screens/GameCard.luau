@@ -117,6 +117,20 @@ function GameCard.new(
 		Parent = card,
 	})
 	title(card, info.name, icon, 0, "text")
+	if info.solo then
+		-- In the margin above the picture, clear of the star.
+		Kit.text("Single-Player", Theme.Size.Tag, {
+			Name = "SoloBadge",
+			Position = UDim2.fromOffset(4, 3),
+			Size = UDim2.fromOffset(84, 14),
+			Corner = 8,
+			BackgroundTransparency = 0,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			FontFace = Theme.Bold,
+			Theme = { BackgroundColor3 = "well", TextColor3 = "text" },
+			Parent = card,
+		})
+	end
 	Kit.text(info.blurb, Theme.Size.Label, {
 		Name = "Blurb",
 		Position = UDim2.fromOffset(Theme.Gap.xs, icon + BLURB_Y),

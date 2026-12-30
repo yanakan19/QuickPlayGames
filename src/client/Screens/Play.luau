@@ -16,9 +16,9 @@ local Theme = require(script.Parent.Parent.Ui.Theme)
 local Games = require(script.Parent.Parent.Core.Games)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
-local Flairs = require(game:GetService("ReplicatedStorage").Shared.Flairs)
 
 local POPULAR = 10 -- the rest are behind See All
+local WHO = 62 -- the greeting: the name, a gap, the level
 local SIDE = 64 -- the margin the arrows live in on wide screens
 
 type Row = { key: string, title: string, frame: Frame, maid: Maid.Maid, drawn: string }
@@ -190,57 +190,26 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 	local limit = column:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
 
 	local head = Kit.group({ Name = "Head", LayoutOrder = 1, Parent = column })
-	-- The name with the level beside it, or under it where the two do not fit.
-	local who = Kit.group({ Name = "Who", Size = UDim2.new(1, 0, 0, 36), Parent = head })
+	-- The name, with the level on a line of its own under it: a long name or a
+	-- large number never runs into the other.
+	local who = Kit.group({ Name = "Who", Size = UDim2.new(1, 0, 0, WHO), Parent = head })
 	local named = maid:add(Maid.new())
 	local level = Kit.text("", 14, {
 		Name = "Level",
-		Size = UDim2.fromOffset(0, 18),
-		AutomaticSize = Enum.AutomaticSize.X,
-		TextTruncate = Enum.TextTruncate.None,
+		Position = UDim2.fromOffset(0, 44),
+		Size = UDim2.new(1, 0, 0, 18),
 		Theme = { TextColor3 = "quiet" },
 		Parent = who,
 	})
-	local wrapped = false
-	local arrange: (() -> ())? = nil
-	local tag: Frame? = nil
-	local label: TextLabel? = nil
-	local flairs = 0
-	local function place()
-		local row, text = tag, label
-		if not row or not text or who.AbsoluteSize.X <= 0 then
-			return
-		end
-		local name = text.TextBounds.X + flairs * (24 + Theme.Gap.xs)
-		local need = name + Theme.Gap.m + level.TextBounds.X
-		local under = need > who.AbsoluteSize.X
-		-- A name with no flairs fills its row, so the row is cut to the name.
-		row.Size = if under then UDim2.new(1, 0, 0, 36) else UDim2.fromOffset(math.ceil(name) + 2, 36)
-		level.Position = if under
-			then UDim2.fromOffset(0, 40)
-			else UDim2.fromOffset(math.ceil(name) + Theme.Gap.m, 11)
-		if under ~= wrapped then
-			wrapped = under
-			if arrange then
-				arrange()
-			end
-		end
-	end
-	maid:add(who:GetPropertyChangedSignal("AbsoluteSize"):Connect(place))
-	maid:add(level:GetPropertyChangedSignal("TextBounds"):Connect(place))
 	maid:add(Store.watch("profile", function(profile)
 		named:clean()
 		local name = if profile then profile.name else Players.LocalPlayer.DisplayName
-		local row, text = Common.nameTag(who, "Hi, " .. name, profile and profile.flairs, {
+		local row = Common.nameTag(who, "Hi, " .. name, profile and profile.flairs, {
 			Size = UDim2.new(1, 0, 0, 36),
 		}, Theme.Size.Title)
 		named:add(row)
-		tag, label = row, text
-		flairs = math.min(if profile and profile.flairs then #profile.flairs else 0, Flairs.MAX)
-		named:add(text:GetPropertyChangedSignal("TextBounds"):Connect(place))
 		local n, into, need = Xp.progress(if profile then profile.xp else 0)
 		level.Text = `Level {n} · {into} of {need} XP`
-		place()
 	end))
 
 	-- The four buttons share one box, so they can never run past the edge.
@@ -318,15 +287,11 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 	end)
 
 	local rows: { Row } = {}
-	for i, entry in
-		{
-			{ "favourites", "Favourites" },
-			{ "popular", "Popular" },
-			{ "board", "Board" },
-			{ "brain", "Brain" },
-			{ "arcade", "Arcade" },
-		}
-	do
+	local entries = { { "favourites", "Favourites" }, { "popular", "Popular" } }
+	for _, group in Listing.GROUPS do
+		table.insert(entries, { group.id, group.name })
+	end
+	for i, entry in entries do
 		local frame = Kit.group({ Name = entry[2], LayoutOrder = i + 2, Parent = column })
 		table.insert(
 			rows,
@@ -340,7 +305,8 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		none.Visible = onlyFavourites and n == 0
 		for _, row in rows do
 			drawRow(app, row)
-			local wanted = not onlyFavourites or row.key == "favourites"
+			-- Favourites show under their own filter, and only there.
+			local wanted = onlyFavourites == (row.key == "favourites")
 			row.frame.Visible = wanted and #gamesFor(row.key) > 0
 		end
 	end
@@ -350,16 +316,15 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		local wide = Layout.wide()
 		local width = pageWidth()
 		limit.MaxSize = Vector2.new(width + Theme.Gap.l * 2, math.huge)
-		local tall = if wrapped then 58 else 36
 		if wide then
 			-- Narrower windows put the buttons under the greeting.
-			local under = width < 1100
-			local y = if under then tall + Theme.Gap.s else 0
-			head.Size = UDim2.new(1, 0, 0, y + 58)
-			who.Position = UDim2.fromOffset(0, if under or wrapped then 0 else 8)
-			who.Size = UDim2.new(1, if under then 0 else -828, 0, tall)
+			local under = width < 1300
+			local y = if under then WHO + Theme.Gap.l else 0
+			head.Size = UDim2.new(1, 0, 0, y + math.max(58, if under then 0 else WHO))
+			who.Position = UDim2.new()
+			who.Size = UDim2.new(1, if under then 0 else -828, 0, WHO)
 			actions.AnchorPoint = Vector2.new(if under then 0 else 1, 0)
-			actions.Position = if under then UDim2.fromOffset(0, y) else UDim2.new(1, -Theme.Gap.s, 0, 0)
+			actions.Position = if under then UDim2.fromOffset(0, y) else UDim2.new(1, -Theme.Gap.s, 0, 5)
 			-- A tablet is narrower than the row: the four shrink together.
 			actions.Size = UDim2.fromOffset(if under then math.min(804, width - Theme.Gap.s) else 804, 52)
 			local function at(button: GuiObject, x: number, w: number)
@@ -371,9 +336,9 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 			at(join, 440, 176)
 			at(invite, 628, 176)
 		else
-			local y = tall + Theme.Gap.s
+			local y = WHO + Theme.Gap.l
 			head.Size = UDim2.new(1, 0, 0, y + 52 * 2 + 16 + Theme.Outline)
-			who.Position, who.Size = UDim2.new(), UDim2.new(1, 0, 0, tall)
+			who.Position, who.Size = UDim2.new(), UDim2.new(1, 0, 0, WHO)
 			actions.AnchorPoint, actions.Position = Vector2.zero, UDim2.new()
 			actions.Size = UDim2.fromScale(1, 1)
 			local half = UDim2.new(0.5, -6, 0, 52)
@@ -401,11 +366,7 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		end
 		draw()
 	end
-	arrange = layout
-	maid:add(Layout.watch(function()
-		layout()
-		place()
-	end))
+	maid:add(Layout.watch(layout))
 
 	-- Only a changed list redraws a row, so a new profile costs little.
 	maid:add(Store.watch("profile", draw))

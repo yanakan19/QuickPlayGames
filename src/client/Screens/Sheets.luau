@@ -161,10 +161,10 @@ function Sheets.changeOpponent(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
-			if Games.solo(id) then
+			if Games.practisable(id) then
 				add(Common.button("Practice", "soft", function()
 					app.play("practice", id)
-				end, { Name = "Practice", LayoutOrder = 2, Parent = body }))
+				end, { Name = "Practice", LayoutOrder = if Games.solo(id) then 2 else 1, Parent = body }))
 				local today, all = Bests.score(Store.get("profile"), id)
 				local line = Common.bests("score", today, all)
 				if now.daily then
@@ -173,7 +173,8 @@ function Sheets.changeOpponent(app: any, gameId: string)
 				if line ~= "" then
 					add(Common.centered(line, 14, "quiet", { LayoutOrder = 3, Parent = body }))
 				end
-			elseif Games.hasCpu(id) then
+			end
+			if Games.hasCpu(id) then
 				add(Common.lines("Play the CPU", 20, nil, { LayoutOrder = 2, Parent = body }))
 				-- Choosing a level only selects it; Play starts.
 				local row = add(Kit.group({ Size = UDim2.new(1, 0, 0, 106), LayoutOrder = 3, Parent = body }))

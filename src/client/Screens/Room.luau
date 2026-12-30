@@ -458,8 +458,13 @@ function Room.open(app: any, first: Types.Room): RoomScreen
 			local asked = theirs and table.find(room.rematch, theirs.userId)
 			local waiting = table.find(room.rematch, myId)
 			if room.phase == "after" and theirs then
-				note.Text = if asked then `{theirs.name} wants to play` else "Ready when you both are."
-				action.Text = if waiting then "Waiting for them..." else "Ready"
+				note.Text = if asked
+					then `{theirs.name} wants a rematch`
+					else "A rematch starts when you both ask."
+				action.Text = if waiting
+					then `Waiting for {theirs.name}...`
+					elseif asked then "Accept Rematch"
+					else "Rematch"
 				action.Interactable = not waiting
 			else
 				note.Text = "The match starts as soon as your friend arrives."

@@ -313,7 +313,13 @@ local function matches(parent: Instance, stats: Types.Stats, mine: boolean, orde
 	end
 	block("Against People", "People", stats.people, stats.peopleRate, 2)
 	if mine then
-		block("Against the CPU", "Cpu", stats.cpu, stats.cpuRate, 4)
+		block("Single-Player and CPU Stats", "Cpu", stats.cpu, stats.cpuRate, 4)
+		Kit.text(`Single-player games: {Common.number(stats.solo or 0)}`, Theme.Size.Label, {
+			Name = "SinglePlayer",
+			LayoutOrder = 6,
+			Theme = { TextColor3 = "quiet" },
+			Parent = card,
+		})
 	end
 end
 
@@ -333,7 +339,13 @@ local function headToHead(parent: Instance, profile: Types.Profile, order: numbe
 		return
 	end
 	Common.lines(Common.headline(versus.total, profile.name), 20, nil, { LayoutOrder = 1, Parent = panel })
-	for i, id in ids(versus.games) do
+	local shown = 0
+	for _, id in ids(versus.games) do
+		if not Games.info(id) then
+			continue
+		end
+		shown += 1
+		local i = shown
 		local tally = versus.games[id]
 		Common.lines(
 			`{Games.name(id)}  {tally.w}-{tally.l}`,

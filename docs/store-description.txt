@@ -5,10 +5,11 @@ Quick Play Games: simple 1v1 minigames. Pick a game, pick an opponent, play!
 🆕 VERSION {version}: {title}
 {notes}
 
-🎮 62 GAMES SO FAR
-♟️ Board: Chess, Four in a Row, Tic-Tac-Toe, Dots & Boxes, Sea Battle and more
-🧠 Brain: Sudoku, Word Cross, Backwords, Word Hunt, Flags, Capitals, Map Pin, 2048 and more
-🎯 Arcade: Cup Pong, 8 Ball Pool, Mini Golf, Darts, Bowling, Penalty, Tank Duel, Archery, Air Hockey, Basketball
+🎮 61 GAMES SO FAR
+♟️ Board and Cards: Chess, Four in a Row, Dots & Boxes, Sea Battle, Go Fish, 21 and more
+🎯 Sports and Aim: 8 Ball Pool, Mini Golf, Bowling, Basketball, Cup Pong, Darts, Archery and more
+⚡ Action: Reaction Duel, Lane Dodger, Fruit Slicer, Stack Up and more
+🧠 Words, Quiz and Puzzles: Word Hunt, Hangman, Flags, Capitals, Sudoku, 2048 and more
 
 ✨ SIMPLE BY DESIGN
 - Clean, light screens, made for older phones too

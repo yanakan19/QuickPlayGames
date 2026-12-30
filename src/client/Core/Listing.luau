@@ -19,6 +19,18 @@ function Listing.setWay(way: string)
 	Store.set("way", way)
 end
 
+-- The groups games are listed under, in the order they are shown.
+Listing.GROUPS = {
+	{ id = "board", name = "Board" },
+	{ id = "cards", name = "Cards and Dice" },
+	{ id = "sports", name = "Sports" },
+	{ id = "aim", name = "Aim and Throw" },
+	{ id = "action", name = "Action" },
+	{ id = "words", name = "Words" },
+	{ id = "quiz", name = "Quiz" },
+	{ id = "puzzles", name = "Puzzles" },
+}
+
 -- Whether a game, in any of its ways of playing, can be played like this now.
 -- A game that is not built yet only shows among all of them.
 function Listing.supports(gameId: string, way: string): boolean
@@ -31,7 +43,7 @@ function Listing.supports(gameId: string, way: string): boolean
 		-- Every game that is built can be played against someone.
 		if way == "others" then
 			return true
-		elseif way == "practice" and Games.solo(id) then
+		elseif way == "practice" and Games.practisable(id) then
 			return true
 		elseif way == "cpu" and Games.hasCpu(id) then
 			return true
