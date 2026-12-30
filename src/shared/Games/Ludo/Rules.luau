@@ -210,19 +210,23 @@ function Rules.timeout(state: State, seat: number): any
 	return { token = best }
 end
 
+-- Tokens each seat has home.
+local function score(state: State): { number }
+	local home = { 0, 0 }
+	for seat = 1, 2 do
+		for _, progress in state.at[seat] do
+			home[seat] += if progress == Rules.HOME then 1 else 0
+		end
+	end
+	return home
+end
+
 function Rules.result(state: State): Types.Result?
 	local winner = state.winner
 	if winner == nil then
 		return nil
 	end
-	local function home(seat: number): number
-		local count = 0
-		for _, progress in state.at[seat] do
-			count += if progress == Rules.HOME then 1 else 0
-		end
-		return count
-	end
-	return { winner = winner, reason = "finish", score = { home(1), home(2) } }
+	return { winner = winner, reason = "finish", score = score(state) }
 end
 
 function Rules.view(state: State, _seat: number): any
@@ -232,6 +236,7 @@ function Rules.view(state: State, _seat: number): any
 		die = state.die,
 		moving = state.moving,
 		winner = state.winner,
+		score = score(state),
 	}
 end
 

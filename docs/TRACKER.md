@@ -40,9 +40,8 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 ## Where things stand (30 December 2026)
 
 - **Live:** very likely 1.8, "Game On". Its publish report never came back (PUB-010).
-- **Next:** 1.9 (PUB-011). Not published, no version notes yet.
-- **Merged for 1.9** (branch at 2f861a5): menus, categories, Rematch, Practice, Ludo, Bumble Dash, our own sounds (ART-013), all redraws, Air Hockey, tiled icons, store art, version notes.
-- **Being built:** Mini Golf correction to match the reference picture (games worktree).
+- **Next:** 1.9, "Fresh Looks" (PUB-011). Not published.
+- **Merged for 1.9:** everything: menus, categories, Rematch, Practice, Ludo, Bumble Dash, our own sounds (ART-013), all redraws, Mini Golf, Air Hockey, tiled icons, store art, notes. Prompt given, waiting for the publish report.
 - **Games:** 64 catalog entries.
 
 ## Waiting on the owner
@@ -61,8 +60,6 @@ Ask about these when it fits, most important first. Do not decide them alone.
 
 ## Work left for us
 
-- Merge the Mini Golf correction.
-- Full check, list of uploads, one publish prompt (PUB-011).
 - Save the IDs from the publish report, then commit them (ART-010).
 - Small leftovers from testing (PLAY-025), Shuffleboard labels overlapping on the smallest phone (PLAY-032).
 - README is out of date (PUB-015). `docs/SOCIAL-CAPTIONS.md` has old hashtags (VIDEO-013).

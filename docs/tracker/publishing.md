@@ -54,7 +54,7 @@ What went live, how publishing is done, and the repository. Player-facing notes 
 
 ### PUB-011 · 1.9, one publish prompt · In progress
 - Asked: 30 Dec 11:18. A single prompt for the whole new version.
-- Did: Everything is merged at 2f861a5 except the Mini Golf correction and the sounds. Notes "Fresh Looks" and the store text (64 games) are written. Still to do: full check, uploads (ART-010), the prompt.
+- Did: Everything is merged. Notes "Fresh Looks" and the store text (64 games) are written, and the publish prompt was given on 30 Dec. Waiting for the owner to publish and paste back the picture, sound and music IDs (ART-010).
 - Version: 1.9. Refs: 2e965e1, d568df6, f0d2f72, d960d5b
 
 ### PUB-012 · Repository renamed to QuickPlayGames · Done

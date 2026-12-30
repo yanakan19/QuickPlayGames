@@ -177,25 +177,25 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 - Did: The blade was being dropped on every update. Fixed, and more fruit per throw. Merged, not published.
 - Version: 1.9. Refs: 2e965e1
 
-### PLAY-036 · Mini Golf redesign and aiming · In progress
+### PLAY-036 · Mini Golf redesign and aiming · Done
 - Asked: 30 Dec 11:49, with a picture. Match that look, and replace the "tacky" drag-back arrow.
-- Did: Flat green course on stone, dotted aim whose length is the power, finer soft putts, own hole layouts. Built, not merged.
-- Version: 1.9. Refs: 48a6546 (games worktree)
+- Did: Flat green course on stone, dotted aim whose length is the power, finer soft putts, own hole layouts. Merged, not published.
+- Version: 1.9. Refs: 48a6546
 
-### PLAY-037 · Air Hockey fixes · In progress
+### PLAY-037 · Air Hockey fixes · Done
 - Asked: 30 Dec 11:45. The red paddle looks off centre, hits leave a black mark, and it should be smoother.
-- Did: Paddles centred, mark removed, physics at 240 steps a second. Built, not merged.
-- Version: 1.9. Refs: 0d93854 (games worktree)
+- Did: Paddles centred, mark removed, physics at 240 steps a second. Merged, not published.
+- Version: 1.9. Refs: 0d93854
 
-### PLAY-038 · Fruit Slicer: more fruit, Cup Pong style · In progress
+### PLAY-038 · Fruit Slicer: more fruit, Cup Pong style · Done
 - Asked: 30 Dec 11:47. More kinds of fruit, and fruit and bombs in "the graphic style of ping pong".
-- Did: Twelve fruits with cut halves, and a bomb. "ping pong" was read as Cup Pong; the owner has not corrected it. Built, not merged.
-- Version: 1.9. Refs: d411bd8 (games worktree)
+- Did: Twelve fruits with cut halves, and a bomb. "ping pong" was read as Cup Pong; the owner has not corrected it. Merged, not published.
+- Version: 1.9. Refs: d411bd8
 
-### PLAY-039 · Darts, Archery, Bowling, Snakes and Ladders redrawn · In progress
+### PLAY-039 · Darts, Archery, Bowling, Snakes and Ladders redrawn · Done
 - Asked: 30 Dec 11:49 and 11:53.
-- Did: Redrawn with more depth. Built, not merged.
-- Version: 1.9. Refs: 4505e78 (games worktree)
+- Did: Redrawn with more depth. Merged, not published.
+- Version: 1.9. Refs: 4505e78
 
 ### PLAY-040 · A solved Colour Sort level · Done
 - Asked: 29 Dec 04:04, with a picture. "is there anything else i could do on this level".

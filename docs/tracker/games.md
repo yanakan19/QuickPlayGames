@@ -110,12 +110,12 @@ Which games exist and which were asked for. How each one plays and looks is in [
 ### GAME-022 · Flappy game (Bumble Dash) · Done
 - Asked: 30 Dec 11:45. A Flappy Bird inspired game with "that classic pixelated look".
 - Did: Built as Bumble Dash, with our own bee, hives and bricks. Merged, category "action". Not published.
-- Version: 1.9. Refs: 3ff8336 (games worktree), `src/shared/Games/BumbleDash/`
+- Version: 1.9. Refs: 3ff8336, `src/shared/Games/BumbleDash/`
 
 ### GAME-023 · Ludo · Done
 - Asked: 30 Dec 11:47.
-- Did: Two players or the CPU. Merged, category "cards". Lobbies hold two, so four-player was not done. Not published.
-- Version: 1.9. Refs: 651be65 (games worktree), `src/shared/Games/Ludo/`
+- Did: Two players or the CPU. Merged, category "cards". Shows each player's tokens home as the score. Lobbies hold two, so four-player was not done. Not published.
+- Version: 1.9. Refs: 651be65, `src/shared/Games/Ludo/`
 
 ### GAME-024 · Practice for the solo-style games · Done
 - Asked: 30 Dec 11:14. "some games are against cpu but i think are better suited for single player mode like the car one, identify these and make a list".
