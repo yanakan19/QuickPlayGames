@@ -14,6 +14,7 @@ local Result = require(script.Parent.Result)
 local Score = require(script.Parent.Score)
 local Sheets = require(script.Parent.Sheets)
 local Bests = require(script.Parent.Parent.Core.Bests)
+local Scene = require(script.Parent.Parent.Games.Scene)
 local Games = require(script.Parent.Parent.Core.Games)
 local Haptics = require(script.Parent.Parent.Core.Haptics)
 local Layout = require(script.Parent.Parent.Core.Layout)
@@ -213,7 +214,15 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			topBar.sub.Text = if line == "" then "No best yet" else line
 		end
 
+		-- the painted place, and the board the game is on, sized once it has drawn
+		Scene.backdrop(page, session.gameId)
 		local area = Kit.group({ Name = "GameArea", Parent = page })
+		local board = Scene.board(page, session.gameId)
+		if board then
+			board.Visible = false
+			board.ZIndex = 0
+			area.ZIndex = 1
+		end
 		local holder = Kit.group({ Name = "View", Parent = area })
 
 		-- Whose turn and how long: a pill over the board, or a card at its left.
@@ -563,8 +572,22 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		local function placeStatus()
 			local drawn = content(holder, area)
 			local origin = page.AbsolutePosition
+			if board and drawn then
+				local low = drawn.Min - Vector2.one * Scene.MARGIN
+				local high = drawn.Max + Vector2.one * Scene.MARGIN
+				local edge = Vector2.new(Layout.size().X, Layout.size().Y)
+				low = (low - origin):Max(Vector2.new(2, 0))
+				high = (high - origin):Min(edge - Vector2.new(2, 0))
+				board.Position = UDim2.fromOffset(math.floor(low.X), math.floor(low.Y))
+				board.Size = UDim2.fromOffset(math.ceil(high.X - low.X), math.ceil(high.Y - low.Y))
+				board.Visible = true
+			end
 			local left = if drawn then drawn.Min.X - origin.X else spots.area.Min.X
 			local top = if drawn then drawn.Min.Y - origin.Y else spots.area.Min.Y
+			if board and drawn then
+				left -= Scene.MARGIN
+				top -= Scene.MARGIN
+			end
 			local middle = (spots.top + spots.bottom) // 2
 			if spots.side then
 				local x = left - 24
@@ -579,7 +602,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				status.AnchorPoint = Vector2.new(0.5, 0)
 				local high = status.Size.Y.Offset
 				local least = spots.top + (spots.area.Min.Y - spots.top - high) // 2
-				status.Position = UDim2.fromOffset(centre, math.max(least, top - high - 14))
+				status.Position = UDim2.fromOffset(centre, math.max(least, top - high - (if board then 6 else 14)))
 				pill.Position = UDim2.fromOffset(centre, spots.bottom - 8)
 				resultButton.Position = UDim2.fromOffset(centre - 62, spots.bottom - 2)
 				resultButton.Size = UDim2.fromOffset(112, 36)
