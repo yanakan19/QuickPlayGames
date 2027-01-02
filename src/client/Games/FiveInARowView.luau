@@ -68,6 +68,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	local root = maid:add(Kit.group({ Name = "FiveInARow", Parent = ctx.parent }))
 	local square = LineBoard.slab(root)
+	-- a wooden stones board, rather than the shared purple
+	local grain = square:FindFirstChildOfClass("UIGradient") :: UIGradient
+	grain.Color = ColorSequence.new(Color3.fromHex("E2B672"), Color3.fromHex("BE8A4C"))
 
 	for i = 1, SIZE do
 		for _, across in { true, false } do
@@ -76,7 +79,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = if across then UDim2.fromScale(0.5, along) else UDim2.fromScale(along, 0.5),
 				Size = if across then UDim2.new(1 - STEP, 1, 0, 1) else UDim2.new(0, 1, 1 - STEP, 1),
-				BackgroundColor3 = LineBoard.GRID,
+				BackgroundColor3 = Color3.fromHex("6B4222"),
 				Parent = square,
 			})
 		end
@@ -84,7 +87,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	for _, point in { { 4, 4 }, { 10, 4 }, { 7, 7 }, { 4, 10 }, { 10, 10 } } do
 		LineBoard.circle(square, sized(0.24), {
 			Position = at(point[1], point[2]),
-			BackgroundColor3 = LineBoard.STAR,
+			BackgroundColor3 = Color3.fromHex("4A2717"),
 		})
 	end
 
@@ -95,7 +98,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			BackgroundTransparency = 0.45,
 			ZIndex = 2,
 			Visible = false,
-			BackgroundColor3 = LineBoard.STAR,
+			BackgroundColor3 = Color3.fromHex("4A2717"),
 			Parent = square,
 		})
 	end

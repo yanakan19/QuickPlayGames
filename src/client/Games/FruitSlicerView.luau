@@ -59,9 +59,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Size = UDim2.fromScale(1, 1),
 		Corner = 12,
 		ClipsDescendants = true,
-		Theme = { BackgroundColor3 = "well" },
+		BackgroundColor3 = Color3.new(1, 1, 1),
 		Parent = root,
 	})
+	-- a chopping board: strips of two woods, glued side by side
+	local strips = {}
+	for i = 0, 7 do
+		local wood = Color3.fromHex(if i % 2 == 0 then "B57B46" else "A66C3B")
+		table.insert(strips, ColorSequenceKeypoint.new(i / 8 + (if i == 0 then 0 else 0.001), wood))
+		table.insert(strips, ColorSequenceKeypoint.new((i + 1) / 8, wood))
+	end
+	Kit.new("UIGradient", { Color = ColorSequence.new(strips), Parent = field })
 	Kit.new("UIAspectRatioConstraint", { AspectRatio = W / H, Parent = field })
 	Kit.outline(field)
 

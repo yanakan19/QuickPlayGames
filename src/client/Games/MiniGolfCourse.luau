@@ -1,5 +1,5 @@
 --!strict
--- Draws one hole, flat and clean: a stone ground, a bright green fairway, thick
+-- Draws one hole, flat and clean: a rough grass ground, a bright green fairway, thick
 -- off-white walls casting a soft shadow, and white blocks and corners. Everything
 -- is placed by scale on a 100 x 140 frame, so a resize needs no redraw. What is
 -- drawn solid is exactly what Physics.luau bounces off.
@@ -12,8 +12,8 @@ local Holes = require(ReplicatedStorage.Shared.Games.MiniGolf.Holes)
 -- A golf course is green in both themes; the dark one is only turned down.
 local PALETTE: { [string]: { [string]: Color3 } } = {
 	light = {
-		stone = Color3.fromHex("BBBEAC"),
-		shade = Color3.fromHex("999C8B"),
+		stone = Color3.fromHex("5E9A48"),
+		shade = Color3.fromHex("45762F"),
 		grass = Color3.fromHex("0BA926"),
 		slope = Color3.fromHex("10C430"),
 		arrow = Color3.fromHex("63DB76"),
@@ -28,8 +28,8 @@ local PALETTE: { [string]: { [string]: Color3 } } = {
 		ball = Color3.fromHex("FFFFF7"),
 	},
 	dark = {
-		stone = Color3.fromHex("454A3F"),
-		shade = Color3.fromHex("2E322A"),
+		stone = Color3.fromHex("2E5130"),
+		shade = Color3.fromHex("203A22"),
 		grass = Color3.fromHex("0A7F22"),
 		slope = Color3.fromHex("0E9A2B"),
 		arrow = Color3.fromHex("48B85C"),

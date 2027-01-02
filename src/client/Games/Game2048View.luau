@@ -136,7 +136,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Name = "Grid",
 		Position = UDim2.fromOffset(0, STRIP + GAP),
 		Corner = Theme.Corner.card,
-		Theme = { BackgroundColor3 = "well" },
+		BackgroundColor3 = Color3.fromHex("8A5330"), -- a wooden tray
 		Parent = column,
 	})
 	Kit.outline(board)
@@ -157,8 +157,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Position = UDim2.fromOffset(4, 4),
 			Size = UDim2.new(1, -8, 1, -8),
 			Corner = Theme.Corner.key,
-			BackgroundTransparency = 0.45,
-			Theme = { BackgroundColor3 = "line" },
+			BackgroundColor3 = Color3.fromHex("6B3D21"),
 			Parent = holder,
 		})
 	end
