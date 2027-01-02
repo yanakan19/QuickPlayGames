@@ -2,6 +2,15 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.11: New Serve
+
+2 January 2027
+
+- New: Table Tennis
+- Every game sits in a painted place now
+- Wooden boards, green felt and deeper buttons
+- Smaller daily cards, clearer Practice and CPU
+
 ## 1.10: Every Day
 
 2 January 2027

@@ -1,5 +1,16 @@
 [
 	{
+		"version": "1.11",
+		"date": "2 January 2027",
+		"title": "New Serve",
+		"notes": [
+			"New: Table Tennis",
+			"Every game sits in a painted place now",
+			"Wooden boards, green felt and deeper buttons",
+			"Smaller daily cards, clearer Practice and CPU"
+		]
+	},
+	{
 		"version": "1.10",
 		"date": "2 January 2027",
 		"title": "Every Day",
