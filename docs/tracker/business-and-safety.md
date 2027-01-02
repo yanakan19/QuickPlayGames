@@ -7,10 +7,10 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 - Did: Written: looks only, no pay to win, no random items. The DevEx question was asked too; no written answer was found in the chat text.
 - Version: none. Refs: `docs/MONEY-PLAN.md`
 
-### SAFE-002 · Shop, perks and paid reset · In progress
+### SAFE-002 · Shop, perks and paid reset · Partly
 - Asked: 25 Dec 13:43 and 13:52. A paid way to reset progress, and perks.
-- Did: On 2 Jan the owner said "yes create the shop". The code was built in 1.4 and hidden. Being checked and finished here; the passes and the product are then made on the PC and their IDs go into `Shop.luau`. The age questionnaire must be redone then.
-- Version: 1.4. Refs: 199ea71, `src/shared/Shop.luau`
+- Did: Checked end to end and finished in the simulator; how to set it up is in `docs/SHOP-SETUP.md`. Still needs the passes and product made on the PC, their IDs in `Shop.luau`, and the age questionnaire redone. Card backs now show in Crazy Eights and Go Fish. The Disc set applies to Four in a Row only.
+- Version: 1.4, finished in 1.11 (not published). Refs: 199ea71, b88a7ac
 
 ### SAFE-003 · Open the game to under-16s · Partly
 - Asked: 25 Dec 13:54 and 21:55.
@@ -42,7 +42,7 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 - Did: Lasting rule. Reference pictures guide layout and feel; nothing is copied, and no brand names appear in the game or posts.
 - Version: all. Refs: `docs/FIX-PLAN.md`
 
-### SAFE-009 · Security check of everything a player can send · Queued
+### SAFE-009 · Security check of everything a player can send · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
-- Did: Check every remote on the server and fix what is found.
-- Version: none yet. Refs: none
+- Did: Server requests and game rules tested with junk input; two costly requests got rate limits. Practice and CPU results are still reported by the player's device, so they are not proof.
+- Version: 1.11 (not published). Refs: b56de25

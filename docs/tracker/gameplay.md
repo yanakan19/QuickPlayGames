@@ -202,12 +202,12 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 - Did: A 21-step solution was given. The puzzle was solvable; nothing changed in the game.
 - Version: none. Refs: chat only
 
-### PLAY-041 · Play every game to the end on each CPU level · Queued
+### PLAY-041 · Play every game to the end on each CPU level · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
-- Did: In the simulator, looking for freezes and games that never end.
-- Version: none yet. Refs: none
+- Did: Tests that every game ends when left alone, the CPU plays through and games can be left part way. In the simulator only.
+- Version: 1.11 (not published). Refs: b486ce4
 
-### PLAY-042 · Speed check for older phones after the redraw · Queued
+### PLAY-042 · Speed check for older phones after the redraw · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
-- Did: Instance counts and per-frame work.
-- Version: none yet. Refs: none
+- Did: Idle movement in Penalty and Tower Climb redraws at 30 a second. Screen sizes measured and judged fine; Chess is the largest and was not trimmed. No real old phone tried.
+- Version: 1.11 (not published). Refs: aa98e55

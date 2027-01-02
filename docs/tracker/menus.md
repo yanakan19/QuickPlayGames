@@ -182,12 +182,12 @@ Home, popups, end screens, settings, profile, text and layout.
 - Did: Three cards, can be skipped, ending in an easy Tic-Tac-Toe. Only brand new players see it.
 - Version: 1.10 (not published). Refs: eb8cbc6
 
-### MENU-037 · Smaller daily cards on Home · Queued
+### MENU-037 · Smaller daily cards on Home · Done
 - Asked: 2 Jan. "yes make those cards smaller".
-- Did: The Daily Challenge and Daily Reward cards should not push the game list off a small phone.
-- Version: none yet. Refs: none
+- Did: Two small tiles side by side; the game list shows again on a small phone.
+- Version: 1.11 (not published). Refs: 7436762
 
-### MENU-038 · Each game is either Against CPU or Practice, never both · Queued
+### MENU-038 · Each game is either Against CPU or Practice, never both · Done
 - Asked: 2 Jan. "if there has to be a second player its cpu if not its practice ensure all games only fall under one of those categories".
-- Did: A game that needs an opponent offers CPU; a game that can be played alone offers Practice. Playing other people stays as it is.
-- Version: none yet. Refs: none
+- Did: Every game is either Practice or Against CPU. Reaction Duel, Memory Match, Tower Climb, Basketball, Darts and Cup Pong could arguably go either way; the owner may want to move them.
+- Version: 1.11 (not published). Refs: a122470

@@ -67,12 +67,12 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. Uploaded and live in 1.9. The owner listened to all 34 and approved them (30 Dec). Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
 - Version: 1.9. Refs: cbb97af
 
-### ART-014 · Redraw every game in Cup Pong style · Queued
+### ART-014 · Redraw every game in Cup Pong style · Done
 - Asked: 2 Jan. "redraw all games to match the ping pong style". Read as the Cup Pong style named in ART-012.
-- Did: Queued for one Sonnet agent, one game at a time. The cups themselves stay (ART-005).
-- Version: none yet. Refs: none
+- Did: Every game has a painted place behind it, most a framed board, with wood, felt, turf and night surfaces and deeper keys. Mostly backgrounds and boards; many pieces are as before. Cups unchanged. Not tried in real Roblox.
+- Version: 1.11 (not published). Refs: a0b5825, 0aed8a0, 47b9bb2, d328545
 
-### ART-015 · New thumbnails, store text and page video showing the new art · Queued
+### ART-015 · New thumbnails, store text and page video showing the new art · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
-- Did: Made after the redraw. The owner uploads the video.
-- Version: none yet. Refs: none
+- Did: Table Tennis added to the icon and three thumbnails, store text updated, silent page video re-rendered. The thumbnails keep their tile design. The owner uploads the video.
+- Version: 1.11 (not published). Refs: ef55e30

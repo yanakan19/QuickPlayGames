@@ -7,9 +7,10 @@ Written by `tools/release.py` from `src/shared/Versions.json`.
 2 January 2027
 
 - New: Table Tennis
-- Every game sits in a painted place now
+- Painted scenes behind every game
 - Wooden boards, green felt and deeper buttons
-- Smaller daily cards, clearer Practice and CPU
+- Clearer Practice and CPU
+- New: a Shop, looks only
 
 ## 1.10: Every Day
 

@@ -40,8 +40,8 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 ## Where things stand (2 January 2027)
 
 - **Live:** 1.9, "Fresh Looks", since 30 December (PUB-011). Nobody has reported playing it yet.
-- **Next:** 1.10, "Every Day", is built and merged, waiting for the owner to publish: daily challenge, daily rewards, welcome, invite flair, small fixes.
-- **Games:** 64 catalog entries.
+- **Next:** 1.11, "New Serve", with everything from 1.10 in it, is built and merged, waiting for the owner to publish. The Shop is set up during that publish.
+- **Games:** 65 catalog entries.
 
 ## Waiting on the owner
 
@@ -51,12 +51,10 @@ Ask about these when it fits, most important first. Do not decide them alone.
 2. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
 3. **Under-16s:** the steps in Roblox (SAFE-003).
 4. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
-5. **Shop:** once built here, the passes are made on the PC (SAFE-002).
+5. **Shop:** passes made on the PC, then redo the age questionnaire (SAFE-002).
 6. **Smaller:** a lighter font for small text (MENU-015), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
-
-Queued for one Sonnet agent, one at a time (2 Jan): smaller daily cards (MENU-037), CPU or Practice only (MENU-038), Shop (SAFE-002), Table Tennis (GAME-004), every game redrawn (ART-014). Then for the same build: security check (SAFE-009), saving check (ONLINE-011), play-through (PLAY-041), speed check (PLAY-042), play records (ONLINE-012), new store pictures and video (ART-015).
 
 - Small leftovers from testing (PLAY-025).
 

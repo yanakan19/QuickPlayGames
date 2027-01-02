@@ -17,10 +17,10 @@ Which games exist and which were asked for. How each one plays and looks is in [
 - Did: 8 Ball Pool, Filler, Sea Battle, Anagrams, Mini Golf, Chess, 21 Race.
 - Version: 1.0. Refs: 3322ad4, dd4d086, 046da83, 9f709dd
 
-### GAME-004 · Table Tennis · Queued
+### GAME-004 · Table Tennis · Done
 - Asked: 25 Dec 04:55, in the very first list of games.
-- Did: Never built. On 2 Jan the owner said "keep table tennis", so it is queued to be built, with a CPU.
-- Version: none. Refs: `docs/PLAN.md`, `docs/UI-PLAN.md`
+- Did: Built, against people or the CPU, judged by the server with allowance for delay. Real network delay not tried.
+- Version: 1.11 (not published). Refs: 4cd3b91
 
 ### GAME-005 · Five in a Row and Ultimate Tic-Tac-Toe · Done
 - Asked: 25 Dec 06:07. Both shown next to their normal versions.
