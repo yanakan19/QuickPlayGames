@@ -119,6 +119,21 @@ local function bootstrap(player: Player): (any, string?)
 	}
 	visit.notice = nil
 	visit.ready = true
+	-- Who invited someone brand new. Roblox sets it; the client has no say.
+	if Profiles.loaded(userId) then
+		local by: any = (player:GetJoinData() :: any).ReferredByPlayerId
+		if
+			data.invitedBy == 0
+			and type(by) == "number"
+			and by > 0
+			and by ~= userId
+			and data.played == 0
+			and data.xp == 0
+			and #data.history == 0
+		then
+			data.invitedBy = by
+		end
+	end
 	-- After the reply, so the client is listening.
 	if Matches.busy(userId) then
 		task.delay(0.2, Matches.resume, userId)

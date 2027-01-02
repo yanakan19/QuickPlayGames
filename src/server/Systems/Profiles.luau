@@ -38,6 +38,9 @@ export type Data = {
 	claim: { day: number, streak: number, best: number }, -- the daily reward (shared/Rewards)
 	fairRun: number, -- wins in a row that were played out (shared/Rewards.fairRun)
 	bestFair: number,
+	invitedBy: number, -- whose invite first brought them; 0 for nobody
+	inviteDone: boolean, -- they have been told this player played a match
+	friends: { number }, -- brought here by this player, each counted once
 	flairs: { string }, -- chosen, in order
 	earned: { [string]: boolean }, -- flairs once unlocked stay unlocked
 	owned: { [string]: boolean }, -- bought; kept through a reset
@@ -88,6 +91,9 @@ local TEMPLATE: Data = {
 	claim = { day = 0, streak = 0, best = 0 },
 	fairRun = 0,
 	bestFair = 0,
+	invitedBy = 0,
+	inviteDone = false,
+	friends = {},
 	flairs = {},
 	earned = {},
 	owned = {},

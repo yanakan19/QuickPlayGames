@@ -43,3 +43,5 @@ t.test("the score decides, then the time", function()
 		t.eq(Daily.value(Daily.key(id, 42, 90)), 42)
 	end
 end)
+
+t.done()

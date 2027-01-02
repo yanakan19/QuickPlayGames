@@ -524,6 +524,11 @@ local DRAW: { [string]: Draw } = {
 		shape(root, s, 8, 9, 6, 6, "opp", 10)
 		shape(root, s, 12, 9, 6, 6, "opp", 10)
 	end,
+	recruiter = function(root, s)
+		ringed(shape(root, s, 10, 10, 17, 17, "good", 10))
+		shape(root, s, 10, 10, 11, 3, "card", 1)
+		shape(root, s, 10, 10, 3, 11, "card", 1)
+	end,
 	founder = function(root, s)
 		shape(root, s, 5, 14, 5, 7, "opp", 2, 30)
 		shape(root, s, 15, 14, 5, 7, "opp", 2, -30)

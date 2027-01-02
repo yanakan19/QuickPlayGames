@@ -106,4 +106,57 @@ return function(t)
 		end)
 		t.eq(#world.errors, 0)
 	end)
+
+	t.test("inviting a new player who plays a match through unlocks Recruiter, once", function()
+		local world, server, a = boot(PHONE, { "Ann" })
+		server:join({ UserId = 2, Name = "Bob", viewport = PHONE, referredBy = 1 })
+		server:join({ UserId = 3, Name = "Cat", viewport = PHONE, referredBy = 3 })
+		world:advance(5)
+		server:run(function()
+			local Records = require(game:GetService("ServerScriptService").Server.Systems.Records)
+			local Profiles = require(game:GetService("ServerScriptService").Server.Systems.Profiles)
+			assert(Profiles.data(2).invitedBy == 1, "not noted")
+			assert(Profiles.data(3).invitedBy == 0, "invited themself")
+			local function play(seconds, quitter)
+				Records.record({
+					gameId = "TicTacToe",
+					players = { { userId = 2, name = "Bob" }, { userId = 3, name = "Cat" } },
+					result = { winner = 2, reason = "x" },
+					seconds = seconds,
+					quitter = quitter,
+				})
+			end
+			play(100, 1)
+			play(5)
+			assert(not Profiles.data(2).inviteDone, "a forfeit or a quick game counted")
+			play(60)
+			play(60)
+		end)
+		world:advance(15)
+		server:run(function()
+			local Profiles = require(game:GetService("ServerScriptService").Server.Systems.Profiles)
+			assert(#Profiles.data(1).friends == 1, "counted " .. #Profiles.data(1).friends)
+		end)
+		t.ok(call(world, a, "SetFlairs", { flairs = { "recruiter" } }).ok)
+		t.eq(#world.errors, 0)
+	end)
+
+	t.test("someone who has played before brings nobody a reward", function()
+		local world, server = boot(PHONE, { "Ann" })
+		local b = server:join({ UserId = 2, Name = "Bob", viewport = PHONE })
+		world:advance(5)
+		server:run(function()
+			local data = require(game:GetService("ServerScriptService").Server.Systems.Profiles).data(2)
+			data.played, data.xp = 4, 100
+		end)
+		b:leave()
+		world:advance(5)
+		server:join({ UserId = 2, Name = "Bob", viewport = PHONE, referredBy = 1 })
+		world:advance(5)
+		server:run(function()
+			local Profiles = require(game:GetService("ServerScriptService").Server.Systems.Profiles)
+			assert(Profiles.data(2).invitedBy == 0, "a returning player counted")
+		end)
+		t.eq(#world.errors, 0)
+	end)
 end

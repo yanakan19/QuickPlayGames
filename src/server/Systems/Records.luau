@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Cloud = require(script.Parent.Cloud)
 local Games = require(script.Parent.Games)
 local Leaderboards = require(script.Parent.Leaderboards)
+local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Flairs = require(ReplicatedStorage.Shared.Flairs)
@@ -53,6 +54,7 @@ local PROGRESS = {
 	"claim",
 	"fairRun",
 	"bestFair",
+	"friends",
 	"perfect21",
 	"boards",
 	"generation",
@@ -423,6 +425,27 @@ local function gain(data: Profiles.Data?, gained: number): Types.XpGain
 end
 
 -- Never yields. Returns one outcome per seat.
+-- Someone brought here by an invite has played a match through: tell who asked them.
+local function thank(data: Profiles.Data, userId: number)
+	if data.invitedBy ~= 0 and not data.inviteDone then
+		data.inviteDone = true
+		Profiles.message(data.invitedBy, { kind = "referral", friend = userId })
+	end
+end
+
+-- The other end of it, in the inviter's own save.
+local function welcomed(data: Profiles.Data, friend: number, userId: number)
+	local friends = Rewards.bring(data.friends, friend, userId)
+	if not friends then
+		return
+	end
+	data.friends = friends
+	Records.earn(data)
+	if #friends == 1 then
+		Net.toast(userId, "A friend you invited has played. Recruiter flair unlocked.")
+	end
+end
+
 function Records.record(summary: Summary): { Outcome }
 	local outcomes: { Outcome } = {}
 	local result = summary.result
@@ -464,6 +487,10 @@ function Records.record(summary: Summary): { Outcome }
 			data = nil
 		elseif data and Profiles.loaded(player.userId) then
 			gained, best = apply(data, match, player.userId)
+			-- Played to the end by both: not a forfeit, not over in seconds, not sat out.
+			if not match.gaveUp and not match.idle and summary.seconds >= Xp.MIN_MATCH_SECONDS then
+				thank(data, player.userId)
+			end
 		else
 			-- Moved servers with the match unfinished: their new session applies it.
 			-- (Data that never loaded has no session to receive this either.)
@@ -606,6 +633,7 @@ function Records.reset(userId: number): boolean
 	data.xp, data.played, data.peopleXp = 0, 0, 0
 	data.run, data.bestRun, data.perfect21 = 0, 0, 0
 	data.fairRun, data.bestFair = 0, 0
+	data.friends = {}
 	-- The day stays: a reset does not give a second claim.
 	data.claim = { day = data.claim.day, streak = 0, best = 0 }
 	if data.settings.theme == Rewards.THEME then
@@ -654,7 +682,11 @@ function Records.flush(seconds: number)
 end
 
 Profiles.onMessage(function(data, match, userId)
-	apply(data, match, userId)
+	if match.kind == "referral" then
+		welcomed(data, match.friend, userId)
+	else
+		apply(data, match, userId)
+	end
 end)
 
 return Records

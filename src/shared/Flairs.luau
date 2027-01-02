@@ -61,6 +61,7 @@ add("unstoppable", "Unstoppable", "achievement", "Win 5 in a row against people,
 add("regular", "Regular", "achievement", "Claim the daily reward 3 days in a row", 3)
 add("devoted", "Devoted", "achievement", "Claim the daily reward 7 days in a row", 7)
 add("loyal", "Loyal", "achievement", "Claim the daily reward 30 days in a row", 30)
+add("recruiter", "Recruiter", "achievement", "Invite a new player who finishes a match against someone", 1)
 add("founder", "Founder", "founder", "Played during the first month", 1)
 add("supporter", "Supporter", "supporter", "Comes with the Supporter pass", 1)
 
@@ -136,6 +137,8 @@ function Flairs.status(data: any, available: { string }): { [string]: Status }
 			have = data.bestFair or 0
 		elseif flair.id == "regular" or flair.id == "devoted" or flair.id == "loyal" then
 			have = if data.claim then data.claim.best else 0
+		elseif flair.id == "recruiter" then
+			have = if data.friends then #data.friends else 0
 		elseif flair.id == "champion" then
 			have = if data.total then data.total.w else 0
 		elseif flair.id == "explorer" then

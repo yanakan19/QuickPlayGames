@@ -69,4 +69,16 @@ function Rewards.fairRun(run: number, outcome: string, real: boolean, timesToday
 	return run
 end
 
+-- Friends brought to the game. The list with `friend` on it, or nil if they cannot
+-- be counted: yourself, someone already counted, or the list is full.
+Rewards.MOST_FRIENDS = 20
+function Rewards.bring(friends: { number }, friend: number, me: number): { number }?
+	if friend <= 0 or friend == me or table.find(friends, friend) or #friends >= Rewards.MOST_FRIENDS then
+		return nil
+	end
+	local list = table.clone(friends)
+	table.insert(list, friend)
+	return list
+end
+
 return Rewards

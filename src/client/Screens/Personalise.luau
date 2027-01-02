@@ -34,7 +34,9 @@ local function progress(flair: Flairs.Flair, status: Types.FlairStatus): string
 		return `Level {status.have} of {status.need}`
 	end
 	local count = `{status.have} of {status.need}`
-	if flair.id == "regular" or flair.id == "devoted" or flair.id == "loyal" then
+	if flair.id == "recruiter" then
+		return count .. " friends"
+	elseif flair.id == "regular" or flair.id == "devoted" or flair.id == "loyal" then
 		return count .. " days"
 	elseif flair.id == "champion" or flair.id == "onARoll" or flair.id == "unstoppable" then
 		return count .. " wins"

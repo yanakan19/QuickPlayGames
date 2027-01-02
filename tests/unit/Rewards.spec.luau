@@ -46,3 +46,17 @@ t.test("only real wins move a win streak", function()
 	t.eq(Rewards.fairRun(2, "draw", true, 1), 2)
 	t.eq(Rewards.fairRun(2, "loss", false, 9), 0)
 end)
+
+t.test("a friend counts once, and never yourself", function()
+	t.eq(Rewards.bring({}, 5, 1), { 5 })
+	t.eq(Rewards.bring({ 5 }, 5, 1), nil)
+	t.eq(Rewards.bring({}, 1, 1), nil)
+	t.eq(Rewards.bring({}, 0, 1), nil)
+	local full = {}
+	for i = 1, Rewards.MOST_FRIENDS do
+		full[i] = i + 100
+	end
+	t.eq(Rewards.bring(full, 999, 1), nil)
+end)
+
+t.done()
