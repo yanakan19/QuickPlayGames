@@ -218,7 +218,12 @@ export type MatchEnd = {
 	xp: XpGain,
 	versus: HeadToHead?,
 	best: Best?,
+	value: number?, -- the daily challenge: the score that was kept
 }
+-- The daily challenge as Home shows it. `value` is today's score, once there is one.
+export type DailyStatus = { day: number, gameId: string, played: boolean, value: number? }
+-- `rank` is yours, nil outside the rows. hidden: you have switched leaderboards off.
+export type DailyBoard = { rows: { LeaderboardRow }, rank: number?, hidden: boolean? }
 export type Invite = { id: string, from: PlayerInfo, gameId: string, code: string, lobby: boolean? }
 -- What the player may use from the Shop, and what is switched on.
 export type ShopState = {

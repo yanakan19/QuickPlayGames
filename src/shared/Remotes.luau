@@ -36,6 +36,10 @@ export type Op =
 	| "ShopUse" -- {item, on} -> ShopState plus theme. Themes and styles that are owned
 	| "ShopRefresh" -- {} -> ShopState
 	| "UndoReset" -- {} -> ShopState
+	| "Daily" -- {} -> DailyStatus
+	| "DailyStart" -- {} -> MatchStart. Spends today's try; updates and the end follow as for a match
+	| "DailyQuit" -- {matchId} -> nil. Gives up the run; nothing is scored
+	| "DailyBoard" -- {} -> DailyBoard
 	| "CpuResult" -- {gameId, level, outcome, seconds, score?, value: number?, rounds?, untimed?} -> {xp: XpGain, best: Best?}
 	| "PracticeResult" -- {gameId, seconds, value: number?, rounds?, untimed?} -> {xp: XpGain, best: Best?}
 

@@ -208,7 +208,9 @@ export type Context = {
 
 -- Another go at the same thing: the same CPU level, practice again, or ask them.
 function Result.again(app: any, session: any)
-	if session.online then
+	if session.daily then
+		app.daily() -- one try a day: the scores are what is left
+	elseif session.online then
 		app.rematch()
 	elseif session.solo then
 		app.practice(session.gameId, app.warmupKind())
@@ -242,7 +244,7 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 		if session.solo then
 			Common.centered(practiced(session), 40, nil, { Name = "Title", LayoutOrder = 1, Parent = head })
 			Common.centered(
-				Games.name(session.gameId) .. " practice",
+				Games.name(session.gameId) .. (if session.daily then " · Daily Challenge" else " practice"),
 				14,
 				"quiet",
 				{ LayoutOrder = 2, Parent = head }
@@ -290,9 +292,11 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 
 		compare(content, ending.best, 4, sheet)
 
-		local fill = experience(content, ending.xp, 5)
-		fill(not context.xpShown)
-		context.xpShown = true
+		if not session.daily then
+			local fill = experience(content, ending.xp, 5)
+			fill(not context.xpShown)
+			context.xpShown = true
+		end
 		local note: TextLabel? = nil
 		local gone: Frame? = nil
 		local leftText: TextLabel
@@ -335,15 +339,19 @@ function Result.show(context: Context): ((Types.Room?) -> ())?
 			Result.again(app, session)
 		end
 		sheet.primary = again
-		local againButton =
-			Common.button(if session.solo then "Play Again" else "Rematch", "primary", again, {
-				Name = if session.online then "Rematch" else "PlayAgain",
-				LayoutOrder = 9,
-				Parent = content,
-			})
+		local againLabel = if session.daily
+			then "Leaderboard"
+			elseif session.solo then "Play Again"
+			else "Rematch"
+		local againButton = Common.button(againLabel, "primary", again, {
+			Name = if session.online then "Rematch" elseif session.daily then "DailyScores" else "PlayAgain",
+			LayoutOrder = 9,
+			Parent = content,
+		})
 		local opponentButton = Common.button("Change Opponent", "soft", function()
 			app.changeOpponent(session.gameId)
 		end, { Name = "ChangeOpponent", LayoutOrder = 10, Parent = content })
+		opponentButton.Visible = not session.daily
 		Common.button("Main Menu", "soft", app.mainMenu, {
 			Name = "ResultLeave",
 			LayoutOrder = 11,

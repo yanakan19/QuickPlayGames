@@ -184,15 +184,23 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		local oppBar = if solo
 			then nil
 			else MatchBars.new(page, "Opponent", false, them.name, them.flairs, them.userId)
-		local topBar = if oppBar then oppBar else MatchBars.new(page, "TopBar", nil, "Practice")
+		local topBar = if oppBar
+			then oppBar
+			else MatchBars.new(
+				page,
+				"TopBar",
+				nil,
+				if session.daily then "Daily Challenge" else "Practice"
+			)
 		local myBar = MatchBars.new(page, "You", true, "You", me.flairs, me.userId)
 		myBar.sub.Text = sub(me)
 		if oppBar then
 			oppBar.sub.Text = sub(them)
 		else
 			local today, all = Bests.score(Store.get("profile"), session.gameId)
-			local line = if session.state and session.state.untimed
-				then "No time limit"
+			local line = if session.daily
+				then "One Try Today"
+				elseif session.state and session.state.untimed then "No time limit"
 				elseif
 					not (
 						(Games.info(session.gameId) :: any).best
@@ -377,6 +385,7 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			end
 			local line = if won
 				then "You have already won, and leaving keeps the win."
+				elseif session.daily then "Leaving ends today's try. You cannot play it again until tomorrow."
 				elseif session.online then "Quitting now forfeits this game. It counts as a loss, "
 					.. `and {them.name} wins. Your win streak ends and you get no XP.{rounds}`
 				elseif solo then "This practice game will not be saved. It costs you nothing."
@@ -778,7 +787,8 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 		local reading: Router.Screen? = nil
 		-- After the screen is up, which puts any sheet away.
 		task.defer(function()
-			if screen.alive and session.now() < 0 then
+			-- The daily challenge showed its rules before Play, and its clock will not wait.
+			if screen.alive and session.now() < 0 and not session.daily then
 				reading = HowTo.first(session.gameId)
 				if reading then
 					session.hold(true)
@@ -953,7 +963,9 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 			resultButton.Visible = over
 			-- Nobody to ask once they have gone.
 			local room: Types.Room? = Store.get("room")
-			againButton.Visible = over and (not session.online or (room ~= nil and #room.members == 2))
+			againButton.Visible = over
+				and not session.daily
+				and (not session.online or (room ~= nil and #room.members == 2))
 		end))
 
 		turnChanged()

@@ -25,6 +25,7 @@ export type Handlers = {
 export type Session = {
 	online: boolean,
 	solo: boolean, -- practice: nobody in seat 2
+	daily: boolean?, -- the daily challenge: solo, but the server runs it
 	value: number?, -- practice and CPU: the number this game earned, if it keeps one
 	matchId: string,
 	gameId: string,
@@ -191,6 +192,9 @@ function Session.online(start: Types.MatchStart): Session
 	end)
 	local offEnd = Net.on("end", function(ending: Types.MatchEnd)
 		if ending.matchId == start.matchId then
+			if ending.value then
+				session.value = ending.value
+			end
 			push({ ending = ending })
 		end
 	end)
@@ -206,6 +210,23 @@ function Session.online(start: Types.MatchStart): Session
 		stop()
 	end
 
+	return session
+end
+
+-- The daily challenge: the server runs it as it does a match, but it is a game
+-- alone. Leaving before the end gives the try up.
+function Session.daily(start: Types.MatchStart): Session
+	local session = Session.online(start)
+	session.online = false
+	session.solo = true
+	session.daily = true
+	local stop: () -> () = session.destroy
+	function session.destroy()
+		if not session.ended then
+			task.spawn(Net.call, "DailyQuit", { matchId = start.matchId })
+		end
+		stop()
+	end
 	return session
 end
 

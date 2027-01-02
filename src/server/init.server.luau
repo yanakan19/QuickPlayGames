@@ -8,6 +8,7 @@ Players.CharacterAutoLoads = false
 local Systems = script.Systems
 local Cloud = require(Systems.Cloud)
 local Counts = require(Systems.Counts)
+local Daily = require(Systems.Daily)
 local Invites = require(Systems.Invites)
 local Leaderboards = require(Systems.Leaderboards)
 local Lobby = require(Systems.Lobby)
@@ -25,6 +26,7 @@ Lobby.init()
 Invites.init()
 Matchmaking.init()
 Leaderboards.init()
+Daily.init()
 Session.init()
 Shop.init()
 

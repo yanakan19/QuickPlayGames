@@ -23,6 +23,7 @@ local Cloud = require(script.Parent.Cloud)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
+local Daily = require(ReplicatedStorage.Shared.Daily)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Xp = require(ReplicatedStorage.Shared.Xp)
 
@@ -191,17 +192,6 @@ function Leaderboards.publish(userId: number, data: Profiles.Data)
 	table.clear(boardCache)
 end
 
-function Leaderboards.remove(userId: number, data: Profiles.Data)
-	for _, board in boardsOf(data) do
-		for _, period in { "today", "week", "all" } :: { Period } do
-			queue(userId, board, period, nil)
-		end
-		oldCache[`{board}/{userId}`] = nil
-	end
-	Leaderboards.summary(userId, data)
-	table.clear(boardCache)
-end
-
 local function ordered(board: string): OrderedDataStore
 	local found = stores[board]
 	if not found then
@@ -226,6 +216,26 @@ local function summaryMap(): MemoryStoreHashMap
 		maps.summaries = MemoryStoreService:GetHashMap("Summaries")
 	end
 	return maps.summaries
+end
+
+local function dailyRemove(userId: number)
+	task.spawn(function()
+		Cloud.try("daily board remove", function()
+			sorted("daily" :: any, Leaderboards.day(), "challenge"):RemoveAsync(tostring(userId))
+		end)
+	end)
+end
+
+function Leaderboards.remove(userId: number, data: Profiles.Data)
+	for _, board in boardsOf(data) do
+		for _, period in { "today", "week", "all" } :: { Period } do
+			queue(userId, board, period, nil)
+		end
+		oldCache[`{board}/{userId}`] = nil
+	end
+	dailyRemove(userId)
+	Leaderboards.summary(userId, data)
+	table.clear(boardCache)
 end
 
 local function send(write: Write): boolean
@@ -282,6 +292,18 @@ function Leaderboards.flush()
 		end
 	end
 	flushing = false
+end
+
+-- The daily challenge -----------------------------------------------------------
+
+-- `key` sorts the day's board (shared/Daily.key). Sent at once and retried.
+function Leaderboards.dailyWrite(day: number, userId: number, key: number)
+	task.spawn(function()
+		Cloud.retry("daily board write", 4, function()
+			sorted("daily" :: any, day, "challenge"):SetAsync(tostring(userId), key, TTL.today, key)
+			return nil
+		end)
+	end)
 end
 
 -- Reading ----------------------------------------------------------------------
@@ -557,6 +579,68 @@ local function read(
 		me = if shown then { rank = rank, value = mine } else { hidden = true },
 	},
 		nil
+end
+
+local dailyCache: { at: number, day: number, low: boolean, rows: { Value } }? = nil
+local DAILY_CACHE = 20
+
+-- The day's best, best first. nil if it cannot be read.
+function Leaderboards.dailyRead(me: number, day: number, ascending: boolean): Types.DailyBoard?
+	local cached = dailyCache
+	if not cached or cached.day ~= day or os.clock() - cached.at >= DAILY_CACHE then
+		local ok, rows = Cloud.try("daily board read", function()
+			local out: { Value } = {}
+			local direction = if ascending
+				then Enum.SortDirection.Ascending
+				else Enum.SortDirection.Descending
+			for _, item in sorted("daily" :: any, day, "challenge"):GetRangeAsync(direction, TOP) do
+				table.insert(out, { userId = tonumber(item.key) :: number, value = item.value })
+			end
+			return out
+		end)
+		if not ok then
+			return nil
+		end
+		cached = { at = os.clock(), day = day, low = ascending, rows = rows }
+		dailyCache = cached
+	end
+	local values = (cached :: any).rows :: { Value }
+	local people = {}
+	for _, item in values do
+		table.insert(people, item.userId)
+	end
+	local known: { [number]: any } = {}
+	together(people, function(userId)
+		local summary: any = summaryOf(userId)
+		if not summary then
+			local ok, name = Cloud.try("name", function()
+				return Players:GetNameFromUserIdAsync(userId)
+			end)
+			summary = { name = if ok then name else "Player", level = 1, flairs = {}, on = true }
+		end
+		known[userId] = summary
+	end)
+	local rows: { Types.LeaderboardRow } = {}
+	local rank: number? = nil
+	for _, item in values do
+		local who = known[item.userId]
+		if who and who.on then
+			table.insert(rows, {
+				rank = #rows + 1,
+				userId = item.userId,
+				name = who.name,
+				level = who.level,
+				flairs = who.flairs or {},
+				value = Daily.value(item.value),
+			})
+			if item.userId == me then
+				rank = #rows
+			end
+		end
+	end
+	local data = Profiles.data(me)
+	local hidden = data ~= nil and not data.settings.leaderboards
+	return { rows = rows, rank = rank, hidden = hidden or nil }
 end
 
 local function userIds(value: unknown, limit: number): { number }?

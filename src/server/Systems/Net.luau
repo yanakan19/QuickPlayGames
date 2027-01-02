@@ -29,13 +29,16 @@ local RATES: { [string]: { number } } = {
 	SetFlairs = { 1, 5 },
 	Summaries = { 0.2, 6 },
 	Leaderboard = { 0.3, 8 },
+	DailyStart = { 0.2, 3 },
+	DailyBoard = { 0.3, 6 },
+	Daily = { 1, 6 },
 	CpuResult = { 1, 3 },
 	PracticeResult = { 1, 3 },
 	Act = { 30, 40 },
 }
 
 local handlers: { [string]: Handler } = {}
-local actHandler: ((Player, string, unknown) -> ())? = nil
+local actHandlers: { (Player, string, unknown) -> () } = {}
 local buckets: { [Player]: { [string]: { tokens: number, at: number } } } = {}
 local push: RemoteEvent
 -- A leaving player can still be found in Players while PlayerRemoving runs.
@@ -113,8 +116,9 @@ function Net.handle(op: string, handler: Handler)
 	handlers[op] = handler
 end
 
+-- Each handler ignores ids that are not its own.
 function Net.onAct(handler: (Player, string, unknown) -> ())
-	actHandler = handler
+	table.insert(actHandlers, handler)
 end
 
 -- The player, unless they are not here or are on their way out.
@@ -159,8 +163,7 @@ function Net.start()
 		if type(matchId) ~= "string" or #matchId > 64 then
 			return
 		end
-		local handler = actHandler
-		if not handler or not allow(player, "Act") then
+		if #actHandlers == 0 or not allow(player, "Act") then
 			return
 		end
 		-- A recording to watch (shared/Watch) is measured on its own, by the match:
@@ -174,7 +177,9 @@ function Net.start()
 			if watch ~= nil then
 				(action :: any).watch = watch
 			end
-			handler(player, matchId, action)
+			for _, handler in actHandlers do
+				handler(player, matchId, action)
+			end
 		end
 	end)
 	act.Parent = folder

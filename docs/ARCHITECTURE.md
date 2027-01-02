@@ -58,6 +58,10 @@ Engine loop, the same in both places: check `turn` and `validate`, `apply`, send
 - Invites to someone in the game but on another server go over `MessagingService`. Roblox's own invite carries the code as launch data `{"code":"ABCDE"}`.
 - Anything in launch data or teleport data is untrusted: it is only ever a code to look up.
 
+## Daily challenge
+
+One of the solo games in `shared/Daily` each UTC day. `server/Systems/Daily` runs it like a match with one player: it picks the seed (made once a day, kept in a data store so every server agrees), checks each move, keeps the clock and scores it. Starting spends the day's try. The day's board is a memory store sorted map.
+
 ## Checks
 
 ```bash

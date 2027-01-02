@@ -33,6 +33,8 @@ export type Data = {
 	settings: Types.Settings,
 	daily: { day: number, first: boolean, cpuXp: number, versus: { [string]: number } },
 	favourites: { string },
+	-- The daily challenge: the last day tried. value -1 = nothing to rank.
+	challenge: { day: number, game: string, value: number, seconds: number },
 	flairs: { string }, -- chosen, in order
 	earned: { [string]: boolean }, -- flairs once unlocked stay unlocked
 	owned: { [string]: boolean }, -- bought; kept through a reset
@@ -79,6 +81,7 @@ local TEMPLATE: Data = {
 	settings = Settings.defaults(),
 	daily = { day = 0, first = false, cpuXp = 0, versus = {} },
 	favourites = {},
+	challenge = { day = 0, game = "", value = -1, seconds = 0 },
 	flairs = {},
 	earned = {},
 	owned = {},

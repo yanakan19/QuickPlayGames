@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Counts = require(script.Parent.Counts)
+local Daily = require(script.Parent.Daily)
 local Games = require(script.Parent.Games)
 local Invites = require(script.Parent.Invites)
 local Leaderboards = require(script.Parent.Leaderboards)
@@ -73,6 +74,7 @@ local function removing(player: Player)
 	visits[player] = nil
 	Travel.forget(player)
 	Matchmaking.leave(userId)
+	Daily.forget(userId)
 	Invites.forget(userId)
 	Leaderboards.forget(userId)
 	if not boardChange[userId] then

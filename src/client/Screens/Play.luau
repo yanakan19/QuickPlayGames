@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local Common = require(script.Parent.Common)
+local Daily = require(script.Parent.Daily)
 local Icons = require(script.Parent.Icons)
 local GameCard = require(script.Parent.GameCard)
 local Layout = require(script.Parent.Parent.Core.Layout)
@@ -228,7 +229,9 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		app.inviteFriend(nil)
 	end, { Name = "InviteFriends", Parent = actions })
 
-	local ways = Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 2, Parent = column })
+	Daily.card(column, 2, maid, app.daily)
+
+	local ways = Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 3, Parent = column })
 	local strip = Kit.new("ScrollingFrame", {
 		Name = "WayStrip",
 		Position = UDim2.fromOffset(0, -3),
@@ -260,7 +263,7 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 	end)
 	local favourites = room:FindFirstChild("Way" .. labels[FAVOURITES], true) :: TextButton
 	favourites.Name = "WayFavourites"
-	local none = Common.empty(column, "No favourites yet", "Tap the star on any game to keep it here.", 3)
+	local none = Common.empty(column, "No favourites yet", "Tap the star on any game to keep it here.", 4)
 	none.Name = "NoFavourites"
 
 	-- Looks like a field; the typing happens in All Games, which has the search.
@@ -292,7 +295,7 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		table.insert(entries, { group.id, group.name })
 	end
 	for i, entry in entries do
-		local frame = Kit.group({ Name = entry[2], LayoutOrder = i + 2, Parent = column })
+		local frame = Kit.group({ Name = entry[2], LayoutOrder = i + 4, Parent = column })
 		table.insert(
 			rows,
 			{ key = entry[1], title = entry[2], frame = frame, maid = maid:add(Maid.new()), drawn = "" }

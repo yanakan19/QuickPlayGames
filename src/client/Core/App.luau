@@ -15,6 +15,7 @@ local AllGames = require(Screens.AllGames)
 local Banner = require(Screens.Banner)
 local Boot = require(Screens.Boot)
 local Common = require(Screens.Common)
+local DailyScreen = require(Screens.Daily)
 local FinishedBoard = require(Screens.FinishedBoard)
 local GamePage = require(Screens.GamePage)
 local JoinCode = require(Screens.JoinCode)
@@ -157,7 +158,14 @@ local function acceptInvite(entry: Pending)
 	local party = current ~= nil and current.lobby ~= nil
 	local game = playing()
 	local title, line, yes
-	if game and game.session.online then
+	if game and game.session.daily then
+		title = "End your try?"
+		line = "Today's challenge cannot be played again."
+		if party then
+			line ..= " You leave your lobby too."
+		end
+		yes = "End and Join"
+	elseif game and game.session.online then
 		local them = game.session.players[3 - game.session.seat]
 		title = "Leave the match?"
 		line = `It counts as a loss, and {them.name} wins.`
@@ -271,6 +279,9 @@ end
 
 -- The game just ended: what was a strip, or put off, is shown properly.
 function app.matchEnded()
+	if match and match.session.daily then
+		DailyScreen.refresh()
+	end
 	task.defer(showInvite)
 end
 
@@ -326,6 +337,35 @@ function app.playCpu(gameId: string, level: Types.Level, warmup: string?)
 	end
 	Router.dismiss()
 	openMatch(Session.cpu(gameId, level, GamePage.rounds(gameId), GamePage.untimed(gameId)), warmup)
+end
+
+function app.daily()
+	DailyScreen.popup(app.playDaily)
+end
+
+-- Spends today's try. Anything being waited in is left first.
+function app.playDaily()
+	if Store.get("room") then
+		app.confirmLeaveRoom(app.playDaily)
+		return
+	end
+	if busy then
+		return
+	end
+	busy = true
+	if search then
+		app.cancelQueue()
+	end
+	Router.dismiss()
+	app.closeMatch()
+	task.spawn(function()
+		local reply = call("DailyStart", {})
+		if reply.ok and reply.data then
+			openMatch(Session.daily(reply.data), nil)
+		end
+		busy = false
+		DailyScreen.refresh()
+	end)
 end
 
 function app.warmupKind(): string?

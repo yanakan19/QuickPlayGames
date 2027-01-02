@@ -91,7 +91,13 @@ function MatchMenu.open(session: any, live: boolean)
 			local today, all = Bests.score(profile, gameId)
 			local best = Common.bests("score", today, all)
 			mine.Text = ""
-			line(if best == "" then "Practice. No best yet." else best, "Best")
+			line(
+				if session.daily
+					then "Daily Challenge. One try today."
+					elseif best == "" then "Practice. No best yet."
+					else best,
+				"Best"
+			)
 		else
 			order += 1
 			local _, theirs = row(content, order, false, them)
