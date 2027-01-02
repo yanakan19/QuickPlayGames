@@ -429,6 +429,7 @@ return function(t)
 		world:passPromptFinished(server, 101, ID.stars, true)
 		world:advance(3)
 		t.ok(a:ok("ShopRefresh", {}).owned.stars)
+		t.ok(not a:call("ShopUse", { item = "stars", on = true }).ok, "the save on its way would replace it")
 		world.dataStoreFailure = nil
 		world:advance(200)
 		t.ok(server:run(function()

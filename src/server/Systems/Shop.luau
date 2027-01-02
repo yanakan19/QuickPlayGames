@@ -238,6 +238,9 @@ local function use(player: Player, payload: any): (any, string?)
 	end
 	if item.section == "theme" then
 		Profiles.changeSettings(userId, { theme = if on then item.key else "light" })
+	elseif not Profiles.loaded(userId) then
+		-- The save that is on its way would replace the choice.
+		return nil, "Your progress hasn't loaded yet. Try again."
 	else
 		data.styles[item.key] = if on then true else nil
 		Rooms.refresh(userId)
