@@ -181,6 +181,24 @@ return function(t)
 		end)
 	end
 
+	t.test("on the smallest phone the words stay clear of the counters", function()
+		local s = stage(SMALL, 1, "light", false, midRound)
+		local function rect(gui)
+			return gui.AbsolutePosition, gui.AbsolutePosition + gui.AbsoluteSize
+		end
+		for row, label in { MyRow = "Round", TheirRow = "Goal" } do
+			local _, last = rect(s.find(row):FindFirstChild("Pip4"))
+			local words = s.find(label)
+			t.ok(words.TextFits, words.Text .. " is cut")
+			local from = words.AbsolutePosition.X + words.AbsoluteSize.X - words.TextBounds.X
+			t.ok(from >= last.X + 6, `{words.Text} starts at {from}, over the counters to {last.X}`)
+		end
+		local _, hintEnd = rect(s.find("Hint"))
+		local _, rowEnd = rect(s.find("TheirRow"))
+		t.ok(s.find("Hint").AbsolutePosition.Y >= rowEnd.Y, `hint over the counters, to {hintEnd.Y}`)
+		s.client:shot("shuffle_start_small_light")
+	end)
+
 	t.test("sliding, marking and launching; the puck stops on the mark", function()
 		local s = stage(PHONE, 1, "dark", false)
 		s.drag(0, 60, 25, 1)

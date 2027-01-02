@@ -179,6 +179,38 @@ return function(t)
 		t.ok(done)
 	end)
 
+	t.test("the ball and keeper travel back for the next kick, they do not jump", function()
+		local s = stage(PHONE, 1, 1)
+		s.client:tap(s.find("Spot1"))
+		s.client:tap(s.find("Lock"))
+		s.Rules.apply(s.state, 1, s.sent[1], 1)
+		s.push(s.Rules.apply(s.state, 2, { kick = 1, spot = 2 }, 1))
+		s.world:advance(4)
+		local ball, keeper = s.find("Ball"), s.find("Keeper")
+		local lay, stood = s.middle(ball), s.middle(keeper)
+		local events = s.Rules.tick(s.state, 1.1 + s.Rules.SHOW)
+		local state = copy(s.Rules.view(s.state, 1))
+		s.client:run(function()
+			s.client.ctx.globals.task.spawn(s.view.update, state, copy(events))
+		end)
+		t.ok((s.middle(ball) - lay).Magnitude < 2, "the ball jumped home")
+		local places = {}
+		for _ = 1, 20 do
+			s.world:advance(1 / 60)
+			places[tostring(s.middle(ball))] = true
+		end
+		local count = 0
+		for _ in places do
+			count += 1
+		end
+		t.ok(count > 10, "the ball was seen in " .. count .. " places")
+		s.world:advance(0.5)
+		t.ok((s.middle(ball) - lay).Magnitude > 40, "the ball is back on its spot")
+		t.ok((s.middle(keeper) - stood).Magnitude > 5, "the keeper is back in goal")
+		s.client:tap(s.find("Spot4"))
+		t.eq(s.find("Lock").Text, "Dive")
+	end)
+
 	for name, screen in { phone = PHONE, small = SMALL, pc = PC } do
 		t.test("pick a spot, change it, lock it, watch it: " .. name, function()
 			local s = stage(screen, 1, 1)

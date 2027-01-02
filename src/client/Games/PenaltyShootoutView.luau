@@ -17,6 +17,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local STRIP, BAR = 54, 48 -- the strip equals the button and its gap, so the board is centred
 local RUNUP = 0.65 -- the kicker's steps to the ball
+local RETURN = 0.45 -- seconds to get back for the next kick
 local KICK = 0.65 -- the ball's flight
 local REBOUND = 0.55 -- and a saved ball coming back off the gloves
 local BEAT = 0.8 -- the result, looked at before the next kick
@@ -647,11 +648,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end
 	end
 
+	-- The ball and both people are on their way back for the next kick.
+	local returning = false
+
 	-- Draws everything that shows my choice.
 	local function paintAim()
 		local aiming = state.phase == "aim" and not playing and not state.done
 		local mine = shooting()
-		if not playing then
+		if not playing and not returning then
 			dress(mine)
 			placeBall(ballHome, ballSize, ballHome.Y + ballSize * 0.45)
 			ball.Visible, shadow.Visible = true, true
@@ -773,7 +777,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- After the ball: the fall, the slide on the grass, up again, and what they
 	-- make of it. `s` is in seconds.
-	local function keeperAfter(n: number, saved: boolean, s: number)
+	local function keeperAfter(n: number, saved: boolean, s: number): number
 		local tall = keeperTall()
 		local full, from = dive(n)
 		local feeling = if saved then CHEER else SLUMP
@@ -786,7 +790,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			else
 				keeperAt(blend(CROUCH, feeling, span(s, 0.35, 0.75)))
 			end
-			return
+			return mid
 		end
 		local land = if way < 0 then mirror(LAND) else LAND
 		local kneel = if way < 0 then mirror(KNEEL) else KNEEL
@@ -794,7 +798,9 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		local slid = floor + Vector2.new(way * tall * 0.14, 0)
 		slid = Vector2.new(math.clamp(slid.X, tall * 0.5, scene.Size.X.Offset - tall * 0.5), slid.Y)
 		local up = math.clamp(slid.X, mid - gw * 0.38, mid + gw * 0.38)
-		if s < 0.3 then
+		if s < 0 then
+			return up -- only asked where they end up
+		elseif s < 0.3 then
 			local k = math.clamp(s / 0.3, 0, 1)
 			keeper.draw(blend(full, land, ease(k)), from:Lerp(floor, k * k), tall)
 		elseif s < 0.6 then
@@ -808,6 +814,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			local p = blend(kneel, feeling, k)
 			keeper.draw(p, standing(p, up, ground, tall), tall)
 		end
+		return up
 	end
 
 	-- The kicker `t` of the way through the run-up: two strides, the plant, the swing.
@@ -956,9 +963,51 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		end)
 	end
 
+	-- Back for the next kick: the ball rolls to its spot and both walk to their
+	-- places, so nothing jumps. The choice can be made meanwhile.
+	local function goBack(record: any)
+		run += 1
+		local this = run
+		returning = true
+		local saved, scored = record.outcome == "save", record.outcome == "goal"
+		local from, size = rest(record)
+		local small = ballSize * 0.55
+		local stood = keeperAfter(record.dive, saved, -1)
+		local feeling = if saved then CHEER else SLUMP
+		local mood = if scored then JOY else OHNO
+		dress(record.shooter == seat)
+		local function step(k: number)
+			local e = ease(k)
+			local s = size + (ballSize - size) * e
+			local p = from:Lerp(ballHome, e)
+			local low = if scored then ground - 2 else from.Y + small * 0.45
+			placeBall(p, s, low + (ballHome.Y + ballSize * 0.45 - low) * e)
+			keeperAt(blend(feeling, READY, e), stood + (mid - stood) * e)
+			kickerAt(blend(mood, WAIT, e), Vector2.new(0.04, 0):Lerp(BACK, e))
+		end
+		step(0)
+		task.spawn(function()
+			local started = os.clock()
+			while alive and run == this do
+				local k = math.min(1, (os.clock() - started) / RETURN)
+				step(k)
+				if k >= 1 then
+					break
+				end
+				task.wait()
+			end
+			if alive and run == this then
+				returning = false
+				if state.phase == "aim" then
+					paintAim()
+				end
+			end
+		end)
+	end
+
 	-- While they choose, the keeper breathes on bent knees and the kicker shifts.
 	maid:add(RunService.Heartbeat:Connect(function()
-		if playing or state.phase ~= "aim" or state.done or Motion.reduced() or gw == 0 then
+		if playing or returning or state.phase ~= "aim" or state.done or Motion.reduced() or gw == 0 then
 			return
 		end
 		local t = os.clock()
@@ -1064,7 +1113,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		for _, event in events do
 			if event.kind == "resync" then
 				run += 1
-				playing = false
+				playing, returning = false, false
 				chosenFor = if before.kick == state.kick then chosenFor else 0
 				settle()
 				return
@@ -1083,7 +1132,12 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		if #events > 0 or before.kick ~= state.kick or (state.mine ~= nil) ~= locked then
 			-- the next kick is here: whatever was still being shown is over
 			run += 1
-			playing = false
+			playing, returning = false, false
+			local last = state.history[#state.history]
+			local back = before.phase ~= "aim" and state.phase == "aim" and before.kick ~= state.kick
+			if back and last and not state.done and not Motion.reduced() then
+				goBack(last)
+			end
 			settle()
 		end
 	end

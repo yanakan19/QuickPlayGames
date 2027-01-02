@@ -23,6 +23,8 @@ local Watch = require(ReplicatedStorage.Shared.Watch)
 local WIDE, TALL = 104, 132 -- board units shown: the board and both throwing lines
 local ROW = 22 -- the pucks still to throw, above and below
 local BAR = 54 -- the Launch button
+local PIPS = 114 -- a name and four counters
+local BAND = 216 -- those, with "First to 100" beside them
 local STRIP = 52 -- a press lower than this may slide the puck along the line
 -- The painted board and its white lines look the same in both themes.
 local BLUE = Color3.fromHex("5681BA")
@@ -793,18 +795,24 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		field.Size = UDim2.fromOffset(w, h)
 		field.Position = UDim2.fromOffset(size.X // 2, size.Y // 2)
 		launch.Size = UDim2.fromOffset(math.min(size.X - 8, 320), BAR - 6)
-		local top, left = (size.Y - h) // 2 - ROW, (size.X - w) // 2
+		local top = (size.Y - h) // 2 - ROW
+		-- The rows are as wide as the board, but never narrower than the counters
+		-- and the words beside them need, so a small board does not crowd them.
+		local band = math.max(w, math.min(size.X, BAND))
+		local left = (size.X - band) // 2
 		for owner = 1, 2 do
 			local frame = rows[owner].frame
 			frame.Position = UDim2.fromOffset(left + 4, if owner == seat then top + ROW + h else top)
-			frame.Size = UDim2.fromOffset(w // 2, ROW)
+			frame.Size = UDim2.fromOffset(PIPS, ROW)
 		end
-		goal.Position = UDim2.fromOffset(left + w // 2, top)
-		goal.Size = UDim2.fromOffset(w - w // 2 - 4, ROW)
-		round.Position = UDim2.fromOffset(left + w // 2, top + ROW + h)
+		goal.Position = UDim2.fromOffset(left + PIPS + 4, top)
+		goal.Size = UDim2.fromOffset(band - PIPS - 8, ROW)
+		round.Position = UDim2.fromOffset(left + PIPS + 4, top + ROW + h)
 		round.Size = goal.Size
-		-- over the far throwing line, which holds nothing while you aim
-		hint.Position = UDim2.fromOffset(size.X // 2, size.Y // 2 - math.floor(scale * 58))
+		-- over the far throwing line, which holds nothing while you aim, but never
+		-- over the counters above the board
+		hint.Position =
+			UDim2.fromOffset(size.X // 2, math.max(size.Y // 2 - math.floor(scale * 58), top + ROW + 20))
 		local textSize = math.clamp(math.floor(scale * 7.5), 13, 34)
 		for _, label in numbers do
 			label.TextSize = textSize
