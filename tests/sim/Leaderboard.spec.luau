@@ -259,13 +259,10 @@ return function(t)
 		local world = boot()
 		local server = world:startServer()
 		local a = join(server, 101, "Ann")
-		a:ok(
-			"CpuResult",
-			{ gameId = "MathBattle", level = "hard", outcome = "win", seconds = 60, value = 40 }
-		)
+		a:ok("CpuResult", { gameId = "TicTacToe", level = "hard", outcome = "win", seconds = 60, value = 40 })
 		world:advance(15)
 		t.eq(#ask(a, "all", "all").rows, 0)
-		t.eq(#ask(a, "MathBattle", "all").rows, 0)
+		t.eq(#ask(a, "TicTacToe", "all").rows, 0)
 		for _, bad in
 			{
 				{ board = "Nope", period = "all", scope = "everyone" },

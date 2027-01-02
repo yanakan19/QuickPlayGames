@@ -1,5 +1,5 @@
 --!nocheck
--- Practice on the games that also have an opponent: nothing of theirs is drawn,
+-- Practice on the games whose two-player match is a race: nothing of theirs is drawn,
 -- their absence ends nothing, and your own best is kept. Real app, on a phone.
 return function(t)
 	local function open(id)
@@ -139,5 +139,54 @@ return function(t)
 		wait(world, c, 5)
 		c:shot("practice_mines_result")
 		best(Store, "Minesweeper")
+	end)
+
+	t.test("fruit slicer", function()
+		local world, c, view, Store = open("FruitSlicer")
+		local board = view.AbsoluteSize
+		local at = view.AbsolutePosition
+		for _ = 1, 140 do
+			if over(c) then
+				break
+			end
+			for _, y in { 0.3, 0.55 } do
+				c:drag({ at + board * Vector2.new(0.15, y), at + board * Vector2.new(0.85, y) }, 0.1)
+			end
+			world:advance(0.4)
+		end
+		wait(world, c, 5)
+		c:shot("practice_fruit_result")
+		best(Store, "FruitSlicer")
+	end)
+
+	t.test("every game is Practice or Against CPU, never both", function()
+		local world = t.World.new()
+		local server = world:startServer()
+		local c = server:join({ UserId = 1, Name = "Robin" })
+		world:advance(3)
+		local Games = c:require(c.ctx.playerScripts.Client.Core.Games)
+		local alone, against = 0, 0
+		for _, info in Games.available() do
+			t.ok(Games.solo(info.id) ~= Games.hasCpu(info.id), info.id)
+			if Games.solo(info.id) then
+				alone += 1
+				t.ok(info.best or info.practiceBest, info.id .. " keeps no best")
+			else
+				against += 1
+			end
+		end
+		t.ok(alone > 0 and against > 0)
+		local reply
+		c:run(function()
+			local remotes = game:GetService("ReplicatedStorage").Remotes
+			reply = remotes.Call:InvokeServer("CpuResult", {
+				gameId = "LaneDodger",
+				level = "hard",
+				outcome = "win",
+				seconds = 60,
+			})
+		end)
+		world:advance(0.5)
+		t.ok(not reply.ok, "no CPU to have beaten")
 	end)
 end

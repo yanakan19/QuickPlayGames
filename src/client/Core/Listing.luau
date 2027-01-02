@@ -43,7 +43,7 @@ function Listing.supports(gameId: string, way: string): boolean
 		-- Every game that is built can be played against someone.
 		if way == "others" then
 			return true
-		elseif way == "practice" and Games.practiceable(id) then
+		elseif way == "practice" and Games.solo(id) then
 			return true
 		elseif way == "cpu" and Games.hasCpu(id) then
 			return true

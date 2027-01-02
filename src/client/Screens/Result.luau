@@ -27,9 +27,6 @@ local function practiced(session: any): string
 	if value then
 		return Common.amount(value, info and info.unit)
 	end
-	if info and info.practice and not info.practiceBest and score then
-		return Common.amount(score[1], "points")
-	end
 	-- Solved with a hint: nothing to keep, but it was solved.
 	if session.ended and session.ended.result.reason == "solved" then
 		return "Solved"

@@ -56,10 +56,9 @@ export type GameInfo = {
 	id: string,
 	name: string,
 	category: Category,
-	practice: boolean?, -- can be played alone as well as against the CPU
 	blurb: string, -- one short line for the card
 	howTo: { string }, -- 2 to 4 short lines
-	solo: boolean?, -- offers Practice instead of a CPU
+	solo: boolean?, -- played alone: offers Practice and no CPU
 	best: ("high" | "low")?, -- keeps Rules.best, and which way is better. Without it a win streak is kept
 	practiceBest: ("high" | "low")?, -- the same for Practice only; people and CPU keep streaks
 	unit: string?, -- what `best` counts, e.g. "guesses"

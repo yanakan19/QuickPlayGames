@@ -1,5 +1,5 @@
 --!nocheck
--- Stop the Clock inside the real app against the CPU, played with real taps and keys.
+-- Stop the Clock inside the real app, practiced, played with real taps and keys.
 return function(t)
 	local RUNS = {
 		{ "phone", Vector2.new(390, 844), "light" },
@@ -46,9 +46,7 @@ return function(t)
 		end
 		c:tap(card)
 		world:advance(0.8)
-		c:tap(c:find({ Name = "Medium", ClassName = "TextButton" }) or c:find({ Text = "Medium" }))
-		world:advance(0.3)
-		c:tap(c:find({ Name = "PlayCpu" }))
+		c:tap(c:find({ Name = "Practice", ClassName = "TextButton" }))
 		world:advance(4.5)
 		return world, c
 	end

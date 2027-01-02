@@ -300,7 +300,7 @@ function GamePage.open(app: any, gameId: string)
 				label.Size = UDim2.new(1, 0, 1, if text == "" then 0 else -16)
 			end))
 
-			if Games.practiceable(id) then
+			if Games.solo(id) then
 				add(Common.button("Practice (Single-Player)", "soft", function()
 					app.play("practice", id)
 				end, {

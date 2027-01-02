@@ -9,7 +9,7 @@ local Xp = require(game:GetService("ReplicatedStorage").Shared.Xp)
 local STEPS = {
 	{ "Jump In", "Pick a game on Home, search for one, or tap Quick Match." },
 	{ "Play Friends", "Create a lobby and share its code, or invite your friends." },
-	{ "On Your Own", "Play the CPU, or practice until someone joins." },
+	{ "On Your Own", "Puzzles and score games have Practice. The rest have the CPU." },
 	{ "Favourites", "Tap the star on a game to keep it at the top." },
 }
 

@@ -186,6 +186,7 @@ local function cpuResult(player: Player, payload: any): (any, string?)
 	if
 		not visit
 		or not Games.rules(gameId)
+		or Catalog.byId[gameId].solo -- played alone: there is no CPU to have beaten
 		or (level ~= "easy" and level ~= "medium" and level ~= "hard")
 		or (outcome ~= "win" and outcome ~= "loss" and outcome ~= "draw")
 		or not Check.number(payload.seconds, CPU_MIN_SECONDS, 7200)
@@ -238,7 +239,7 @@ local function practiceResult(player: Player, payload: any): (any, string?)
 		value = nil
 	end
 	if
-		not (info.solo or info.practice)
+		not info.solo
 		or not fine
 		or not allowed
 		or not Settings.untimed(gameId, payload.untimed)
