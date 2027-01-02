@@ -181,3 +181,13 @@ Home, popups, end screens, settings, profile, text and layout.
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: Three cards, can be skipped, ending in an easy Tic-Tac-Toe. Only brand new players see it.
 - Version: 1.10 (not published). Refs: eb8cbc6
+
+### MENU-037 · Smaller daily cards on Home · Queued
+- Asked: 2 Jan. "yes make those cards smaller".
+- Did: The Daily Challenge and Daily Reward cards should not push the game list off a small phone.
+- Version: none yet. Refs: none
+
+### MENU-038 · Each game is either Against CPU or Practice, never both · Queued
+- Asked: 2 Jan. "if there has to be a second player its cpu if not its practice ensure all games only fall under one of those categories".
+- Did: A game that needs an opponent offers CPU; a game that can be played alone offers Practice. Playing other people stays as it is.
+- Version: none yet. Refs: none

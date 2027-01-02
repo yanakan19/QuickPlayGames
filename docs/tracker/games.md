@@ -19,7 +19,7 @@ Which games exist and which were asked for. How each one plays and looks is in [
 
 ### GAME-004 · Table Tennis · Queued
 - Asked: 25 Dec 04:55, in the very first list of games.
-- Did: Never built. It was put last because lag could spoil it, then offered again as "Paddle Duel" and "Pong Duel" and not picked. Air Hockey (GAME-012) covers part of the idea. No final answer from the owner.
+- Did: Never built. On 2 Jan the owner said "keep table tennis", so it is queued to be built, with a CPU.
 - Version: none. Refs: `docs/PLAN.md`, `docs/UI-PLAN.md`
 
 ### GAME-005 · Five in a Row and Ultimate Tic-Tac-Toe · Done
@@ -117,7 +117,7 @@ Which games exist and which were asked for. How each one plays and looks is in [
 - Did: Two players or the CPU. Merged, category "cards". Shows each player's tokens home as the score. Lobbies hold two, so four-player was not done. Live in 1.9.
 - Version: 1.9. Refs: 651be65, `src/shared/Games/Ludo/`
 
-### GAME-024 · Practice for the solo-style games · Done
+### GAME-024 · Practice for the solo-style games · Superseded by MENU-038
 - Asked: 30 Dec 11:14. "some games are against cpu but i think are better suited for single player mode like the car one, identify these and make a list".
 - Did: Lane Dodger, Brick Breaker, Fruit Slicer, Stop the Clock and Minesweeper keep the CPU and gained Practice with their own bests. Live in 1.9. The owner has not said whether they want these solo only.
 - Version: 1.9. Refs: f0d2f72, practice worktree (not committed yet)

@@ -57,7 +57,7 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: New icon and three thumbnails are live since 30 Dec. The old Pocket Duels thumbnail is still there for the owner to delete, and the YouTube banner is theirs to upload. The small icon inside `welcome.png` still shows the old six tiles.
 - Version: 1.9. Refs: d568df6, `docs/art/`
 
-### ART-012 · Cup Pong style for all picture games · Partly
+### ART-012 · Cup Pong style for all picture games · Superseded by ART-014
 - Asked: 30 Dec 11:14. "i like the render style of cup pong, how can it be applied for all games".
 - Did: Shuffleboard, Air Hockey and Penalty merged; Fruit Slicer, Darts, Archery, Bowling and Snakes and Ladders built (PLAY-038, PLAY-039). In 1.10 Block Tower and Map Pin got a drawn room and Mancala a felt table. Not changed: Knockout, 8 Ball, Sea Battle, Tank Duel and Basketball, which already use painted pictures; the owner can ask for them.
 - Version: 1.9 and 1.10 (not published). Refs: 2e965e1, 4505e78, 7322146
@@ -66,3 +66,8 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.
 - Did: 34 short sounds of our own in `docs/audio/sfx/`, made by `tools/make_sfx.py`; every game picks from one `IDS` table in `src/client/Ui/Sound.luau`. Uploaded and live in 1.9. The owner listened to all 34 and approved them (30 Dec). Roblox's own free sounds are listed in `docs/audio/README.md`, unused.
 - Version: 1.9. Refs: cbb97af
+
+### ART-014 · Redraw every game in Cup Pong style · Queued
+- Asked: 2 Jan. "redraw all games to match the ping pong style". Read as the Cup Pong style named in ART-012.
+- Did: Queued for one Sonnet agent, one game at a time. The cups themselves stay (ART-005).
+- Version: none yet. Refs: none

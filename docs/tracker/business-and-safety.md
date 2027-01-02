@@ -7,14 +7,14 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 - Did: Written: looks only, no pay to win, no random items. The DevEx question was asked too; no written answer was found in the chat text.
 - Version: none. Refs: `docs/MONEY-PLAN.md`
 
-### SAFE-002 · Shop, perks and paid reset · Partly
+### SAFE-002 · Shop, perks and paid reset · In progress
 - Asked: 25 Dec 13:43 and 13:52. A paid way to reset progress, and perks.
-- Did: Built and hidden. It appears once the owner makes the passes in Roblox and their IDs go into `Shop.luau`. All are 0 today. The age questionnaire must be redone then.
+- Did: On 2 Jan the owner said "yes create the shop". The code was built in 1.4 and hidden. Being checked and finished here; the passes and the product are then made on the PC and their IDs go into `Shop.luau`. The age questionnaire must be redone then.
 - Version: 1.4. Refs: 199ea71, `src/shared/Shop.luau`
 
 ### SAFE-003 · Open the game to under-16s · Partly
 - Asked: 25 Dec 13:54 and 21:55.
-- Did: Word lists cleaned, plan and questionnaire answers written. The steps in Roblox are the owner's; on 25 Dec 22:42 they said it was in progress. Open choices are 21 Race (looks like a card gambling game) and the party cups (they chose to keep them, ART-005).
+- Did: Word lists cleaned, plan and questionnaire answers written. The steps in Roblox are the owner's; on 25 Dec 22:42 they said it was in progress. Open choices are 21 Race (looks like a card gambling game) and the party cups (they chose to keep them, ART-005). On 2 Jan the owner chose to keep 21 Race.
 - Version: 1.4. Refs: fce2a91, `docs/AGE-REVIEW.md`
 
 ### SAFE-004 · Description says simple, minimal and light · Done

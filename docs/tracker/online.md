@@ -22,9 +22,9 @@ Friends, matching, rooms, invites, the Party Lobby, records and leaderboards.
 - Did: Lobbies and every game are one against one.
 - Version: 1.2. Refs: 4fb10e6
 
-### ONLINE-005 · Four-player games and player-count icons · Queued
+### ONLINE-005 · Four-player games and player-count icons · Dropped
 - Asked: 25 Dec 21:50. What is the plan for four-player games, and is a small icon on each tile worth having, with a filter?
-- Did: The part about ways of playing became the All, Practice, Against CPU, Against Others filter (MENU-019). No four-player game and no player-count icon exists. No clear reply to the four-player question was found in the chat, so treat it as unanswered.
+- Did: The part about ways of playing became the All, Practice, Against CPU, Against Others filter (MENU-019). No four-player game and no player-count icon exists. On 2 Jan the owner said four-player games are not needed for now.
 - Version: none. Refs: chat only
 
 ### ONLINE-006 · Invites during a match and on the end screen · Done

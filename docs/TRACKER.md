@@ -49,15 +49,14 @@ Ask about these when it fits, most important first. Do not decide them alone.
 
 1. **How 1.9 plays on a real phone and PC:** the new aiming, sounds, music and redraws (PUB-011).
 2. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
-3. **Under-16s:** the steps in Roblox, and whether 21 Race stays (SAFE-003).
-4. **Four-player games and player-count icons:** wanted or not? (ONLINE-005)
-5. **Table Tennis:** still wanted? It was in the first message (GAME-004).
-6. **Solo-style games:** keep the CPU as well as Practice, or solo only? (GAME-024)
-7. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
-8. **Shop:** needs passes made in Roblox (SAFE-002).
-9. **Smaller:** a lighter font for small text (MENU-015), Cup Pong style for five more games if wanted (ART-012), wide copies of the diary videos (VIDEO-011).
+3. **Under-16s:** the steps in Roblox (SAFE-003).
+4. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
+5. **Shop:** once built here, the passes are made on the PC (SAFE-002).
+6. **Smaller:** a lighter font for small text (MENU-015), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
+
+Queued for one Sonnet agent, one at a time (2 Jan): smaller daily cards (MENU-037), CPU or Practice only (MENU-038), Shop (SAFE-002), Table Tennis (GAME-004), every game redrawn (ART-014).
 
 - Small leftovers from testing (PLAY-025).
 
