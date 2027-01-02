@@ -41,6 +41,7 @@ local COUNTED = {
 	Sudoku = "Grid: 4x4, 6x6 or 9x9",
 	MemoryMatch = "Pairs",
 	ReactionDuel = "Rounds",
+	TableTennis = "First to",
 	ElementSymbols = "Questions",
 	Shuffleboard = "First to",
 	Basketball = "Balls each",

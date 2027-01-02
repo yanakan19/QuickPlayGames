@@ -640,6 +640,17 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "TableTennis",
+		name = "Table Tennis",
+		category = "sports",
+		blurb = "Rally and Win the Point",
+		howTo = {
+			"Tap where the ball is going, just as it gets there.",
+			"Off the middle of your bat sends it to that side.",
+			"First to 7 points wins. Rallies get faster.",
+		},
+	},
+	{
 		id = "Basketball",
 		name = "Basketball",
 		category = "sports",

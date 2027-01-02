@@ -47,6 +47,7 @@ return function(t)
 		{ "BrickBreaker", "LaneDodger", "FruitSlicer" },
 		{ "GoFish", "BumbleDash" },
 		{ "Ludo" },
+		{ "TableTennis" },
 	}
 
 	local function play(IDS)

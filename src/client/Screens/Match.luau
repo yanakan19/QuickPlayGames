@@ -35,6 +35,7 @@ local PENALTY_DECIDE = 10 -- Penalty Shootout's time to choose
 local COUNTS: { [string]: string } = {
 	Filler = "Tiles",
 	TwentyOne = "Points",
+	TableTennis = "Points",
 	MiniGolf = "Strokes",
 	PenaltyShootout = "Goals",
 	Bowling = "Points",
