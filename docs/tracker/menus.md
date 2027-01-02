@@ -166,3 +166,18 @@ Home, popups, end screens, settings, profile, text and layout.
 - Asked: 30 Dec 11:18. Name, level and XP too tight; must suit the longest names.
 - Did: Name and level on separate lines, very long names shortened with dots. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72
+
+### MENU-034 · Daily challenge with its own leaderboard · Queued
+- Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
+- Did: One puzzle a day, the same for everyone.
+- Version: none yet. Refs: none
+
+### MENU-035 · Win streaks and daily rewards · Queued
+- Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
+- Did: Flairs or themes for coming back. No paid part.
+- Version: none yet. Refs: none
+
+### MENU-036 · A short welcome for new players · Queued
+- Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
+- Did: About 30 seconds, ending in one easy game. Can be skipped.
+- Version: none yet. Refs: none

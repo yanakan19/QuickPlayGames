@@ -46,3 +46,8 @@ Friends, matching, rooms, invites, the Party Lobby, records and leaderboards.
 - Asked: 28 Dec 19:07. Test all games by hand, animations above all.
 - Did: The 1.6 run covered one player against the CPU: 45 passed, 7 failed (PLAY-024). Two accounts, invites, lobbies and leaderboards were not tested there. The owner played 1.3 with someone and sent the 16 points of 26 Dec. Ask the owner to try two accounts after 1.9.
 - Version: 1.6. Refs: 641efbb
+
+### ONLINE-010 · A reward for inviting a friend who plays · Queued
+- Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
+- Did: Decided on the server; cannot be farmed.
+- Version: none yet. Refs: none
