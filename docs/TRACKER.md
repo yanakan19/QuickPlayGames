@@ -56,7 +56,7 @@ Ask about these when it fits, most important first. Do not decide them alone.
 
 ## Work left for us
 
-Queued for one Sonnet agent, one at a time (2 Jan): smaller daily cards (MENU-037), CPU or Practice only (MENU-038), Shop (SAFE-002), Table Tennis (GAME-004), every game redrawn (ART-014).
+Queued for one Sonnet agent, one at a time (2 Jan): smaller daily cards (MENU-037), CPU or Practice only (MENU-038), Shop (SAFE-002), Table Tennis (GAME-004), every game redrawn (ART-014). Then for the same build: security check (SAFE-009), saving check (ONLINE-011), play-through (PLAY-041), speed check (PLAY-042), play records (ONLINE-012), new store pictures and video (ART-015).
 
 - Small leftovers from testing (PLAY-025).
 

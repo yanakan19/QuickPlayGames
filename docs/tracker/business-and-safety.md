@@ -41,3 +41,8 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 - Asked: Not asked. Set by the chat on 25 Dec; the owner has not objected.
 - Did: Lasting rule. Reference pictures guide layout and feel; nothing is copied, and no brand names appear in the game or posts.
 - Version: all. Refs: `docs/FIX-PLAN.md`
+
+### SAFE-009 · Security check of everything a player can send · Queued
+- Asked: 2 Jan. "queue 1 to 6 to be included in this build".
+- Did: Check every remote on the server and fix what is found.
+- Version: none yet. Refs: none

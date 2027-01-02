@@ -71,3 +71,8 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Asked: 2 Jan. "redraw all games to match the ping pong style". Read as the Cup Pong style named in ART-012.
 - Did: Queued for one Sonnet agent, one game at a time. The cups themselves stay (ART-005).
 - Version: none yet. Refs: none
+
+### ART-015 · New thumbnails, store text and page video showing the new art · Queued
+- Asked: 2 Jan. "queue 1 to 6 to be included in this build".
+- Did: Made after the redraw. The owner uploads the video.
+- Version: none yet. Refs: none

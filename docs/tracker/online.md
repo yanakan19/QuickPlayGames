@@ -51,3 +51,13 @@ Friends, matching, rooms, invites, the Party Lobby, records and leaderboards.
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: The inviter gets the Recruiter flair once a brand new player they invited finishes a match against a person. Only the inviter is rewarded; account age is not checked, so a spare account could earn the flair. Uses Roblox's referral field; not tried live.
 - Version: 1.10 (not published). Refs: 26600fc
+
+### ONLINE-011 · Check how progress is saved · Queued
+- Asked: 2 Jan. "queue 1 to 6 to be included in this build".
+- Did: Loading, saving, leaving mid game, server shutdown and old saves.
+- Version: none yet. Refs: none
+
+### ONLINE-012 · Record which games get played and finished · Queued
+- Asked: 2 Jan. "queue 1 to 6 to be included in this build".
+- Did: So the owner can see what to keep, fix or hide. No personal details.
+- Version: none yet. Refs: none
