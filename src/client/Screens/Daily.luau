@@ -14,8 +14,12 @@ local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local DailyScreen = {}
 
 local SHOWN = 10 -- rows of today's best
-local HEIGHT = 72 -- of the two cards on Home
+-- The two small tiles on Home sit side by side. Their button ("Play", "Claim")
+-- rides the top edge, so the room above them is part of their height.
+local HEIGHT = 60
+local BADGE = 10
 DailyScreen.HEIGHT = HEIGHT
+DailyScreen.BADGE = BADGE
 
 -- { status = DailyStatus? , failed = true? } in the Store under "daily".
 function DailyScreen.refresh()
@@ -45,10 +49,16 @@ local function line(value: any): string
 	return `Done Today: {done}`
 end
 
--- Returns the card. `open` is called when it is tapped and the day is known.
-function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open: () -> ()): TextButton
+-- One tile: a title, up to two lines under it, and the badge on its top edge.
+local function tile(
+	parent: Instance,
+	order: number,
+	title: string,
+	names: { card: string, line: string, chip: string },
+	word: string
+): (TextButton, TextLabel, TextLabel)
 	local card = Kit.new("TextButton", {
-		Name = "DailyCard",
+		Name = names.card,
 		Size = UDim2.new(1, 0, 0, HEIGHT),
 		Corner = Theme.Corner.card,
 		LayoutOrder = order,
@@ -56,27 +66,41 @@ function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open
 		Parent = parent,
 	})
 	Kit.outline(card)
-	Kit.text("Daily Challenge", Theme.Size.Heading, {
-		Position = UDim2.fromOffset(16, 10),
-		Size = UDim2.new(1, -116, 0, 26),
+	Kit.text(title, Theme.Size.Label, {
+		Position = UDim2.fromOffset(8, 9),
+		Size = UDim2.new(1, -16, 0, 18),
 		FontFace = Theme.Title,
 		Parent = card,
 	})
-	local under = Kit.text("", Theme.Size.Label, {
-		Name = "DailyLine",
-		Position = UDim2.fromOffset(16, 37),
-		Size = UDim2.new(1, -116, 0, 30),
+	local under = Kit.text("", Theme.Size.Tag, {
+		Name = names.line,
+		Position = UDim2.fromOffset(8, 28),
+		Size = UDim2.new(1, -16, 0, 28),
 		TextWrapped = true,
 		Theme = { TextColor3 = "quiet" },
 		Parent = card,
 	})
-	local chip = Common.chip("Play", {
-		Name = "DailyChip",
+	local chip = Common.chip(word, {
+		Name = names.chip,
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(0, 32),
+		Position = UDim2.new(1, -8, 0, 0),
+		Size = UDim2.fromOffset(0, 20),
+		ZIndex = 2,
 		Parent = card,
 	})
+	Kit.outline(chip)
+	return card, under, chip
+end
+
+-- Returns the card. `open` is called when it is tapped and the day is known.
+function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open: () -> ()): TextButton
+	local card, under, chip = tile(
+		parent,
+		order,
+		"Daily Challenge",
+		{ card = "DailyCard", line = "DailyLine", chip = "DailyChip" },
+		"Play"
+	)
 	maid:add(Store.watch("daily", function(value)
 		under.Text = line(value)
 		local status: Types.DailyStatus? = value.status
@@ -115,36 +139,13 @@ end
 -- The daily reward: one tap a day, counted and saved by the server. `say` shows a
 -- short message.
 function DailyScreen.reward(parent: Instance, order: number, maid: Maid.Maid, say: (string) -> ()): TextButton
-	local card = Kit.new("TextButton", {
-		Name = "RewardCard",
-		Size = UDim2.new(1, 0, 0, HEIGHT),
-		Corner = Theme.Corner.card,
-		LayoutOrder = order,
-		Theme = { BackgroundColor3 = "card" },
-		Parent = parent,
-	})
-	Kit.outline(card)
-	Kit.text("Daily Reward", Theme.Size.Heading, {
-		Position = UDim2.fromOffset(16, 10),
-		Size = UDim2.new(1, -116, 0, 26),
-		FontFace = Theme.Title,
-		Parent = card,
-	})
-	local under = Kit.text("", Theme.Size.Label, {
-		Name = "RewardLine",
-		Position = UDim2.fromOffset(16, 37),
-		Size = UDim2.new(1, -116, 0, 30),
-		TextWrapped = true,
-		Theme = { TextColor3 = "quiet" },
-		Parent = card,
-	})
-	local chip = Common.chip("Claim", {
-		Name = "RewardChip",
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.fromOffset(0, 32),
-		Parent = card,
-	})
+	local card, under, chip = tile(
+		parent,
+		order,
+		"Daily Reward",
+		{ card = "RewardCard", line = "RewardLine", chip = "RewardChip" },
+		"Claim"
+	)
 	local ready = false
 	maid:add(Store.watch("profile", function(profile)
 		local claim: Rewards.Claim = (profile and profile.claim) or NEVER

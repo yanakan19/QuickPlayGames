@@ -189,6 +189,7 @@ end
 function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 	local column = Common.page(parent, Layout.PAGE, 24)
 	local limit = column:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
+	local gaps = column:FindFirstChildOfClass("UIListLayout") :: UIListLayout
 
 	local head = Kit.group({ Name = "Head", LayoutOrder = 1, Parent = column })
 	-- The name, with the level on a line of its own under it: a long name or a
@@ -229,7 +230,7 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		app.inviteFriend(nil)
 	end, { Name = "InviteFriends", Parent = actions })
 
-	-- The day's two things: one under the other on a phone, side by side when wide.
+	-- The day's two things, side by side.
 	local dailies = Kit.group({ Name = "Dailies", LayoutOrder = 2, Parent = column })
 	local challenge = Daily.card(dailies, 1, maid, app.daily)
 	local reward = Daily.reward(dailies, 2, maid, app.toast)
@@ -320,6 +321,8 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 
 	local function layout()
 		local wide = Layout.wide()
+		-- A short phone closes up the page, so the games start on the first screen.
+		local short = not wide and Layout.size().Y < 640
 		local width = pageWidth()
 		limit.MaxSize = Vector2.new(width + Theme.Gap.l * 2, math.huge)
 		if wide then
@@ -342,26 +345,25 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 			at(join, 440, 176)
 			at(invite, 628, 176)
 		else
-			local y = WHO + Theme.Gap.l
-			head.Size = UDim2.new(1, 0, 0, y + 52 * 2 + 16 + Theme.Outline)
+			local y = WHO + (if short then Theme.Gap.s else Theme.Gap.l)
+			local high, row = if short then 44 else 52, if short then 52 else 68
+			head.Size = UDim2.new(1, 0, 0, y + row + high + Theme.Outline)
 			who.Position, who.Size = UDim2.new(), UDim2.new(1, 0, 0, WHO)
 			actions.AnchorPoint, actions.Position = Vector2.zero, UDim2.new()
 			actions.Size = UDim2.fromScale(1, 1)
-			local half = UDim2.new(0.5, -6, 0, 52)
+			local half = UDim2.new(0.5, -6, 0, high)
 			quick.Position, quick.Size = UDim2.fromOffset(0, y), half
 			party.Position, party.Size = UDim2.new(0.5, 6, 0, y), half
-			join.Position, join.Size = UDim2.fromOffset(0, y + 68), half
-			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, y + 68), half
+			join.Position, join.Size = UDim2.fromOffset(0, y + row), half
+			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, y + row), half
 		end
 		-- Inset by the outline, which is drawn outside them.
-		local edge, high = Theme.Outline, Daily.HEIGHT
-		dailies.Size = UDim2.new(1, 0, 0, edge * 2 + if wide then high else high * 2 + Theme.Gap.m)
-		local each = if wide then UDim2.new(0.5, -edge - 6, 0, high) else UDim2.new(1, -edge * 2, 0, high)
-		challenge.Position, challenge.Size = UDim2.fromOffset(edge, edge), each
-		reward.Position = if wide
-			then UDim2.new(0.5, 6, 0, edge)
-			else UDim2.fromOffset(edge, edge + high + Theme.Gap.m)
-		reward.Size = each
+		local edge, high, above = Theme.Outline, Daily.HEIGHT, Daily.BADGE
+		dailies.Size = UDim2.new(1, 0, 0, above + high + edge * 2)
+		local half = UDim2.new(0.5, -edge - 4, 0, high)
+		challenge.Position, challenge.Size = UDim2.fromOffset(edge, above + edge), half
+		reward.Position, reward.Size = UDim2.new(0.5, 4, 0, above + edge), half
+		gaps.Padding = UDim.new(0, if short then 10 else 24)
 		-- Beside the filter where there is room, else on its own line under it.
 		local inline = wide and width >= 800
 		local filter = math.clamp(if inline then FILTER_MOST else width - 6, FILTER_LEAST, FILTER_MOST)
