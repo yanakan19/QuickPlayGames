@@ -124,8 +124,8 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 
 ### PLAY-025 · Small leftovers from the 1.6 test · Partly
 - Asked: 29 Dec 00:31, in the report's minor notes.
-- Did: Cup Pong's ball now pops back in and Play got a gap. Not changed: the penalty ball and keeper reset instantly (the players were rebuilt later, not rechecked), and a faint line above the tab icons on tablets. Never tested: two real players through the whole list, best of 3, real touch.
-- Version: 1.7. Refs: 641efbb
+- Did: Cup Pong's ball pops back in, Play got a gap, and the penalty ball, keeper and kicker now glide back. The faint line above the tab icons on tablets could not be reproduced. Never tested: two real players through the whole list, best of 3, real touch.
+- Version: 1.7 and 1.10 (not published). Refs: 641efbb, ef2c004
 
 ### PLAY-026 · Mancala redesign · Done
 - Asked: 29 Dec 02:02, with a picture. Realistic pebbles, matching shape, colour and lighting.
@@ -159,8 +159,8 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 
 ### PLAY-032 · Shuffleboard aiming · Done
 - Asked: 29 Dec 02:03 (drag sets where it lands, then a Launch button). Refined 30 Dec 11:14: the puck sits on the shooting line and you drag an arrow to the spot, like iMessage games, not a dot.
-- Did: Arrow from the puck, its tip is where it stops, then Launch. Known: on the smallest phone "First to" and "Round" overlap the puck counters.
-- Version: 1.8, arrow in 1.9. Refs: 4db925b, 2e965e1
+- Did: Arrow from the puck, its tip is where it stops, then Launch. The labels no longer overlap the puck counters on the smallest phone.
+- Version: 1.8, arrow in 1.9, labels in 1.10 (not published). Refs: 4db925b, 2e965e1, ef2c004
 
 ### PLAY-033 · Knockout: skipped turns and smoother rounds · Done
 - Asked: 29 Dec 02:04. The easy CPU sometimes skips turns, and rounds should change more gradually.

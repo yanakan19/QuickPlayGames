@@ -37,10 +37,10 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 | `SAFE` | [business-and-safety.md](tracker/business-and-safety.md) | Money plan, Shop, age rating, names |
 | `DROP` | [removed.md](tracker/removed.md) | Things removed or refused |
 
-## Where things stand (30 December 2026)
+## Where things stand (2 January 2027)
 
 - **Live:** 1.9, "Fresh Looks", since 30 December (PUB-011). Nobody has reported playing it yet.
-- **Next:** nothing started. Fixes from the owner's own testing come first.
+- **Next:** 1.10, "Every Day", is built and merged, waiting for the owner to publish: daily challenge, daily rewards, welcome, invite flair, small fixes.
 - **Games:** 64 catalog entries.
 
 ## Waiting on the owner
@@ -55,12 +55,11 @@ Ask about these when it fits, most important first. Do not decide them alone.
 6. **Solo-style games:** keep the CPU as well as Practice, or solo only? (GAME-024)
 7. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
 8. **Shop:** needs passes made in Roblox (SAFE-002).
-9. **Smaller:** a lighter font for small text (MENU-015), Cup Pong style for the remaining games (ART-012), wide copies of the diary videos (VIDEO-011).
+9. **Smaller:** a lighter font for small text (MENU-015), Cup Pong style for five more games if wanted (ART-012), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
 
-- Small leftovers from testing (PLAY-025), Shuffleboard labels overlapping on the smallest phone (PLAY-032).
-- README is out of date (PUB-015). `docs/SOCIAL-CAPTIONS.md` has old hashtags (VIDEO-013).
+- Small leftovers from testing (PLAY-025).
 
 ## Standing rules from the owner
 

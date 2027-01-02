@@ -57,10 +57,10 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 - Did: New icon and three thumbnails are live since 30 Dec. The old Pocket Duels thumbnail is still there for the owner to delete, and the YouTube banner is theirs to upload. The small icon inside `welcome.png` still shows the old six tiles.
 - Version: 1.9. Refs: d568df6, `docs/art/`
 
-### ART-012 · Cup Pong style for all picture games · In progress
+### ART-012 · Cup Pong style for all picture games · Partly
 - Asked: 30 Dec 11:14. "i like the render style of cup pong, how can it be applied for all games".
-- Did: Shuffleboard, Air Hockey and Penalty merged. Fruit Slicer, Darts, Archery, Bowling and Snakes and Ladders built (PLAY-038, PLAY-039). Not redrawn, and no decision from the owner: Knockout, Block Tower, 8 Ball, Sea Battle, Tank Duel, Mancala, Basketball, Map Pin.
-- Version: 1.9. Refs: 2e965e1, 4505e78
+- Did: Shuffleboard, Air Hockey and Penalty merged; Fruit Slicer, Darts, Archery, Bowling and Snakes and Ladders built (PLAY-038, PLAY-039). In 1.10 Block Tower and Map Pin got a drawn room and Mancala a felt table. Not changed: Knockout, 8 Ball, Sea Battle, Tank Duel and Basketball, which already use painted pictures; the owner can ask for them.
+- Version: 1.9 and 1.10 (not published). Refs: 2e965e1, 4505e78, 7322146
 
 ### ART-013 · A sound for each kind of hit · Done
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.

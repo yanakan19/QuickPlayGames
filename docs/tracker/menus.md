@@ -167,17 +167,17 @@ Home, popups, end screens, settings, profile, text and layout.
 - Did: Name and level on separate lines, very long names shortened with dots. Live in 1.9.
 - Version: 1.9. Refs: f0d2f72
 
-### MENU-034 · Daily challenge with its own leaderboard · Queued
+### MENU-034 · Daily challenge with its own leaderboard · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
-- Did: One puzzle a day, the same for everyone.
-- Version: none yet. Refs: none
+- Did: One puzzle a day, the same for everyone, one try, scored by the server, with its own daily board. Rotates through Word Guess, Colour Sort, Backwords, 2048 and Sudoku. A score made with a hint is not listed. Known: on the smallest phone the two daily cards push the game list below the first screen. Not tried in real Roblox.
+- Version: 1.10 (not published). Refs: 9f189ff
 
-### MENU-035 · Win streaks and daily rewards · Queued
+### MENU-035 · Win streaks and daily rewards · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
-- Did: Flairs or themes for coming back. No paid part.
-- Version: none yet. Refs: none
+- Did: Daily claim (flairs at 3, 7 and 30 days in a row, Sunset theme at 14) and win streak flairs at 3 and 5. Free, counted by the server. Forfeits, very short matches and repeat wins against one person do not count.
+- Version: 1.10 (not published). Refs: 2df4b81
 
-### MENU-036 · A short welcome for new players · Queued
+### MENU-036 · A short welcome for new players · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
-- Did: About 30 seconds, ending in one easy game. Can be skipped.
-- Version: none yet. Refs: none
+- Did: Three cards, can be skipped, ending in an easy Tic-Tac-Toe. Only brand new players see it.
+- Version: 1.10 (not published). Refs: eb8cbc6

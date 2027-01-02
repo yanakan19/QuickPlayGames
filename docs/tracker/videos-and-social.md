@@ -64,7 +64,7 @@ Trailers, posts, captions, accounts and growth. Files are in `docs/art/video/`.
 
 ### VIDEO-013 · Fixed hashtags · Done
 - Asked: 29 Dec 04:26. No shorts hashtag; both gaming ones.
-- Did: Every caption ends `#roblox #mobilegaming #gaming #gamedev #minigame`. `docs/SOCIAL-CAPTIONS.md` still has the older hashtags.
+- Did: Every caption ends `#roblox #mobilegaming #gaming #gamedev #minigame`. `docs/SOCIAL-CAPTIONS.md` updated to match (2b27e64).
 - Version: none. Refs: chat only
 
 ### VIDEO-014 · Male voice for Day 1 · Superseded by VIDEO-019

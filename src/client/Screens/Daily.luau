@@ -206,7 +206,10 @@ function DailyScreen.popup(play: () -> ())
 		say(Games.name(today.gameId), Theme.Size.Heading)
 		local howTo: { string } = if info then info.howTo else {}
 		for _, text in howTo do
-			say(text, Theme.Size.Label)
+			-- lines about beating the other player mean nothing here
+			if not string.find(text, "wins") then
+				say(text, Theme.Size.Label)
+			end
 		end
 		say(
 			"Everyone gets the same puzzle and one try. A new one comes at midnight UTC.",

@@ -424,7 +424,6 @@ local function gain(data: Profiles.Data?, gained: number): Types.XpGain
 	}
 end
 
--- Never yields. Returns one outcome per seat.
 -- Someone brought here by an invite has played a match through: tell who asked them.
 local function thank(data: Profiles.Data, userId: number)
 	if data.invitedBy ~= 0 and not data.inviteDone then
@@ -446,6 +445,7 @@ local function welcomed(data: Profiles.Data, friend: number, userId: number)
 	end
 end
 
+-- Never yields. Returns one outcome per seat.
 function Records.record(summary: Summary): { Outcome }
 	local outcomes: { Outcome } = {}
 	local result = summary.result

@@ -72,7 +72,7 @@ What went live, how publishing is done, and the repository. Player-facing notes 
 - Did: This tracker, `CLAUDE.md` and `tools/tracker.py`, pushed to the public repository with the owner's yes (30 Dec).
 - Version: none. Refs: `docs/TRACKER.md`
 
-### PUB-015 · README is out of date · Queued
+### PUB-015 · README is out of date · Done
 - Asked: Not asked. Noticed on 30 Dec while writing this.
-- Did: Still says "Eight games so far". Nothing changed yet.
-- Version: none. Refs: `README.md`
+- Did: README brought up to date.
+- Version: 1.10 (not published). Refs: 2b27e64
