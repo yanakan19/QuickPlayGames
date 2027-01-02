@@ -50,14 +50,14 @@ Friends, matching, rooms, invites, the Party Lobby, records and leaderboards.
 ### ONLINE-010 · A reward for inviting a friend who plays · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: The inviter gets the Recruiter flair once a brand new player they invited finishes a match against a person. Only the inviter is rewarded; account age is not checked, so a spare account could earn the flair. Uses Roblox's referral field; not tried live.
-- Version: 1.10 (not published). Refs: 26600fc
+- Version: 1.10. Refs: 26600fc
 
 ### ONLINE-011 · Check how progress is saved · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: A Shop style can't be switched before the save has loaded; a test covers a server closing mid match. Not tried in real Roblox.
-- Version: 1.11 (not published). Refs: d1372d5
+- Version: 1.11. Refs: d1372d5
 
 ### ONLINE-012 · Record which games get played and finished · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: Game start, finish and quit by game and mode, first visit steps, daily claim, Shop opened and bought. No personal details. Shows only in the published game.
-- Version: 1.11 (not published). Refs: 6f454f2
+- Version: 1.11. Refs: 6f454f2

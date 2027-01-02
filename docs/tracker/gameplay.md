@@ -125,7 +125,7 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 ### PLAY-025 · Small leftovers from the 1.6 test · Partly
 - Asked: 29 Dec 00:31, in the report's minor notes.
 - Did: Cup Pong's ball pops back in, Play got a gap, and the penalty ball, keeper and kicker now glide back. The faint line above the tab icons on tablets could not be reproduced. Never tested: two real players through the whole list, best of 3, real touch.
-- Version: 1.7 and 1.10 (not published). Refs: 641efbb, ef2c004
+- Version: 1.7 and 1.10. Refs: 641efbb, ef2c004
 
 ### PLAY-026 · Mancala redesign · Done
 - Asked: 29 Dec 02:02, with a picture. Realistic pebbles, matching shape, colour and lighting.
@@ -160,7 +160,7 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 ### PLAY-032 · Shuffleboard aiming · Done
 - Asked: 29 Dec 02:03 (drag sets where it lands, then a Launch button). Refined 30 Dec 11:14: the puck sits on the shooting line and you drag an arrow to the spot, like iMessage games, not a dot.
 - Did: Arrow from the puck, its tip is where it stops, then Launch. The labels no longer overlap the puck counters on the smallest phone.
-- Version: 1.8, arrow in 1.9, labels in 1.10 (not published). Refs: 4db925b, 2e965e1, ef2c004
+- Version: 1.8, arrow in 1.9, labels in 1.10. Refs: 4db925b, 2e965e1, ef2c004
 
 ### PLAY-033 · Knockout: skipped turns and smoother rounds · Done
 - Asked: 29 Dec 02:04. The easy CPU sometimes skips turns, and rounds should change more gradually.
@@ -205,9 +205,9 @@ Fixes, rules, controls, animation and per-game art. Newest decision for a game w
 ### PLAY-041 · Play every game to the end on each CPU level · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: Tests that every game ends when left alone, the CPU plays through and games can be left part way. In the simulator only.
-- Version: 1.11 (not published). Refs: b486ce4
+- Version: 1.11. Refs: b486ce4
 
 ### PLAY-042 · Speed check for older phones after the redraw · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: Idle movement in Penalty and Tower Climb redraws at 30 a second. Screen sizes measured and judged fine; Chess is the largest and was not trimmed. No real old phone tried.
-- Version: 1.11 (not published). Refs: aa98e55
+- Version: 1.11. Refs: aa98e55

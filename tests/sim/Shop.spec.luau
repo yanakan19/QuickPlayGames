@@ -195,6 +195,7 @@ return function(t)
 	t.test("with no ids there is no Shop, and nothing can be used", function()
 		local world = boot({ client = true })
 		local server = world:startServer()
+		server:run(shared(server, "Shop").stock, 0, {}) -- as before any id was filled in
 		local a = join(server, 101, "Ann", { viewport = PHONE })
 		t.eq(a.boot.shop.owned, {})
 		for _, key in { "ocean", "chess", "messages", "reset" } do
@@ -207,6 +208,7 @@ return function(t)
 
 		local c = server:join({ UserId = 7, Name = "Cy", viewport = PHONE })
 		world:advance(3)
+		c:run(shared(c, "Shop").stock, 0, {})
 		tap(world, c, "Settings")
 		t.ok(not c:find({ Name = "ResetAll" }), "no reset row")
 		t.ok(not c:find({ Name = "UndoReset" }))

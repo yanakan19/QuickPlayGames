@@ -75,4 +75,9 @@ What went live, how publishing is done, and the repository. Player-facing notes 
 ### PUB-015 · README is out of date · Done
 - Asked: Not asked. Noticed on 30 Dec while writing this.
 - Did: README brought up to date.
-- Version: 1.10 (not published). Refs: 2b27e64
+- Version: 1.10. Refs: 2b27e64
+
+### PUB-016 · 1.11 "New Serve", one publish prompt · Done
+- Asked: 2 Jan. A single prompt for the finished build, with the Shop.
+- Did: Published 2 Jan 14:36 UTC from e242d59 as place version 20, with the Shop, description, icon and three thumbnails. 1.10 went out inside it. Video not added (VIDEO-018). Not yet played by anyone in Roblox.
+- Version: 1.11. Refs: e242d59

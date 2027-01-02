@@ -39,20 +39,19 @@ Keep out: names, email addresses, account or payment details, keys, amounts of m
 
 ## Where things stand (2 January 2027)
 
-- **Live:** 1.9, "Fresh Looks", since 30 December (PUB-011). Nobody has reported playing it yet.
-- **Next:** 1.11, "New Serve", with everything from 1.10 in it, is built and merged, waiting for the owner to publish. The Shop is set up during that publish.
+- **Live:** 1.11, "New Serve", since 2 January (PUB-016). Nobody has reported playing it yet.
+- **Next:** nothing started. Fixes from the owner's own testing come first.
 - **Games:** 65 catalog entries.
 
 ## Waiting on the owner
 
 Ask about these when it fits, most important first. Do not decide them alone.
 
-1. **How 1.9 plays on a real phone and PC:** the new aiming, sounds, music and redraws (PUB-011).
-2. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
-3. **Under-16s:** the steps in Roblox (SAFE-003).
-4. **By hand in Creator Hub:** delete the old Pocket Duels thumbnail and put "all games" first. Also the YouTube banner, and the 1.9 video on the game page (ART-011, VIDEO-018).
-5. **Shop:** passes made on the PC, then redo the age questionnaire (SAFE-002).
-6. **Smaller:** a lighter font for small text (MENU-015), wide copies of the diary videos (VIDEO-011).
+1. **Age questionnaire:** redo it; the game now sells things and shows as 16 and over (SAFE-002, SAFE-003).
+2. **How 1.11 plays on a real phone and PC**, Table Tennis between two people most of all (PUB-016).
+3. **Try it with two accounts:** invites, lobby, rematch, leaderboards (ONLINE-009).
+4. **By hand in Creator Hub:** swap the old video for the new one, reword the Midnight pass, and the YouTube banner (VIDEO-018, SAFE-002, ART-011).
+5. **Smaller:** a lighter font for small text (MENU-015), wide copies of the diary videos (VIDEO-011).
 
 ## Work left for us
 

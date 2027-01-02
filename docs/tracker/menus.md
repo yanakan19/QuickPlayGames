@@ -170,24 +170,24 @@ Home, popups, end screens, settings, profile, text and layout.
 ### MENU-034 · Daily challenge with its own leaderboard · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: One puzzle a day, the same for everyone, one try, scored by the server, with its own daily board. Rotates through Word Guess, Colour Sort, Backwords, 2048 and Sudoku. A score made with a hint is not listed. Known: on the smallest phone the two daily cards push the game list below the first screen. Not tried in real Roblox.
-- Version: 1.10 (not published). Refs: 9f189ff
+- Version: 1.10. Refs: 9f189ff
 
 ### MENU-035 · Win streaks and daily rewards · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: Daily claim (flairs at 3, 7 and 30 days in a row, Sunset theme at 14) and win streak flairs at 3 and 5. Free, counted by the server. Forfeits, very short matches and repeat wins against one person do not count.
-- Version: 1.10 (not published). Refs: 2df4b81
+- Version: 1.10. Refs: 2df4b81
 
 ### MENU-036 · A short welcome for new players · Done
 - Asked: 2 Jan. "do everything u have to do on ur side queue up one sonnet agent", from the list of next steps.
 - Did: Three cards, can be skipped, ending in an easy Tic-Tac-Toe. Only brand new players see it.
-- Version: 1.10 (not published). Refs: eb8cbc6
+- Version: 1.10. Refs: eb8cbc6
 
 ### MENU-037 · Smaller daily cards on Home · Done
 - Asked: 2 Jan. "yes make those cards smaller".
 - Did: Two small tiles side by side; the game list shows again on a small phone.
-- Version: 1.11 (not published). Refs: 7436762
+- Version: 1.11. Refs: 7436762
 
 ### MENU-038 · Each game is either Against CPU or Practice, never both · Done
 - Asked: 2 Jan. "if there has to be a second player its cpu if not its practice ensure all games only fall under one of those categories".
 - Did: Every game is either Practice or Against CPU. Reaction Duel, Memory Match, Tower Climb, Basketball, Darts and Cup Pong could arguably go either way; the owner may want to move them.
-- Version: 1.11 (not published). Refs: a122470
+- Version: 1.11. Refs: a122470

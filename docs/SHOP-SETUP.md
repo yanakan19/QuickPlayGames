@@ -1,15 +1,15 @@
 # Setting up the Shop
 
-The Shop is built and hidden. It appears as soon as ids are filled in. It sells looks only: nothing that helps anyone win, nothing random, nothing timed.
+The passes and the product exist and their ids are in `Shop.luau` (published in 1.11). It sells looks only: nothing that helps anyone win, nothing random, nothing timed.
 
-## 1. Create these in Creator Hub
+## 1. What is in Creator Hub
 
 Passes are under the experience's Monetization, Passes. The one developer product is under Monetization, Developer Products. Set each on sale at the price shown. Icons are in `docs/art/icons/passes/<key>.png`.
 
 | Key | Name | Type | Price (Robux) | Description |
 | --- | --- | --- | --- | --- |
 | `supporter` | Supporter pass | pass | 149 | Supporter flair, four app themes and the message pack. |
-| `midnight` | Midnight | pass | 49 | A deep blue app theme. |
+| `midnight` | Midnight | pass | 49 | Navy blue colours for the app. |
 | `ocean` | Ocean | pass | 49 | A sea green app theme. |
 | `candy` | Candy | pass | 49 | A pink app theme. |
 | `forest` | Forest | pass | 49 | A woodland green app theme. |

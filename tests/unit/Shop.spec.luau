@@ -3,10 +3,15 @@ local t = require("./t")
 local Settings = require("../../src/shared/Settings")
 local Shop = require("../../src/shared/Shop")
 
-t.test("nothing is on sale until the owner adds ids", function()
+t.test("every item has its own id, and one with none is not on sale", function()
+	local seen: { [number]: boolean } = {}
 	for _, item in Shop.items do
-		t.eq(item.id, 0)
+		t.ok(item.id > 0, item.key)
+		t.ok(not seen[item.id], item.key)
+		seen[item.id] = true
 	end
+	t.ok(Shop.open())
+	Shop.stock(0, {}) -- take every id away
 	t.ok(not Shop.open())
 	t.eq(Shop.byId("pass", 0), nil)
 	t.eq(Shop.byId("product", 0), nil)

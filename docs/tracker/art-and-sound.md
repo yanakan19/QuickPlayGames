@@ -54,13 +54,13 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 
 ### ART-011 · Banner and thumbnails with the new name · Partly
 - Asked: 30 Dec 11:18. The banner or thumbnail needs to match the new name.
-- Did: New icon and three thumbnails are live since 30 Dec. The old Pocket Duels thumbnail is still there for the owner to delete, and the YouTube banner is theirs to upload. The small icon inside `welcome.png` still shows the old six tiles.
+- Did: New icon and thumbnails live; the three redrawn ones replaced them with 1.11 and the old Pocket Duels thumbnail was deleted. Left: the YouTube banner is the owner's to upload. The small icon inside `welcome.png` still shows the old six tiles.
 - Version: 1.9. Refs: d568df6, `docs/art/`
 
 ### ART-012 · Cup Pong style for all picture games · Superseded by ART-014
 - Asked: 30 Dec 11:14. "i like the render style of cup pong, how can it be applied for all games".
 - Did: Shuffleboard, Air Hockey and Penalty merged; Fruit Slicer, Darts, Archery, Bowling and Snakes and Ladders built (PLAY-038, PLAY-039). In 1.10 Block Tower and Map Pin got a drawn room and Mancala a felt table. Not changed: Knockout, 8 Ball, Sea Battle, Tank Duel and Basketball, which already use painted pictures; the owner can ask for them.
-- Version: 1.9 and 1.10 (not published). Refs: 2e965e1, 4505e78, 7322146
+- Version: 1.9 and 1.10. Refs: 2e965e1, 4505e78, 7322146
 
 ### ART-013 · A sound for each kind of hit · Done
 - Asked: 30 Dec 12:55. Own sounds instead of "the standard crash everywhere": wood, plastic, tank fire and hit, tic-tac-toe marks and so on. See if Roblox has a library, better still make our own.
@@ -70,9 +70,9 @@ Icons, store pictures, music, sound effects and shared art style. Art for one ga
 ### ART-014 · Redraw every game in Cup Pong style · Done
 - Asked: 2 Jan. "redraw all games to match the ping pong style". Read as the Cup Pong style named in ART-012.
 - Did: Every game has a painted place behind it, most a framed board, with wood, felt, turf and night surfaces and deeper keys. Mostly backgrounds and boards; many pieces are as before. Cups unchanged. Not tried in real Roblox.
-- Version: 1.11 (not published). Refs: a0b5825, 0aed8a0, 47b9bb2, d328545
+- Version: 1.11. Refs: a0b5825, 0aed8a0, 47b9bb2, d328545
 
 ### ART-015 · New thumbnails, store text and page video showing the new art · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: Table Tennis added to the icon and three thumbnails, store text updated, silent page video re-rendered. The thumbnails keep their tile design. The owner uploads the video.
-- Version: 1.11 (not published). Refs: ef55e30
+- Version: 1.11. Refs: ef55e30

@@ -17,20 +17,20 @@ export type Item = {
 -- button, and with `reset` 0 there is no paid reset.
 local IDS: { [string]: number } = {
 	-- Passes
-	supporter = 0,
-	midnight = 0,
-	ocean = 0,
-	candy = 0,
-	forest = 0,
-	chess = 0,
-	cups = 0,
-	cloth = 0,
-	cards = 0,
-	discs = 0,
-	stars = 0,
-	messages = 0,
+	supporter = 2136588066,
+	midnight = 2136544190,
+	ocean = 2137038723,
+	candy = 2136701607,
+	forest = 2136923042,
+	chess = 2136633974,
+	cups = 2137212541,
+	cloth = 2136839600,
+	cards = 2136967013,
+	discs = 2136421788,
+	stars = 2136849290,
+	messages = 2136809304,
 	-- Developer product
-	reset = 0,
+	reset = 3758957914,
 }
 ---------------------------------------------------------------------------------------
 

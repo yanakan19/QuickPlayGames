@@ -9,12 +9,12 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 
 ### SAFE-002 · Shop, perks and paid reset · Partly
 - Asked: 25 Dec 13:43 and 13:52. A paid way to reset progress, and perks.
-- Did: Checked end to end and finished in the simulator; how to set it up is in `docs/SHOP-SETUP.md`. Still needs the passes and product made on the PC, their IDs in `Shop.luau`, and the age questionnaire redone. Card backs now show in Crazy Eights and Go Fish. The Disc set applies to Four in a Row only.
-- Version: 1.4, finished in 1.11 (not published). Refs: 199ea71, b88a7ac
+- Did: Published in 1.11: 12 passes and 1 product made on the PC and their IDs are in `Shop.luau`. Left: the owner redoes the age questionnaire, and rewords the Midnight pass description in Creator Hub, which Roblox's text filter hid. Prices are not adjusted by country. The Disc set applies to Four in a Row only. No purchase tried.
+- Version: 1.4, finished in 1.11. Refs: 199ea71, b88a7ac
 
 ### SAFE-003 · Open the game to under-16s · Partly
 - Asked: 25 Dec 13:54 and 21:55.
-- Did: Word lists cleaned, plan and questionnaire answers written. The steps in Roblox are the owner's; on 25 Dec 22:42 they said it was in progress. Open choices are 21 Race (looks like a card gambling game) and the party cups (they chose to keep them, ART-005). On 2 Jan the owner chose to keep 21 Race.
+- Did: Word lists cleaned, plan and questionnaire answers written. The steps in Roblox are the owner's; on 25 Dec 22:42 they said it was in progress. Open choices are 21 Race (looks like a card gambling game) and the party cups (they chose to keep them, ART-005). On 2 Jan the owner chose to keep 21 Race. After the 1.11 publish, Studio showed the game as open to ages 16 and over.
 - Version: 1.4. Refs: fce2a91, `docs/AGE-REVIEW.md`
 
 ### SAFE-004 · Description says simple, minimal and light · Done
@@ -45,4 +45,4 @@ Money plan, age rating, names and rules of Roblox. No amounts or account details
 ### SAFE-009 · Security check of everything a player can send · Done
 - Asked: 2 Jan. "queue 1 to 6 to be included in this build".
 - Did: Server requests and game rules tested with junk input; two costly requests got rate limits. Practice and CPU results are still reported by the player's device, so they are not proof.
-- Version: 1.11 (not published). Refs: b56de25
+- Version: 1.11. Refs: b56de25

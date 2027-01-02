@@ -20,7 +20,7 @@ Which games exist and which were asked for. How each one plays and looks is in [
 ### GAME-004 · Table Tennis · Done
 - Asked: 25 Dec 04:55, in the very first list of games.
 - Did: Built, against people or the CPU, judged by the server with allowance for delay. Real network delay not tried.
-- Version: 1.11 (not published). Refs: 4cd3b91
+- Version: 1.11. Refs: 4cd3b91
 
 ### GAME-005 · Five in a Row and Ultimate Tic-Tac-Toe · Done
 - Asked: 25 Dec 06:07. Both shown next to their normal versions.
