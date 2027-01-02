@@ -3,14 +3,14 @@
 -- handler (that answers "Something went wrong"), alone, in a room or in a lobby.
 return function(t)
 	local OPS = string.split(
-		"Bootstrap CpuResult PracticeResult Profile Settings Favourite Claim SetFlairs Daily DailyStart DailyQuit "
+		"Bootstrap CpuResult PracticeResult Playing Profile Settings Favourite Claim SetFlairs Daily DailyStart DailyQuit "
 			.. "DailyBoard RoomInvite InviteReply Leaderboard Summaries LobbyCreate LobbySet LobbyReady LobbySurprise "
 			.. "LobbyPause LobbyEnd LobbyChoose LobbyKick LobbyForfeit LobbySkip QueueJoin QueueLeave RoomCreate "
 			.. "RoomLeave RoomGame Rematch React ShopUse ShopRefresh UndoReset RoomJoin",
 		" "
 	)
 	local FIELDS = string.split(
-		"accept emoji friends gameId gameIds id item leave level matchId on outcome period picks play order length "
+		"step accept emoji friends gameId gameIds id item leave level matchId on outcome period picks play order length "
 			.. "untimed rounds score seconds value userId userIds code board scope rev flairs",
 		" "
 	)
@@ -31,6 +31,8 @@ return function(t)
 		"",
 		"x",
 		"TicTacToe",
+		"start",
+		"quit",
 		"FruitSlicer",
 		"win",
 		"easy",

@@ -880,6 +880,20 @@ function So.PromptGameInvite(self, player, options)
 	})
 end
 
+-- Play records. `world.analytics` keeps what the server logged, in order.
+local Analytic = methods("AnalyticsService")
+local function logged(self, entry)
+	local world = ctxOf(self).world
+	world.analytics = world.analytics or {}
+	table.insert(world.analytics, entry)
+end
+function Analytic.LogCustomEvent(self, player, name, value, fields)
+	logged(self, { userId = player.UserId, name = name, value = value, fields = fields })
+end
+function Analytic.LogOnboardingFunnelStepEvent(self, player, step, stepName)
+	logged(self, { userId = player.UserId, name = "Onboarding", step = step, stepName = stepName })
+end
+
 -- Passes and purchases. `world.passes[userId][passId]` is what Roblox says they own,
 -- `world.prices[id]` a price, `world.purchasePrompts` what clients asked to buy, and
 -- `world.marketplaceFailure(op, id, userId)` returns a message to fail a call.

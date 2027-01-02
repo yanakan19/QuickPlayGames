@@ -3,6 +3,7 @@
 -- checks each move, keeps the clock, and records the result.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Analytics = require(script.Parent.Analytics)
 local Games = require(script.Parent.Games)
 local Net = require(script.Parent.Net)
 local Popularity = require(script.Parent.Popularity)
@@ -157,6 +158,11 @@ local function finish(match: Match, result: Types.Result, quitter: number?)
 		if byUser[player.userId] == match then
 			byUser[player.userId] = nil
 		end
+	end
+
+	for seat, player in match.players do
+		local log = if quitter == seat then Analytics.quit else Analytics.finished
+		log(player.userId, match.gameId, "people")
 	end
 
 	local recorded, outcomes = pcall(Records.record, {
@@ -414,6 +420,7 @@ function Matches.start(
 	for _, player in players do
 		byUser[player.userId] = match
 		Profiles.hold(player.userId)
+		Analytics.started(player.userId, gameId, "people")
 	end
 	Records.prefetch(players[1].userId, players[2].userId)
 	Popularity.started(gameId)
@@ -512,6 +519,7 @@ function Matches.cancel(userId: number)
 		if byUser[player.userId] == match then
 			byUser[player.userId] = nil
 		end
+		Analytics.quit(player.userId, match.gameId, "people")
 		Profiles.unhold(player.userId)
 	end
 end

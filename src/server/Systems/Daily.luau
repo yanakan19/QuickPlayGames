@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Cloud = require(script.Parent.Cloud)
+local Analytics = require(script.Parent.Analytics)
 local Games = require(script.Parent.Games)
 local Leaderboards = require(script.Parent.Leaderboards)
 local Matches = require(script.Parent.Matches)
@@ -130,6 +131,8 @@ local function finish(run: Run, result: Types.Result?)
 	if runs[run.userId] == run then
 		runs[run.userId] = nil
 	end
+	local log = if result then Analytics.finished else Analytics.quit
+	log(run.userId, run.gameId, "daily")
 	if not result then
 		return
 	end
@@ -268,6 +271,7 @@ local function start(player: Player): (any, string?)
 		done = false,
 	}
 	runs[userId] = run
+	Analytics.started(userId, gameId, "daily")
 	loop()
 	local reply: Types.MatchStart = {
 		matchId = run.id,

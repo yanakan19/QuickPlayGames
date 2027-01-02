@@ -5,6 +5,7 @@
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Analytics = require(script.Parent.Analytics)
 local Matches = require(script.Parent.Matches)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
@@ -152,6 +153,7 @@ local function purchased(player: Player, passId: number, wasPurchased: boolean)
 		return
 	end
 	if check(userId, item.key, CONFIRM, true) then
+		Analytics.bought(userId, item.key)
 		Net.toast(userId, `{item.name} is yours. Thank you!`)
 	else
 		Net.toast(userId, "Roblox hasn't confirmed that yet. It will be here when you rejoin.")
@@ -185,6 +187,7 @@ local function reset(userId: number, purchaseId: string): boolean
 	end
 	data.purchases[purchaseId] = os.time()
 	if saved(userId, purchaseId) then
+		Analytics.bought(userId, "reset")
 		announce(userId)
 		Net.toast(userId, "Your progress has been reset. Undo is in Settings for 7 days.")
 		return true
@@ -256,6 +259,7 @@ function Shop.init()
 	Net.handle("ShopUse", use)
 	-- Opening the Shop asks again about anything Roblox could not answer before.
 	Net.handle("ShopRefresh", function(player)
+		Analytics.shopOpened(player.UserId)
 		refresh(player.UserId)
 		return Shop.view(player.UserId)
 	end)

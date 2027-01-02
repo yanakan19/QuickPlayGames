@@ -36,6 +36,7 @@ local RATES: { [string]: { number } } = {
 	ShopRefresh = { 0.2, 5 }, -- can ask Roblox about every pass
 	InviteReply = { 1, 5 }, -- can send them to another server
 	PracticeResult = { 1, 3 },
+	Playing = { 1, 6 },
 	Act = { 30, 40 },
 }
 

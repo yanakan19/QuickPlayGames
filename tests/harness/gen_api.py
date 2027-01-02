@@ -16,7 +16,7 @@ UITableLayout UIScale UIAspectRatioConstraint UISizeConstraint UITextSizeConstra
 TweenService Tween UserInputService ContextActionService GuiService HapticService HapticEffect ContentProvider
 TextService HttpService DataStoreService DataStoreOptions MemoryStoreService MessagingService TeleportService
 TeleportOptions SocialService ExperienceInviteOptions LocalizationService Lighting RunService CollectionService
-GetTextBoundsParams MarketplaceService
+GetTextBoundsParams MarketplaceService AnalyticsService
 Part""".split()
 
 # items the definition file omits
