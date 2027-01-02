@@ -21,7 +21,7 @@ Building my first game and keeping it small
 ## Pinned trailer
 
 ```text
-Meet Quick Play Games. 1v1 games on Roblox you can start in seconds. Which one are you picking first? #QuickPlayGames #Roblox #1v1 #MobileGames #NewGame
+Meet Quick Play Games. 1v1 games on Roblox you can start in seconds. Which one are you picking first? #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Before posting a diary video, change its caption if the video ends up showing something different.
@@ -31,13 +31,13 @@ Before posting a diary video, change its caption if the video ends up showing so
 Midday:
 
 ```text
-When they take all day to send one move 😭 So we switched to games you can start in seconds. Who would you send this to? #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+When they take all day to send one move 😭 So we switched to games you can start in seconds. Who would you send this to? #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-My first Roblox game has no characters. Here is why. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+My first Roblox game has no characters. Here is why. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 2
@@ -45,13 +45,13 @@ My first Roblox game has no characters. Here is why. #QuickPlayGames #RobloxDev 
 Midday:
 
 ```text
-Checking in class. Checking at lunch. Checking in bed. Still your turn 💀 #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+Checking in class. Checking at lunch. Checking in bed. Still your turn 💀 #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-Too many games open with a wall of popups. I wanted mine to open to Play. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+Too many games open with a wall of popups. I wanted mine to open to Play. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 3
@@ -59,13 +59,13 @@ Too many games open with a wall of popups. I wanted mine to open to Play. #Quick
 Midday:
 
 ```text
-You are online. I can see you. Take your turn 👀 #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+You are online. I can see you. Take your turn 👀 #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-How one game gets made: Tic Tac Toe from empty screen to playable. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+How one game gets made: Tic Tac Toe from empty screen to playable. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 4
@@ -73,13 +73,13 @@ How one game gets made: Tic Tac Toe from empty screen to playable. #QuickPlayGam
 Midday:
 
 ```text
-Send the code, both press Ready, and we are playing. That is it. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+Send the code, both press Ready, and we are playing. That is it. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-My first menu against today's menu. It has come a long way. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+My first menu against today's menu. It has come a long way. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 5
@@ -87,13 +87,13 @@ My first menu against today's menu. It has come a long way. #QuickPlayGames #Rob
 Midday:
 
 ```text
-You watched my story but not my move? Explain yourself. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+You watched my story but not my move? Explain yourself. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-No Blender needed. Here is how the boats in Sea Battle are drawn. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+No Blender needed. Here is how the boats in Sea Battle are drawn. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 6
@@ -101,13 +101,13 @@ No Blender needed. Here is how the boats in Sea Battle are drawn. #QuickPlayGame
 Midday:
 
 ```text
-Lost once, instantly wants best of 3. Respect. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+Lost once, instantly wants best of 3. Respect. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-A bug broke my game. Here is what happened and how it got fixed, with some AI help. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+A bug broke my game. Here is what happened and how it got fixed, with some AI help. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 7
@@ -115,13 +115,13 @@ A bug broke my game. Here is what happened and how it got fixed, with some AI he
 Midday:
 
 ```text
-One more Cup Pong rematch and then we sleep. We did not sleep. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+One more Cup Pong rematch and then we sleep. We did not sleep. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-Week one of my first Roblox game. Real numbers, even if they are tiny. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+Week one of my first Roblox game. Real numbers, even if they are tiny. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 8
@@ -129,13 +129,13 @@ Week one of my first Roblox game. Real numbers, even if they are tiny. #QuickPla
 Midday:
 
 ```text
-If I win, you pick the place. Choose your game wisely 👀 #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+If I win, you pick the place. Choose your game wisely 👀 #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-No loot boxes and no paying to win. Here is why I want to keep it that way. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+No loot boxes and no paying to win. Here is why I want to keep it that way. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 9
@@ -143,13 +143,13 @@ No loot boxes and no paying to win. Here is why I want to keep it that way. #Qui
 Midday:
 
 ```text
-Are you sure that is your final flag? The talking stage is on the line. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+Are you sure that is your final flag? The talking stage is on the line. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-Adding over 100 country shapes to guess. How many can you name? #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+Adding over 100 country shapes to guess. How many can you name? #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 10
@@ -157,13 +157,13 @@ Adding over 100 country shapes to guess. How many can you name? #QuickPlayGames 
 Midday:
 
 ```text
-Leaving me waiting is a red flag. Playing right now is a green one. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+Leaving me waiting is a red flag. Playing right now is a green one. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-Light mode, dark mode and why small phones matter. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+Light mode, dark mode and why small phones matter. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 11
@@ -171,13 +171,13 @@ Light mode, dark mode and why small phones matter. #QuickPlayGames #RobloxDev #I
 Midday:
 
 ```text
-They put Paris in Africa. I have questions. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+They put Paris in Africa. I have questions. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-How I test a game without pressing Play a hundred times. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+How I test a game without pressing Play a hundred times. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 12
@@ -185,13 +185,13 @@ How I test a game without pressing Play a hundred times. #QuickPlayGames #Roblox
 Midday:
 
 ```text
-That was the last dart, I swear. It was not the last dart. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+That was the last dart, I swear. It was not the last dart. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-What I cut to keep the game small. Would you have kept any of it? #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+What I cut to keep the game small. Would you have kept any of it? #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 13
@@ -199,13 +199,13 @@ What I cut to keep the game small. Would you have kept any of it? #QuickPlayGame
 Midday:
 
 ```text
-POV: they reply in 3 seconds and you are not ready for it. #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+POV: they reply in 3 seconds and you are not ready for it. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-You asked for a game, so I looked into adding it. Keep the ideas coming. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+You asked for a game, so I looked into adding it. Keep the ideas coming. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## Day 14
@@ -213,13 +213,13 @@ You asked for a game, so I looked into adding it. Keep the ideas coming. #QuickP
 Midday:
 
 ```text
-You asked for it again, so here is a new ending 😅 #QuickPlayGames #Roblox #TalkingStage #1v1 #MobileGames
+You asked for it again, so here is a new ending 😅 #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 Evening:
 
 ```text
-Two weeks in. What worked, what did not and what is next. #QuickPlayGames #RobloxDev #IndieDev #GameDev #Roblox
+Two weeks in. What worked, what did not and what is next. #roblox #mobilegaming #gaming #gamedev #minigame
 ```
 
 ## YouTube
