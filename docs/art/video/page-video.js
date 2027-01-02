@@ -75,26 +75,35 @@ const GAMES = {
 		film(0.2)
 		pull({ from, from + Vector2.new(5, -up) }, 0.25)
 		film(3.6)`,
-  basketball: `open("Basketball")
-		local from = middle(find("GameArea")) + Vector2.new(0, 80)
-		film(0.2)
-		pull({ from, from + Vector2.new(0, -95), from + Vector2.new(0.1, -95) }, 0.3)
-		film(2.6)`,
-  knockout: `open("Knockout")
-		local board, n = find("Board"), 0
-		for i = 1, 8 do
-			local puck = find("Puck" .. i)
-			if puck and middle(puck).Y > middle(board).Y and n < 4 then
-				local p = middle(puck)
-				local seconds = 0.2
-				local to = p + Vector2.new((n - 1.5) * 14, -board.AbsoluteSize.Y * 0.42)
-				if n < 3 then a:drag({ p, to }, seconds) else film(0.2) pull({ p, to }, 0.4) end
-				n += 1
-			end
+  chess: `open("Chess")
+		local board = find("Chess"):FindFirstChild("Board", true)
+		local function at(sq)
+			local f, r = string.byte(sq, 1) - 97, tonumber(string.sub(sq, 2))
+			local p, z = board.AbsolutePosition, board.AbsoluteSize
+			return p + Vector2.new((f + 0.5) * z.X / 8, (8 - r + 0.5) * z.Y / 8)
 		end
-		film(0.2)
-		a:tap(button("Ready"))
-		film(3.6)`,
+		film(0.3)
+		for _, m in { { "e2", "e4" }, { "g1", "f3" }, { "f1", "c4" } } do
+			a:drag({ at(m[1]), at(m[2]) }, 0.2)
+			film(1.4)
+		end`,
+  // plays its own side: serves, then taps the marked spot as the ball gets there
+  tabletennis: `open("TableTennis")
+		a:tap(find("TableTennis"))
+		local last = -100
+		for i = 1, 60 * 7 do
+			world:step(1 / 60)
+			-- the ring closes onto the spot as the ball arrives
+			local spot, ring = find("Spot"), find("Ring")
+			if spot and ring and spot.Visible and i - last > 40 and ring.AbsoluteSize.X <= spot.AbsoluteSize.X * 1.12 then
+				a:tap(spot)
+				last = i
+			end
+			if i % 2 == 0 then
+				frames += 1
+				a:shot(string.format("%s%04d", STAGE, frames))
+			end
+		end`,
   bumble: `open("BumbleDash")
 		local shared = a.ctx.globals.game:GetService("ReplicatedStorage").Shared.Games.BumbleDash
 		local Rules, Cpu = a:require(shared.Rules), a:require(shared.Cpu)
@@ -148,13 +157,13 @@ GAMES.hunt = require("./series.js").GAMES.hunt.replace("a:drag(points, 0.45)", "
 const CLOSE = 4 / 3;
 const CUT = [
   ["cup", "Cup Pong", 0, 80, 1],
-  ["slicer", "Fruit Slicer", 0, 88, CLOSE],
+  ["slicer", "Fruit Slicer", 0, 80, CLOSE],
   ["pool", "8 Ball", 6, 78, 1],
-  ["bowling", "Bowling", 8, 88, CLOSE],
+  ["bowling", "Bowling", 8, 82, CLOSE],
   ["penalty", "Penalty", 12, 72, 1],
   ["bumble", "Bumble Dash", 20, 74, 1],
-  ["basketball", "Basketball", 4, 66, 1],
-  ["knockout", "Knockout", 34, 82, CLOSE],
+  ["tabletennis", "Table Tennis", 40, 82, CLOSE],
+  ["chess", "Chess", 6, 74, 1],
   ["golf", "Mini Golf", 0, 70, 1],
   ["hunt", "Word Hunt", 0, 66, CLOSE],
   ["home", "", 0, 80, 1],
