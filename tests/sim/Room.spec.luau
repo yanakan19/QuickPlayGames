@@ -1,0 +1,21 @@
+--!nocheck
+-- The room behind the picture games: light, and it follows the size it is given.
+return function(t)
+	t.test("a wall and a table stay light and fill what they are given", function()
+		local world = t.World.new()
+		local server = world:startServer()
+		local c = server:join({ UserId = 1, Name = "Robin", viewport = Vector2.new(320, 568) })
+		world:advance(3)
+		local Room = c:require(c.ctx.playerScripts.Client.Games.Room)
+		c:run(function()
+			local holder = Instance.new("Frame")
+			holder.Size = UDim2.fromOffset(300, 400)
+			holder.Parent = c.player.PlayerGui:FindFirstChildWhichIsA("ScreenGui")
+			local wall, felt = Room.wall(holder, 0.9, true), Room.felt(holder, 16)
+			assert(#wall:GetDescendants() < 40, "too many parts for a slow phone")
+			assert(wall.AbsoluteSize == holder.AbsoluteSize)
+			assert(felt.AbsoluteSize == holder.AbsoluteSize)
+		end)
+		t.eq(#world.errors, 0)
+	end)
+end

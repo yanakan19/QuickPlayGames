@@ -1,0 +1,21 @@
+Quick Play Games: simple 1v1 minigames. Pick a game, pick an opponent, play!
+
+👥 Challenge a friend, get matched with someone new, or take on the CPU.
+
+🆕 VERSION {version}: {title}
+{notes}
+
+🎮 64 GAMES SO FAR
+♟️ Board and Cards: Chess, Four in a Row, Dots & Boxes, Sea Battle, Ludo, 21 and more
+🎯 Sports and Aim: 8 Ball Pool, Mini Golf, Table Tennis, Bowling, Cup Pong, Darts, Archery and more
+⚡ Action: Reaction Duel, Bumble Dash, Lane Dodger, Fruit Slicer and more
+🧠 Words, Quiz and Puzzles: Word Hunt, Hangman, Flags, Capitals, Sudoku, 2048 and more
+
+✨ SIMPLE BY DESIGN
+- Clean, light screens, made for older phones too
+- Short, calm animations with no flashing effects
+- Light and dark themes that are easy on the eyes
+
+🏆 Earn XP, unlock flairs and climb the leaderboards with your friends.
+
+More games on the way!

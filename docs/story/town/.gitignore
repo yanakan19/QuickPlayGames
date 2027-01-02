@@ -1,0 +1,11 @@
+narration*.wav
+words*.json
+stills/
+part*.mp4
+silent.mp4
+soon.mp4
+joined.mp4
+*.txt
+!narration.txt
+last.jpg
+in-this-town*.mp4

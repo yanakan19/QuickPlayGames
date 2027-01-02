@@ -1,0 +1,197 @@
+--!strict
+-- The pieces on the play-*.png sheets (drawn by docs/art/icons/play.js). A sheet
+-- with no asset id in Ui/Images is simply not used: the views draw frames then.
+local Images = require(script.Parent.Parent.Ui.Images)
+local Kit = require(script.Parent.Parent.Ui.Kit)
+
+local Pictures = {}
+
+type Piece = { sheet: string, x: number, y: number, w: number, h: number }
+
+local function piece(sheet: string, x: number, y: number, w: number, h: number): Piece
+	return { sheet = "play-" .. sheet, x = x, y = y, w = w, h = h }
+end
+
+local pieces: { [string]: Piece } = {
+	poolTable = piece("pool", 0, 0, 540, 983),
+	cue = piece("pool", 560, 470, 460, 18),
+	poolShadow = piece("pool", 560, 500, 128, 128),
+
+	cupTable = piece("cup", 0, 0, 600, 960),
+	cupYou = piece("cup", 612, 0, 220, 244),
+	cupOpp = piece("cup", 804, 260, 220, 244),
+	lipYou = piece("cup", 612, 520, 220, 244),
+	lipOpp = piece("cup", 804, 780, 220, 244),
+	pong = piece("cup", 848, 4, 128, 128),
+	cupShadow = piece("cup", 848, 140, 110, 110),
+	ring = piece("cup", 610, 780, 180, 104),
+
+	goal = piece("goal", 0, 0, 990, 420),
+	goalTurf = piece("goal", 0, 424, 440, 600),
+	football = piece("goal", 460, 430, 128, 128),
+	goalShadow = piece("goal", 460, 580, 128, 128),
+	keeperYou = piece("goal", 600, 430, 180, 250),
+	keeperOpp = piece("goal", 800, 430, 180, 250),
+}
+pieces.shuffleBoard = piece("shuffle", 0, 0, 624, 624) -- play-shuffle.js
+pieces.shuffleWedge = piece("shuffle", 640, 0, 240, 240)
+pieces.shufflePuckYou = piece("shuffle", 640, 260, 160, 160)
+pieces.shufflePuckOpp = piece("shuffle", 816, 260, 160, 160)
+pieces.shuffleShadow = piece("shuffle", 640, 430, 160, 160)
+pieces.archeryField = piece("archery", 0, 0, 560, 700) -- play-archery.js
+pieces.archeryTarget = piece("archery", 572, 0, 440, 520)
+pieces.archeryBow = piece("archery", 0, 712, 700, 200)
+pieces.archeryArrow = piece("archery", 720, 540, 48, 400)
+pieces.archeryYou = piece("archery", 800, 540, 100, 100)
+pieces.archeryOpp = piece("archery", 912, 540, 100, 100)
+pieces.iceSlab = piece("knockout", 0, 0, 640, 690) -- Knockout (play-knockout.js)
+pieces.iceWater = piece("knockout", 0, 700, 320, 320)
+pieces.puckYou = piece("knockout", 660, 0, 200, 200)
+pieces.puckOpp = piece("knockout", 660, 210, 200, 200)
+pieces.airTable = piece("airhockey", 0, 0, 600, 960) -- Air Hockey (play-airhockey.js)
+pieces.airMalletYou = piece("airhockey", 620, 0, 200, 200)
+pieces.airMalletOpp = piece("airhockey", 620, 220, 200, 200)
+pieces.airPuck = piece("airhockey", 620, 440, 128, 128)
+-- Block Tower: three wooden block fronts and the table (play-blocktower.js)
+for n = 1, 3 do
+	pieces["wood" .. n] = piece("blocktower", 0, (n - 1) * 160, 384, 144)
+end
+pieces.towerTable = piece("blocktower", 0, 480, 1024, 96)
+pieces.worldMap = piece("map", 0, 0, 1024, 512) -- Map Pin's world (map.js)
+pieces.laneArt = piece("bowling", 0, 0, 600, 960)
+pieces.pin = piece("bowling", 620, 0, 120, 270)
+pieces.pinDown = piece("bowling", 620, 290, 264, 120)
+pieces.bowlingBall = piece("bowling", 620, 430, 200, 200)
+pieces.dartShadow = piece("darts", 0, 800, 224, 224)
+pieces.dartBoard = piece("darts", 0, 0, 800, 800)
+pieces.dartYou = piece("darts", 812, 0, 200, 200)
+pieces.dartOpp = piece("darts", 812, 204, 200, 200)
+pieces.heldYou = piece("darts", 812, 408, 100, 300)
+pieces.tankSky = piece("tanks", 624, 0, 400, 400) -- Tank Duel (play-tanks.js)
+pieces.tankMoon = piece("tanks", 930, 420, 90, 90)
+pieces.tankCloud = piece("tanks", 624, 510, 300, 130)
+-- obstacles, 10 field units wide and 34 tall, cut off at the bottom to their height
+pieces.tankTower = piece("tanks", 0, 0, 200, 680)
+pieces.tankMill = piece("tanks", 208, 0, 200, 680)
+pieces.tankRocks = piece("tanks", 416, 0, 200, 680)
+pieces.tankYou = piece("tanks", 0, 690, 240, 160)
+pieces.tankOpp = piece("tanks", 250, 690, 240, 160)
+pieces.tankBarrel = piece("tanks", 500, 690, 224, 48)
+pieces.tankShell = piece("tanks", 740, 690, 64, 64)
+pieces.tankPuff = piece("tanks", 820, 690, 160, 160)
+-- Sea Battle: boats bow to the right at 120 px a square, yours then theirs, and the marks.
+for n, side in { "You", "Opp" } do
+	local y = (n - 1) * 384
+	local function boat(name: string, x: number, row: number, squares: number)
+		pieces["sea" .. name .. side] = piece("sea", x, y + row * 128, squares * 120, 120)
+	end
+	boat("CarrierWhole", 0, 0, 4)
+	boat("CarrierSunk", 488, 0, 4)
+	boat("DestroyerWhole", 0, 1, 3)
+	boat("DestroyerSunk", 368, 1, 3)
+	boat("PatrolWhole", 736, 1, 2)
+	boat("SubmarineWhole", 0, 2, 3)
+	boat("SubmarineSunk", 368, 2, 3)
+	boat("PatrolSunk", 736, 2, 2)
+end
+-- Lane Dodger (play-road.js)
+pieces.roadCarYou = piece("road", 0, 0, 240, 440)
+pieces.roadCarOpp = piece("road", 260, 0, 240, 440)
+pieces.roadParkedA = piece("road", 520, 0, 240, 440)
+pieces.roadParkedB = piece("road", 780, 0, 240, 440)
+pieces.roadBarrier = piece("road", 0, 460, 320, 150)
+pieces.roadCones = piece("road", 340, 460, 320, 150)
+pieces.roadWorks = piece("road", 680, 460, 320, 150)
+pieces.roadBush = piece("road", 0, 630, 160, 160)
+-- Fruit Slicer: twelve fruit, the twelve cut open, a bomb (play-fruit.js)
+for n = 0, 24 do
+	local name = if n < 12 then "fruit" .. (n + 1) elseif n < 24 then "half" .. (n - 11) else "fruitBomb"
+	pieces[name] = piece("fruit", (n % 6) * 170, (n // 6) * 170, 170, 170)
+end
+-- Snakes and Ladders: the painted board, the two tokens and the die (play-snakes.js)
+pieces.snakeBoard = piece("snakes", 0, 0, 880, 880)
+pieces.snakeTokenYou = piece("snakes", 900, 0, 120, 120)
+pieces.snakeTokenOpp = piece("snakes", 900, 124, 120, 120)
+for n = 1, 6 do
+	pieces["die" .. n] = piece("snakes", 900, 260 + (n - 1) * 124, 120, 120)
+end
+-- Mancala's own two sheets (make-mancala.js)
+local function mancala(sheet: string, x: number, y: number, w: number, h: number): Piece
+	return { sheet = "mancala-" .. sheet, x = x, y = y, w = w, h = h }
+end
+pieces.mancalaBoard = mancala("board", 0, 0, 512, 1024)
+pieces.mancalaPit = mancala("bits", 0, 0, 384, 384)
+pieces.mancalaStore = mancala("bits", 0, 400, 960, 360)
+for n = 1, 3 do
+	pieces["pebble" .. n] = mancala("bits", 400 + (n - 1) * 144, 0, 128, 128)
+end
+-- Basketball's own two sheets (make-basketball.js)
+local function basket(sheet: string, x: number, y: number, w: number, h: number): Piece
+	return { sheet = "basket-" .. sheet, x = x, y = y, w = w, h = h }
+end
+pieces.basketCourt = basket("court", 0, 0, 788, 1024)
+pieces.basketBall = basket("bits", 0, 0, 256, 256)
+pieces.basketLight = basket("bits", 272, 0, 256, 256)
+pieces.basketBoard = basket("bits", 0, 280, 640, 440)
+pieces.basketNet = basket("bits", 560, 740, 400, 260)
+pieces.basketRimFront = basket("bits", 0, 740, 440, 100)
+pieces.basketRimBack = basket("bits", 0, 850, 440, 100)
+pieces.seaHit = piece("sea", 0, 776, 160, 160)
+pieces.seaMiss = piece("sea", 168, 776, 160, 160)
+pieces.seaSmoke = piece("sea", 336, 776, 160, 160)
+pieces.seaWaves = piece("sea", 760, 768, 256, 256)
+-- pool balls 0 (the cue ball) to 15, four to a row
+for n = 0, 15 do
+	pieces["ball" .. n] = piece("pool", 564 + (n % 4) * 112, 4 + (n // 4) * 112, 104, 104)
+end
+
+function Pictures.has(sheet: string): boolean
+	return ((Images.sheets :: { [string]: string })[sheet] or "") ~= ""
+end
+
+-- Shows a piece on `label`. `across` and `down` keep only that share of it,
+-- counted from its top left.
+function Pictures.show(label: ImageLabel, name: string, across: number?, down: number?)
+	local at = pieces[name]
+	label.Image = (Images.sheets :: { [string]: string })[at.sheet]
+	label.ImageRectOffset = Vector2.new(at.x, at.y)
+	label.ImageRectSize = Vector2.new(at.w * (across or 1), at.h * (down or 1))
+end
+
+-- A piece as an ImageLabel filling its parent unless `props` say otherwise.
+function Pictures.new(name: string, props: { [string]: any }): ImageLabel
+	props.BackgroundTransparency = 1
+	props.Size = props.Size or UDim2.fromScale(1, 1)
+	local parent = props.Parent
+	props.Parent = nil
+	local label = Kit.new("ImageLabel", props) :: ImageLabel
+	Pictures.show(label, name)
+	label.Parent = parent
+	return label
+end
+
+-- Covers the shape painted in the middle of a puck or mallet with a plain round
+-- dent in its own colour. `x`, `y` and `size` are shares of the picture.
+function Pictures.cover(art: GuiObject, mine: boolean, x: number, y: number, size: number, z: number)
+	local light = Color3.fromHex(if mine then "6FAAF8" else "F7877D")
+	local dark = Color3.fromHex(if mine then "2F74E0" else "E04A3A")
+	local disc = Kit.new("Frame", {
+		Name = "Cover",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(x, y),
+		Size = UDim2.fromScale(size, size),
+		Corner = 1,
+		ZIndex = z,
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		Parent = art,
+	})
+	Kit.new("UIGradient", { Rotation = 60, Color = ColorSequence.new(light, dark), Parent = disc })
+	Kit.new("UIStroke", {
+		Thickness = 1.5,
+		Color = Color3.fromHex(if mine then "153F8A" else "8A2015"),
+		Transparency = 0.4,
+		Parent = disc,
+	})
+end
+
+return Pictures
