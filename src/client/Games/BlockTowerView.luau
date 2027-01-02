@@ -12,6 +12,7 @@ local Motion = require(script.Parent.Parent.Ui.Motion)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Pictures = require(script.Parent.Pictures)
+local Room = require(script.Parent.Room)
 local Rules = require(ReplicatedStorage.Shared.Games.BlockTower.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -127,6 +128,16 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local fill = box(track, "Fill", 6, token("good"), 7)
 	local note = words("Note", 16, 40, Enum.TextXAlignment.Center)
 
+	-- The room the tower stands in, under the words and down past the table.
+	local scene = Kit.new("Frame", {
+		Name = "Scene",
+		Position = UDim2.fromOffset(0, 62),
+		Size = UDim2.new(1, 0, 1, -62),
+		BackgroundTransparency = 1,
+		ZIndex = 0,
+		Parent = root,
+	})
+	Room.wall(scene, 0.9, true)
 	local tableTop = box(root, "Table", 4, if pictures then nil else wood(-0.55), 4)
 	if pictures then
 		Pictures.new("towerTable", { Name = "Art", ZIndex = 4, Parent = tableTop })

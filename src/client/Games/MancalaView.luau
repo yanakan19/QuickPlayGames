@@ -10,6 +10,7 @@ local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
 local Pictures = require(script.Parent.Pictures)
+local Room = require(script.Parent.Room)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Rules = require(ReplicatedStorage.Shared.Games.Mancala.Rules)
@@ -22,7 +23,6 @@ local WOOD = Color3.fromRGB(222, 198, 150)
 local WOOD_EDGE = Color3.fromRGB(140, 108, 68)
 local HOLLOW = Color3.fromRGB(196, 165, 114)
 local INK = Color3.fromRGB(84, 62, 34)
-local SLATE = Color3.fromRGB(96, 108, 116)
 local CHALK = Color3.fromRGB(246, 248, 250)
 local GLASS = { Color3.fromRGB(58, 108, 205), Color3.fromRGB(52, 57, 68), Color3.fromRGB(192, 197, 206) }
 local ROOM, STORE_ROOM = 15, 36 -- stones drawn; the count says the rest
@@ -112,14 +112,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	local root = maid:add(Kit.group({ Name = "Mancala", Parent = ctx.parent }))
-	Kit.new("Frame", {
-		Name = "Backdrop",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = SLATE,
-		Corner = 16,
-		ZIndex = 0,
-		Parent = root,
-	})
+	Room.felt(root, 16).Name = "Backdrop"
 
 	local shadow = Kit.new("Frame", {
 		Name = "BoardShadow",

@@ -17,6 +17,7 @@ local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
 local Land = require(script.Parent.MapPinLand)
 local Pictures = require(script.Parent.Pictures)
+local Room = require(script.Parent.Room)
 local Rules = require(ReplicatedStorage.Shared.Games.MapPin.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -25,6 +26,7 @@ local STEP = 1.5 -- per press of + or -
 local SLOP = 8 -- px a press may wander and still be a tap
 local REACH = 28 -- px from your pin that still picks it up
 local TOP, TIGHT_TOP = 54, 44 -- dots, question and timer
+local SEA, LAND = Color3.fromHex("A8D5EA"), Color3.fromHex("5E9E52") -- the map on the wall
 local STATUS = 38
 local BAR = 50
 local CONTROLS = 2 * BAR - 2 -- zoom, the sliders and Confirm
@@ -164,17 +166,20 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		ClipsDescendants = true,
 		Parent = root,
 	})
+	Room.wall(window, 0.9)
 	local world = Kit.new("Frame", {
 		Name = "World",
 		ClipsDescendants = true,
-		Theme = { BackgroundColor3 = "well" },
+		BackgroundColor3 = SEA,
+		ZIndex = 1,
 		Parent = window,
 	})
+	-- hung on the wall in a wooden frame
+	Kit.new("UIStroke", { Color = Room.wood, Thickness = 5, Parent = world })
 	if Pictures.has("play-map") then
 		Pictures.new("worldMap", {
 			Name = "Land",
-			ImageTransparency = 0.45,
-			Theme = { ImageColor3 = "quiet" },
+			ImageColor3 = LAND,
 			Parent = world,
 		})
 	else
@@ -183,9 +188,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Kit.new("Frame", {
 				Position = UDim2.fromScale(run[2] / Land.columns, run[1] / Land.rows),
 				Size = UDim2.fromScale(run[3] / Land.columns, 1 / Land.rows),
-				BackgroundTransparency = 0.45,
+				BackgroundColor3 = LAND,
 				Corner = 1,
-				Theme = { BackgroundColor3 = "quiet" },
 				Parent = land,
 			})
 		end
