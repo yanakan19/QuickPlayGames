@@ -2,6 +2,15 @@
 
 Written by `tools/release.py` from `src/shared/Versions.json`.
 
+## 1.10: Every Day
+
+2 January 2027
+
+- New: a Daily Challenge every day
+- New: daily rewards, win streak flairs and a free theme
+- A short welcome, and a flair for bringing a friend
+- New scenes in Block Tower, Mancala, Map Pin
+
 ## 1.9: Fresh Looks
 
 30 December 2026

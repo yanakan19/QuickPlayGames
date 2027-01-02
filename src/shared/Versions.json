@@ -1,5 +1,16 @@
 [
 	{
+		"version": "1.10",
+		"date": "2 January 2027",
+		"title": "Every Day",
+		"notes": [
+			"New: a Daily Challenge every day",
+			"New: daily rewards, win streak flairs and a free theme",
+			"A short welcome, and a flair for bringing a friend",
+			"New scenes in Block Tower, Mancala, Map Pin"
+		]
+	},
+	{
 		"version": "1.9",
 		"date": "30 December 2026",
 		"title": "Fresh Looks",
