@@ -3,6 +3,7 @@
 -- Yours carry a ring, theirs a diamond.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Scene = require(script.Parent.Scene)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
@@ -50,7 +51,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Name = "Board",
 		Position = UDim2.fromOffset(0, NOTE + GAP),
 		Corner = 8,
-		Theme = { BackgroundColor3 = "line" },
+		BackgroundColor3 = Scene.feltGap,
 		Parent = stack,
 	})
 
@@ -137,8 +138,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromScale(0.3, 0.3),
-				BackgroundTransparency = 0.35,
-				Theme = { BackgroundColor3 = "you" },
+				BackgroundTransparency = 0.25,
+				BackgroundColor3 = Color3.fromRGB(233, 245, 236),
 				Parent = squares[cell],
 			})
 			round(dot)
@@ -231,7 +232,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Position = UDim2.new(x / 8, 1, y / 8, 1),
 			Size = UDim2.new(1 / 8, -2, 1 / 8, -2),
 			Corner = 4,
-			Theme = { BackgroundColor3 = "well" },
+			BackgroundColor3 = Scene.felt,
 			Parent = base,
 		})
 		squares[cell] = button

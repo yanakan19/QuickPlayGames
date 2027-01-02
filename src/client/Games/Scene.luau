@@ -327,6 +327,15 @@ function Scene.board(parent: Instance, gameId: string): Frame?
 	return root
 end
 
+-- A wooden chess or draughts square, the same in both themes.
+function Scene.square(light: boolean): Color3
+	return hex(if light then "E8C894" else "9C6A42")
+end
+
+-- A green felt cell, and the dark wood or felt showing between cells.
+Scene.felt = hex("2F8A5C")
+Scene.feltGap = hex("1F5A3C")
+
 -- Make a flat button or tile look like a solid piece: a darker lip along its foot
 -- and light along its top. Both are drawn under whatever is written on it.
 function Scene.solid(piece: GuiObject, corner: number?)

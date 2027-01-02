@@ -71,6 +71,16 @@ end
 function Kit.key(object: GuiObject): UIStroke
 	local stroke = Kit.outline(object)
 	stroke.Thickness = 2
+	-- a solid key: light from above and a darker lip along the foot
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 90
+	shade.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+		ColorSequenceKeypoint.new(0.82, Color3.fromRGB(238, 236, 242)),
+		ColorSequenceKeypoint.new(0.84, Color3.fromRGB(190, 184, 206)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 184, 206)),
+	})
+	shade.Parent = object
 	return stroke
 end
 
