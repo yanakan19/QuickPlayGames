@@ -1006,11 +1006,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	end
 
 	-- While they choose, the keeper breathes on bent knees and the kicker shifts.
+	local breathed = 0
 	maid:add(RunService.Heartbeat:Connect(function()
 		if playing or returning or state.phase ~= "aim" or state.done or Motion.reduced() or gw == 0 then
 			return
 		end
 		local t = os.clock()
+		-- a slow sway looks the same redrawn 30 times a second, for half the work
+		if t - breathed < 1 / 31 then
+			return
+		end
+		breathed = t
 		keeperAt(blend(READY, CROUCH, 0.14 + 0.12 * math.sin(t * 3.2)), mid + math.sin(t * 1.6) * gw * 0.012)
 		kickerAt(blend(WAIT, STEP[1], 0.04 + 0.04 * math.sin(t * 2.4)), BACK)
 	end))

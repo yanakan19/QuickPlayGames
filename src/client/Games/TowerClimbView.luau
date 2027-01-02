@@ -384,10 +384,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		showButtons()
 	end
 
+	local swayed = 0
 	maid:add(RunService.RenderStepped:Connect(function(dt: number)
-		-- those waiting ease into looking out, and sway a little
+		-- those waiting ease into looking out, and sway a little: redrawn 30 times a
+		-- second, which looks the same for half the work (the marker runs every frame)
 		local time = os.clock()
-		for owner, tower in towers do
+		local since = time - swayed
+		local due = since >= 1 / 31
+		if due then
+			swayed = time
+		end
+		for owner, tower in (if due then towers else {}) :: typeof(towers) do
 			if not tower.moving then
 				local goal = resting(owner)
 				if not Motion.reduced() then
@@ -398,7 +405,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 						breathing.armR += sway * 7
 						breathing.legR += sway * 5
 					end
-					tower.pose = blend(tower.pose, breathing, math.min(1, dt * 7))
+					tower.pose = blend(tower.pose, breathing, math.min(1, since * 7))
 				else
 					tower.pose = goal
 				end
