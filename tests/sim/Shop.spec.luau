@@ -765,4 +765,37 @@ return function(t)
 			end)
 		end
 	end
+
+	-- Every look that is bought and switched on has to show in the game it is for.
+	t.test("card backs show in Crazy Eights and Go Fish too", function()
+		local function hex(colour)
+			return colour:ToHex():upper()
+		end
+		for _, game_ in { "CrazyEights", "GoFish" } do
+			local world, server = stocked({ client = true })
+			world.passes[1] = { [ID.cards] = true }
+			local c = screens(world, server, PHONE)
+			invoke(c, "ShopUse", { item = "cards", on = true })
+			local room = invoke(c, "RoomCreate", { gameId = game_ })
+			local other = server:join({ UserId = 2, Name = "Sam", viewport = PHONE })
+			world:advance(3)
+			invoke(other, "RoomJoin", { code = room.code })
+			world:advance(9)
+			-- the other player sees my backs, I do not see theirs in gold
+			local function gold(client)
+				local view = client:find({ Name = game_, ClassName = "Frame" })
+				t.ok(view, client:tree())
+				local n = 0
+				for _, part in view:GetDescendants() do
+					if part:IsA("GuiObject") and part.BackgroundTransparency < 1 then
+						n += if hex(part.BackgroundColor3) == "14285E" then 1 else 0
+					end
+				end
+				return n
+			end
+			t.ok(gold(c) > 0, game_ .. ": my deck")
+			t.ok(gold(other) > 0, game_ .. ": their view of my cards")
+			c:shot("set-backs-" .. game_)
+		end
+	end)
 end
