@@ -565,8 +565,17 @@ local function here(gameId: string, level: Types.Level?, rounds: number?, untime
 		end
 	end
 
+	-- For the play records: these games run here, so the server only hears of them.
+	local function tell(step: string)
+		task.spawn(Net.call, "Playing", { gameId = gameId, step = step })
+	end
+	tell("start")
+
 	local stop: () -> () = session.destroy
 	function session.destroy()
+		if not done then
+			tell("quit")
+		end
 		halt()
 		stop()
 	end

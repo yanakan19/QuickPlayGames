@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local ChessPieces = require(script.Parent.ChessPieces)
+local Scene = require(script.Parent.Scene)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
@@ -568,7 +569,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Name = Board.name(square),
 			Position = UDim2.fromScale(cell(square) / 8, select(2, cell(square)) / 8),
 			Size = UDim2.fromScale(1 / 8, 1 / 8),
-			Theme = { BackgroundColor3 = "well" },
 			Parent = under,
 		})
 		squares[square] = button
@@ -596,8 +596,8 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 				Size = UDim2.fromOffset(10, 11),
 				TextXAlignment = if x == 0 then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right,
 				ZIndex = 2,
-				Theme = { TextColor3 = "text" },
-				TextTransparency = 0.35,
+				-- the other square's wood, so it can be read on this one
+				TextColor3 = Scene.square((file + rank) % 2 == 0),
 				Parent = button,
 			})
 		end
@@ -698,13 +698,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		painted = Theme.name
-		local light, dark = 0.04, 0.44
-		if painted == "dark" then
-			light, dark = 0.78, 0.38
-		end
 		for square, button in squares do
 			local isLight = ((square - 1) % 8 + (square - 1) // 8) % 2 == 1
-			button.BackgroundTransparency = if isLight then light else dark
+			button.BackgroundTransparency = 0
+			button.BackgroundColor3 = Scene.square(isLight)
 		end
 		for _, piece in pieces do
 			piece.paint()

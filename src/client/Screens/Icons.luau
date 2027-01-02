@@ -760,6 +760,16 @@ function drawings.BlockTower(root)
 	box(root, 56, 24, 22, 16, "you", 0.2, -12)
 end
 
+function drawings.TableTennis(root)
+	-- a table seen from its end, a bat and a ball
+	box(root, 50, 50, 70, 88, "good", 0.08)
+	box(root, 50, 50, 3, 88, "onColor")
+	box(root, 50, 48, 80, 6, "ink")
+	box(root, 66, 82, 12, 28, "near", 0.4, -35)
+	dot(root, 55, 69, 40, "opp")
+	dot(root, 38, 27, 17, "onColor")
+end
+
 function drawings.Filler(root)
 	local rows: { { Theme.Token } } = {
 		{ "near", "good", "well", "opp" },

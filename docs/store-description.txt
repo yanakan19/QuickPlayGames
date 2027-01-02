@@ -7,7 +7,7 @@ Quick Play Games: simple 1v1 minigames. Pick a game, pick an opponent, play!
 
 🎮 64 GAMES SO FAR
 ♟️ Board and Cards: Chess, Four in a Row, Dots & Boxes, Sea Battle, Ludo, 21 and more
-🎯 Sports and Aim: 8 Ball Pool, Mini Golf, Bowling, Basketball, Cup Pong, Darts, Archery and more
+🎯 Sports and Aim: 8 Ball Pool, Mini Golf, Table Tennis, Bowling, Cup Pong, Darts, Archery and more
 ⚡ Action: Reaction Duel, Bumble Dash, Lane Dodger, Fruit Slicer and more
 🧠 Words, Quiz and Puzzles: Word Hunt, Hangman, Flags, Capitals, Sudoku, 2048 and more
 

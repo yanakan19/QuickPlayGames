@@ -591,6 +591,7 @@ local services = {
 	"CollectionService",
 	"ContextActionService",
 	"MarketplaceService",
+	"AnalyticsService",
 }
 
 local function newContext(world, kind, name, opts)

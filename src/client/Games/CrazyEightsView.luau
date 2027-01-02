@@ -8,6 +8,7 @@ local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
 local Sound = require(script.Parent.Parent.Ui.Sound)
 local Theme = require(script.Parent.Parent.Ui.Theme)
+local TwentyOne = require(script.Parent.TwentyOneView)
 local Rules = require(ReplicatedStorage.Shared.Games.CrazyEights.Rules)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -42,7 +43,7 @@ local function glyph(parent: Instance, suit: string, size: number, x: number, y:
 end
 
 -- Draw `card` (0 = its back) on an empty face `w` wide.
-local function paint(face: GuiObject, card: number, w: number)
+local function paint(face: GuiObject, card: number, w: number, gold: boolean?)
 	for _, child in face:GetChildren() do
 		if child.Name ~= "Dim" then
 			child:Destroy()
@@ -55,7 +56,10 @@ local function paint(face: GuiObject, card: number, w: number)
 		Theme = { Color = "edge" },
 		Parent = face,
 	})
-	if card == 0 then
+	if card == 0 and gold then
+		TwentyOne.back(face :: Frame, w, true)
+		return
+	elseif card == 0 then
 		face.BackgroundColor3 = BACK
 		local diamond = Kit.new("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
@@ -106,6 +110,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local state: any = ctx.state
 	local them: string = (ctx :: any).opponent or "Them"
 	local active, alive = false, true
+	-- Whether a seat's card backs are the Shop's.
+	local function backed(who: number): boolean
+		local style = if ctx.styles then ctx.styles[who] else nil
+		return style ~= nil and style.cards == true
+	end
 	local flying = 0 -- cards in the air
 	local sent: number? = nil -- the card thrown before the server has said so
 	local landsAt = 0
@@ -200,7 +209,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			end
 			card.Size = UDim2.fromOffset(cardW * 0.62, cardH * 0.62)
 			card.ZIndex = i
-			paint(card, 0, math.floor(cardW * 0.62))
+			paint(card, 0, math.floor(cardW * 0.62), backed(3 - me))
 		end
 		theirName.Text = them .. " · " .. n .. (if n == 1 then " card" else " cards")
 	end
@@ -329,7 +338,14 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 
 	-- A card across the table. `from` face may differ from `to` face: it turns
 	-- over on the way. Returns at once; `done` runs when it lands.
-	local function fly(from: Vector2, to: Vector2, face: number, becomes: number, done: () -> ())
+	local function fly(
+		from: Vector2,
+		to: Vector2,
+		face: number,
+		becomes: number,
+		done: () -> (),
+		gold: boolean? -- whose back it shows
+	)
 		flying += 1
 		local holder = Kit.group({
 			Name = "Flying",
@@ -344,7 +360,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Size = UDim2.fromScale(1, 1),
 			Parent = holder,
 		})
-		paint(inner, face, cardW)
+		paint(inner, face, cardW, gold)
 		Motion.to(
 			holder,
 			FLIGHT,
@@ -511,7 +527,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		pileX = width // 2 + 2
 		deck.Position = UDim2.fromOffset(deckX, midY)
 		deck.Size = UDim2.fromOffset(cardW, cardH)
-		paint(deck, 0, cardW)
+		paint(deck, 0, cardW, backed(me))
 		deckCount.Position = UDim2.fromOffset(deckX - 10, midY + cardH + 1)
 		deckCount.Size = UDim2.fromOffset(cardW + 20, 16)
 		pile.Position = UDim2.fromOffset(pileX, midY)
@@ -560,7 +576,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 						fly(from, Vector2.new(pileX, midY), face, event.card, function()
 							pileCard, shownSuit = event.card, event.suit
 							showPile()
-						end)
+						end, backed(3 - me))
 						wait(FLIGHT + 0.05)
 					end
 					if not alive then
@@ -593,13 +609,13 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 								if button and button.Parent then
 									button.Visible = true
 								end
-							end)
+							end, backed(me))
 						end
 					else
 						fly(from, theirAt(theirCount + 1, theirCount + 1), 0, 0, function()
 							theirCount += 1
 							theirRender()
-						end)
+						end, backed(3 - me))
 						note.Text = them .. " draws a card"
 					end
 					wait(FLIGHT + 0.05)

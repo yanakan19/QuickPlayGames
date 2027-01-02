@@ -168,6 +168,7 @@ rounds(3, { 1, 3, 5 }, { "Hangman" })
 rounds(9, { 9, 12, 15 }, { "Minesweeper" }) -- the field's rows, nine across
 rounds(1, { 1, 3 }, { "Knockout" })
 rounds(5, { 3, 5, 7 }, { "ReactionDuel" })
+rounds(7, { 5, 7, 11 }, { "TableTennis" }) -- points to win
 rounds(1, { 1, 3 }, { "Mancala" })
 rounds(1, { 1, 3 }, { "BlockTower" })
 rounds(10, { 5, 10, 15 }, { "Basketball" }) -- balls each

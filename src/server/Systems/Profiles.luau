@@ -418,7 +418,7 @@ function Profiles.stats(data: Data, own: boolean?): Types.Stats
 	if own then
 		for key, mark in data.marks do
 			local info = Catalog.byId[string.match(key, "^(.-)/practice$") or ""]
-			if info and (info.solo or info.practice) then
+			if info and info.solo then
 				solo += mark.n or 0
 			end
 		end

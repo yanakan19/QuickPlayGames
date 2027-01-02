@@ -53,7 +53,17 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Theme = { BackgroundColor3 = "card" },
 		Parent = board,
 	})
-	Kit.outline(dial)
+	Kit.outline(dial).Thickness = 2
+	-- a stopwatch: a steel case and its button on top
+	Kit.new("Frame", {
+		Name = "Crown",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 0, 2),
+		Size = UDim2.fromOffset(20, 10),
+		BackgroundColor3 = Color3.fromHex("8E9AB5"),
+		Corner = 4,
+		Parent = dial,
+	})
 	local face = centred("Time", 40, "text", dial)
 	face.AnchorPoint = Vector2.new(0.5, 0.5)
 	face.Position = UDim2.fromScale(0.5, 0.5)

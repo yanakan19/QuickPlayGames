@@ -107,7 +107,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Size = UDim2.fromScale(1, 1),
 		Corner = 12,
 		ClipsDescendants = true,
-		Theme = { BackgroundColor3 = "well" },
+		BackgroundColor3 = Color3.fromHex("1B1450"), -- a night arcade, in both themes
 		Parent = area,
 	})
 	Kit.new("UIAspectRatioConstraint", { AspectRatio = W / H, Parent = field })
@@ -124,6 +124,11 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Corner = 4,
 			Theme = { BackgroundColor3 = ROW[row + 1] },
 			Parent = field,
+		})
+		Kit.new("UIGradient", {
+			Rotation = 90,
+			Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 205)),
+			Parent = bricks[i],
 		})
 	end
 	local function whole(i: number)
@@ -146,7 +151,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Size = UDim2.fromScale(2 * Rules.R / W, 2 * Rules.R / H),
 		Corner = 1,
 		ZIndex = 3,
-		Theme = { BackgroundColor3 = "text" },
+		BackgroundColor3 = Color3.fromHex("FFF3C4"),
 		Parent = field,
 	})
 	local note = Kit.text("Drag to move", 16, {
@@ -154,7 +159,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 		Position = UDim2.fromScale(0, 0.62),
 		Size = UDim2.fromScale(1, 0.1),
 		TextXAlignment = Enum.TextXAlignment.Center,
-		Theme = { TextColor3 = "quiet" },
+		TextColor3 = Color3.fromHex("C9BEF7"),
 		Parent = field,
 	})
 

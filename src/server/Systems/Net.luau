@@ -33,7 +33,10 @@ local RATES: { [string]: { number } } = {
 	DailyBoard = { 0.3, 6 },
 	Daily = { 1, 6 },
 	CpuResult = { 1, 3 },
+	ShopRefresh = { 0.2, 5 }, -- can ask Roblox about every pass
+	InviteReply = { 1, 5 }, -- can send them to another server
 	PracticeResult = { 1, 3 },
+	Playing = { 1, 6 },
 	Act = { 30, 40 },
 }
 

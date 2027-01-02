@@ -19,13 +19,16 @@ local PAPER = Color3.fromHex("FFFDF6")
 local INK = Color3.fromHex("241640")
 local BACK = Color3.fromHex("1D7A8C")
 local BACK_LINE = Color3.fromHex("BDEFF5")
+local GOLD_BACK = Color3.fromHex("14285E")
+local GOLD = Color3.fromHex("FFD24A")
 
 local BACKS = 24 -- the most of their cards drawn
 local FLIGHT = 0.55
 
 local View = {}
 
-type Card = { frame: TextButton, rank: TextLabel, count: TextLabel, line: Frame }
+-- `gold` wears the Shop's card back.
+type Card = { frame: TextButton, rank: TextLabel, count: TextLabel, line: Frame, gold: boolean? }
 
 local function card(parent: Instance, name: string): Card
 	local frame = Kit.new("TextButton", {
@@ -49,7 +52,7 @@ local function card(parent: Instance, name: string): Card
 		Corner = 5,
 		Parent = frame,
 	})
-	Kit.new("UIStroke", { Thickness = 2, Color = BACK_LINE, Parent = line })
+	Kit.new("UIStroke", { Name = "Edge", Thickness = 2, Color = BACK_LINE, Parent = line })
 	local rank = Kit.text("", 28, {
 		Name = "Rank",
 		Size = UDim2.fromScale(1, 0.66),
@@ -75,7 +78,9 @@ end
 
 -- Face up with a rank, or face down without one.
 local function face(c: Card, rank: number?, count: number?)
-	c.frame.BackgroundColor3 = if rank then PAPER else BACK
+	c.frame.BackgroundColor3 = if rank then PAPER elseif c.gold then GOLD_BACK else BACK
+	local edge = c.line:FindFirstChild("Edge") :: UIStroke
+	edge.Color = if c.gold then GOLD else BACK_LINE
 	c.line.Visible = rank == nil
 	c.rank.Text = if rank then NAMES[rank] else ""
 	c.count.Text = if rank and count then `×{count}` else ""
@@ -87,6 +92,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local state: any = ctx.state
 	local alive, mine, moving, sent = true, false, false, false
 	local against: string = (ctx :: any).opponent or "Them"
+	local function gold(who: number): boolean
+		local style = if ctx.styles then ctx.styles[who] else nil
+		return style ~= nil and style.cards == true
+	end
 
 	local root = maid:add(Kit.group({ Name = "GoFish", Parent = ctx.parent }))
 
@@ -110,6 +119,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local backs: { Card } = {}
 	for i = 1, BACKS do
 		backs[i] = card(root, "Back")
+		backs[i].gold = gold(other)
 		face(backs[i])
 		backs[i].frame.Active = false
 		backs[i].frame.ZIndex = 1 + i % 2
@@ -117,6 +127,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local pond: { Card } = {}
 	for i = 1, 3 do
 		pond[i] = card(root, "Pond")
+		pond[i].gold = gold(seat)
 		face(pond[i])
 		pond[i].frame.Active = false
 	end
@@ -132,6 +143,7 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 	local flyers: { Card } = {}
 	for i = 1, 5 do
 		flyers[i] = card(root, "Flying")
+		flyers[i].gold = gold(seat)
 		flyers[i].frame.ZIndex = 10
 		flyers[i].rank.ZIndex = 11
 		flyers[i].count.ZIndex = 11

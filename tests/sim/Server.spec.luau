@@ -853,6 +853,26 @@ return function(t)
 		t.eq(profile.versus.total, { w = 1, l = 0, d = 0 })
 	end)
 
+	t.test("a server closing mid-match costs nobody anything", function()
+		local world = boot()
+		local server = world:startServer()
+		local a, b = pair(world, server)
+		begin(world, a, b)
+		world:advance(20)
+		play(world, a, b)
+		a:ok("Rematch")
+		b:ok("Rematch")
+		world:advance(10)
+		server:shutdown()
+		world:advance(60, { dt = 0.5 })
+
+		local fresh = world:startServer()
+		local again = join(fresh, 101, "Ann").boot.profile
+		local other = join(fresh, 202, "Bob").boot.profile
+		t.eq({ again.xp, again.total }, { 85, { w = 1, l = 0, d = 0 } })
+		t.eq(other.total, { w = 0, l = 1, d = 0 })
+	end)
+
 	t.test("DataStore outage: play goes on and nothing is overwritten", function()
 		local world = boot()
 		local server = world:startServer()

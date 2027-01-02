@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Scene = require(script.Parent.Scene)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Motion = require(script.Parent.Parent.Ui.Motion)
@@ -384,7 +385,6 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			Name = Board.name(square),
 			Position = UDim2.fromScale(column / 8, row / 8),
 			Size = UDim2.fromScale(1 / 8, 1 / 8),
-			Theme = { BackgroundColor3 = "well" },
 			Parent = under,
 		})
 		squares[square] = button
@@ -458,13 +458,10 @@ function View.mount(ctx: Types.ViewContext): Types.GameView
 			return
 		end
 		painted = Theme.name
-		local light, dark = 0.06, 0.5
-		if painted == "dark" then
-			light, dark = 0.72, 0.3
-		end
 		for square, button in squares do
 			local isDark = ((square - 1) % 8 + (square - 1) // 8) % 2 == 0
-			button.BackgroundTransparency = if isDark then dark else light
+			button.BackgroundTransparency = 0
+			button.BackgroundColor3 = Scene.square(not isDark)
 		end
 	end
 

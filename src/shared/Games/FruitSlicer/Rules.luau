@@ -184,6 +184,12 @@ function Rules.result(state: State): Types.Result?
 	return { winner = winner, reason = if winner == 0 then "equal" else "points", score = { a, b } }
 end
 
+-- Practice keeps the most points.
+function Rules.best(state: State, seat: number): number?
+	local points = state.players[seat].points
+	return if state.over and points > 0 then points else nil
+end
+
 function Rules.view(state: State, _seat: number): any
 	local players = {}
 	for seat, player in state.players do

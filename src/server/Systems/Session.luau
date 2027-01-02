@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Analytics = require(script.Parent.Analytics)
 local Counts = require(script.Parent.Counts)
 local Daily = require(script.Parent.Daily)
 local Games = require(script.Parent.Games)
@@ -43,6 +44,8 @@ type Visit = {
 	ready: boolean,
 	cpuAt: number?,
 	practiceAt: number?,
+	-- A game against the CPU or alone, as their device says it started.
+	playing: { gameId: string, mode: Analytics.Mode }?,
 }
 
 local Session = {}
@@ -71,6 +74,12 @@ end
 
 local function removing(player: Player)
 	local userId = player.UserId
+	local visit = visits[player]
+	local playing = visit and visit.playing
+	if playing then
+		Analytics.quit(userId, playing.gameId, playing.mode)
+	end
+	Analytics.forget(userId)
 	Net.forget(player)
 	visits[player] = nil
 	Travel.forget(player)
@@ -119,6 +128,9 @@ local function bootstrap(player: Player): (any, string?)
 	}
 	visit.notice = nil
 	visit.ready = true
+	if reply.welcome then
+		Analytics.newcomer(userId)
+	end
 	-- Who invited someone brand new. Roblox sets it; the client has no say.
 	if Profiles.loaded(userId) then
 		local by: any = (player:GetJoinData() :: any).ReferredByPlayerId
@@ -186,6 +198,7 @@ local function cpuResult(player: Player, payload: any): (any, string?)
 	if
 		not visit
 		or not Games.rules(gameId)
+		or Catalog.byId[gameId].solo -- played alone: there is no CPU to have beaten
 		or (level ~= "easy" and level ~= "medium" and level ~= "hard")
 		or (outcome ~= "win" and outcome ~= "loss" and outcome ~= "draw")
 		or not Check.number(payload.seconds, CPU_MIN_SECONDS, 7200)
@@ -221,6 +234,8 @@ local function cpuResult(player: Player, payload: any): (any, string?)
 		return nil, "That game didn't count"
 	end
 	visit.cpuAt = os.clock()
+	visit.playing = nil
+	Analytics.finished(player.UserId, gameId, "cpu")
 	local xp, best = Records.cpu(player.UserId, gameId, level, outcome, clean, value)
 	return { xp = xp, best = best }
 end
@@ -238,7 +253,7 @@ local function practiceResult(player: Player, payload: any): (any, string?)
 		value = nil
 	end
 	if
-		not (info.solo or info.practice)
+		not info.solo
 		or not fine
 		or not allowed
 		or not Settings.untimed(gameId, payload.untimed)
@@ -250,14 +265,41 @@ local function practiceResult(player: Player, payload: any): (any, string?)
 		return nil, "That game didn't count"
 	end
 	visit.practiceAt = os.clock()
+	visit.playing = nil
+	Analytics.finished(player.UserId, gameId, "practice")
 	local xp, best = Records.practice(player.UserId, gameId, value)
 	return { xp = xp, best = best }
+end
+
+-- Games against the CPU or alone run on the device: it says when one starts and
+-- when it is left, for the play records only (Analytics). Nothing is saved.
+local function playing(player: Player, payload: any): (any, string?)
+	local visit = visits[player]
+	local gameId: any, step = payload.gameId, payload.step
+	if not visit or type(gameId) ~= "string" or not Games.rules(gameId) then
+		return nil, "Bad request"
+	end
+	local mode: Analytics.Mode = if Catalog.byId[gameId].solo then "practice" else "cpu"
+	if step == "start" then
+		visit.playing = { gameId = gameId, mode = mode }
+		Analytics.started(player.UserId, gameId, mode)
+	elseif step == "quit" then
+		local now = visit.playing
+		if now and now.gameId == gameId then
+			visit.playing = nil
+			Analytics.quit(player.UserId, gameId, mode)
+		end
+	else
+		return nil, "Bad request"
+	end
+	return nil
 end
 
 function Session.init()
 	Net.handle("Bootstrap", bootstrap)
 	Net.handle("CpuResult", cpuResult)
 	Net.handle("PracticeResult", practiceResult)
+	Net.handle("Playing", playing)
 
 	Net.handle("Profile", function(player, payload)
 		local userId: any = payload.userId
@@ -299,6 +341,9 @@ function Session.init()
 			and not Rewards.themeUnlocked(data.claim)
 		then
 			return nil, "Claim the daily reward 14 days in a row to unlock that theme"
+		end
+		if change.welcomed then
+			Analytics.welcomed(userId)
 		end
 		local shown = data.settings.leaderboards
 		Profiles.changeSettings(userId, change)
@@ -346,6 +391,7 @@ function Session.init()
 		end
 		local before = data.claim.best
 		data.claim = claimed
+		Analytics.claimed(userId)
 		Records.earn(data)
 		local unlocked = {}
 		for _, goal in Rewards.goals do

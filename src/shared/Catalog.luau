@@ -1,6 +1,8 @@
 --!strict
 -- Every game in the app. Adding a game = one entry here, a folder in shared/Games
 -- with Rules and Cpu, and a view in client/Games named <id>View.
+-- A game with `solo` is played alone as Practice; every other game is played against
+-- the CPU. Never both. People can be played in all of them.
 local Types = require("./Types")
 
 local games: { Types.GameInfo } = {
@@ -553,7 +555,7 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "Minesweeper",
-		practice = true,
+		solo = true,
 		practiceBest = "low",
 		unit = "seconds",
 		name = "Minesweeper Race",
@@ -638,6 +640,17 @@ local games: { Types.GameInfo } = {
 		},
 	},
 	{
+		id = "TableTennis",
+		name = "Table Tennis",
+		category = "sports",
+		blurb = "Rally and Win the Point",
+		howTo = {
+			"Tap where the ball is going, just as it gets there.",
+			"Off the middle of your bat sends it to that side.",
+			"First to 7 points wins. Rallies get faster.",
+		},
+	},
+	{
 		id = "Basketball",
 		name = "Basketball",
 		category = "sports",
@@ -684,7 +697,7 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "StopTheClock",
-		practice = true,
+		solo = true,
 		practiceBest = "high",
 		unit = "points",
 		name = "Stop the Clock",
@@ -720,7 +733,7 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "BrickBreaker",
-		practice = true,
+		solo = true,
 		practiceBest = "high",
 		unit = "bricks",
 		name = "Brick Breaker Race",
@@ -734,7 +747,7 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "LaneDodger",
-		practice = true,
+		solo = true,
 		practiceBest = "high",
 		unit = "rows",
 		name = "Lane Dodger",
@@ -763,7 +776,9 @@ local games: { Types.GameInfo } = {
 	},
 	{
 		id = "FruitSlicer",
-		practice = true,
+		solo = true,
+		practiceBest = "high",
+		unit = "points",
 		name = "Fruit Slicer",
 		category = "action",
 		blurb = "Swipe Fruit, Not Bombs",

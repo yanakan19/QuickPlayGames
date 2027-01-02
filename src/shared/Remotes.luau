@@ -36,6 +36,7 @@ export type Op =
 	| "React" -- {emoji: number 1..12} -> nil. 7 up need the message pack
 	| "ShopUse" -- {item, on} -> ShopState plus theme. Themes and styles that are owned
 	| "ShopRefresh" -- {} -> ShopState
+	| "Playing" -- { gameId, step = "start" | "quit" }: a CPU or Practice game, for play records
 	| "UndoReset" -- {} -> ShopState
 	| "Daily" -- {} -> DailyStatus
 	| "DailyStart" -- {} -> MatchStart. Spends today's try; updates and the end follow as for a match
