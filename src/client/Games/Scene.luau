@@ -49,7 +49,15 @@ local function fade(frame: Frame, top: string, bottom: string)
 end
 
 -- A round thing of a fixed size, its middle at a share of the parent.
-local function round(parent: Instance, name: string, x: number, y: number, w: number, h: number, colour: Color3): Frame
+local function round(
+	parent: Instance,
+	name: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	colour: Color3
+): Frame
 	return Kit.new("Frame", {
 		Name = name,
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -111,7 +119,16 @@ local function sky(root: Frame)
 		round(root, "Puff", at[1], at[2] - 0.012, size * 1.5, size * 1.4, WHITE)
 	end
 	for i, colour in { "5BAE5F", "3F9150" } do
-		part(root, "Hill", if i == 1 then -0.3 else 0.35, 0.82 + i * 0.03, 1.1, 0.4, hex(colour), { Corner = 1 })
+		part(
+			root,
+			"Hill",
+			if i == 1 then -0.3 else 0.35,
+			0.82 + i * 0.03,
+			1.1,
+			0.4,
+			hex(colour),
+			{ Corner = 1 }
+		)
 	end
 	part(root, "Grass", 0, 0.93, 1, 0.07, hex("347F45"))
 end
@@ -156,16 +173,7 @@ local function school(root: Frame)
 	end
 end
 
-export type Place =
-	"warm"
-	| "cool"
-	| "green"
-	| "wood"
-	| "dark"
-	| "sky"
-	| "night"
-	| "sea"
-	| "school"
+export type Place = "warm" | "cool" | "green" | "wood" | "dark" | "sky" | "night" | "sea" | "school"
 
 local PLACES: { [string]: (Frame) -> () } = {
 	warm = function(root)

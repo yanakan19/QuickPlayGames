@@ -602,7 +602,8 @@ function Match.open(app: any, session: any, warmup: string?): Controller
 				status.AnchorPoint = Vector2.new(0.5, 0)
 				local high = status.Size.Y.Offset
 				local least = spots.top + (spots.area.Min.Y - spots.top - high) // 2
-				status.Position = UDim2.fromOffset(centre, math.max(least, top - high - (if board then 6 else 14)))
+				status.Position =
+					UDim2.fromOffset(centre, math.max(least, top - high - (if board then 6 else 14)))
 				pill.Position = UDim2.fromOffset(centre, spots.bottom - 8)
 				resultButton.Position = UDim2.fromOffset(centre - 62, spots.bottom - 2)
 				resultButton.Size = UDim2.fromOffset(112, 36)
