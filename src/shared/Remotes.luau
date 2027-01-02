@@ -10,6 +10,7 @@ export type Op =
 	| "Profile" -- {userId} -> Profile
 	| "Settings" -- any of Settings, or {seen: gameId}, or {clearSeen: true} -> nil
 	| "Favourite" -- {gameId, on: boolean} -> {favourites: {string}}
+	| "Claim" -- {} -> {claim, unlocked: {string}, flairStatus}. Once a day (shared/Rewards)
 	| "SetFlairs" -- {flairs: {id}} (0 to 3, in order) -> {flairs: {id}}
 	| "Summaries" -- {userIds: {number}} (at most 50) -> {players: {PlayerInfo}}, those seen lately
 	| "Leaderboard" -- {board: "all"|gameId, period, scope, friends: {userId}?} -> Leaderboard

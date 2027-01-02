@@ -16,6 +16,7 @@ local Theme = require(script.Parent.Parent.Ui.Theme)
 local Shop = require(game:GetService("ReplicatedStorage").Shared.Shop)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
+local Rewards = require(game:GetService("ReplicatedStorage").Shared.Rewards)
 local THEMES = { "dark", "light" }
 local INVITES = { "everyone", "friends", "nobody" }
 
@@ -82,8 +83,14 @@ local function draw(parent: Frame, app: any, maid: Maid.Maid)
 
 	local first = Common.panel(left, 8, 1)
 	heading(first, "Theme", 1)
-	choice(first, { "Dark", "Light" }, table.find(THEMES, current().theme), function(i)
-		change("theme", THEMES[i])
+	local themes, names = table.clone(THEMES), { "Dark", "Light" }
+	local profile: any = Store.get("profile")
+	if profile and Rewards.themeUnlocked(profile.claim) then
+		table.insert(themes, Rewards.THEME)
+		table.insert(names, "Sunset")
+	end
+	choice(first, names, table.find(themes, current().theme), function(i)
+		change("theme", themes[i])
 	end)
 	SoundControls(first, 3)
 	switch(first, "Vibration", "haptics", 4)

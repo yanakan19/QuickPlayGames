@@ -32,7 +32,7 @@ local SWITCHES = {
 	"howTo",
 }
 local CHOICES: { [string]: { string } } = {
-	theme = { "light", "dark", "device", "midnight", "ocean", "candy", "forest" },
+	theme = { "light", "dark", "device", "midnight", "ocean", "candy", "forest", "sunset" },
 	invites = { "everyone", "friends", "nobody" },
 	sound = { "off", "soft", "loud" },
 	music = { "off", "soft", "loud" },

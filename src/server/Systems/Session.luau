@@ -20,6 +20,7 @@ local Travel = require(script.Parent.Travel)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Check = require(ReplicatedStorage.Shared.Check)
 local Flairs = require(ReplicatedStorage.Shared.Flairs)
+local Rewards = require(ReplicatedStorage.Shared.Rewards)
 local ShopList = require(ReplicatedStorage.Shared.Shop)
 local Settings = require(ReplicatedStorage.Shared.Settings)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -273,6 +274,13 @@ function Session.init()
 		if ShopList.isTheme(theme) and theme ~= data.settings.theme and not Shop.owns(userId, theme) then
 			return nil, "That theme is in the Shop"
 		end
+		if
+			theme == Rewards.THEME
+			and theme ~= data.settings.theme
+			and not Rewards.themeUnlocked(data.claim)
+		then
+			return nil, "Claim the daily reward 14 days in a row to unlock that theme"
+		end
 		local shown = data.settings.leaderboards
 		Profiles.changeSettings(userId, change)
 		if Profiles.loaded(userId) and data.settings.leaderboards ~= shown then
@@ -305,6 +313,32 @@ function Session.init()
 			table.remove(data.favourites, at)
 		end
 		return { favourites = table.clone(data.favourites) }
+	end)
+
+	Net.handle("Claim", function(player)
+		local userId = player.UserId
+		local data = Profiles.data(userId)
+		if not data or not Profiles.loaded(userId) then
+			return nil, "Your progress hasn't loaded yet. Try again."
+		end
+		local claimed = Rewards.claim(data.claim, Rewards.day(os.time()))
+		if not claimed then
+			return nil, "You've claimed today's reward. Come back tomorrow."
+		end
+		local before = data.claim.best
+		data.claim = claimed
+		Records.earn(data)
+		local unlocked = {}
+		for _, goal in Rewards.goals do
+			if before < goal.days and claimed.best >= goal.days then
+				table.insert(unlocked, goal.name)
+			end
+		end
+		return {
+			claim = table.clone(claimed),
+			unlocked = unlocked,
+			flairStatus = Flairs.status(data, Games.ids()),
+		}
 	end)
 
 	Net.handle("SetFlairs", function(player, payload)

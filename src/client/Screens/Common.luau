@@ -496,6 +496,34 @@ local DRAW: { [string]: Draw } = {
 		ringed(shape(root, s, 12, 10, 10, 15, "card", 2, 10))
 		shape(root, s, 12, 10, 5, 5, "accent", 1, 45)
 	end,
+	onARoll = function(root, s)
+		ringed(shape(root, s, 10, 10, 16, 16, "good", 10))
+		shape(root, s, 8, 11, 7, 3, "card", 1, 45)
+		shape(root, s, 12, 10, 10, 3, "card", 1, -45)
+	end,
+	unstoppable = function(root, s)
+		ringed(shape(root, s, 10, 10, 16, 16, "brand", 4))
+		shape(root, s, 11, 7, 4, 9, "accent", 1, 30)
+		shape(root, s, 9, 13, 4, 9, "accent", 1, 30)
+	end,
+	regular = function(root, s)
+		ringed(shape(root, s, 10, 11, 17, 15, "card", 3))
+		shape(root, s, 10, 6, 17, 5, "opp", 2)
+		shape(root, s, 10, 13, 5, 5, "near", 10)
+	end,
+	devoted = function(root, s)
+		ringed(shape(root, s, 10, 11, 17, 15, "card", 3))
+		shape(root, s, 10, 6, 17, 5, "brand", 2)
+		for i = 0, 2 do
+			shape(root, s, 6 + i * 4, 13, 3, 3, "good", 10)
+		end
+	end,
+	loyal = function(root, s)
+		ringed(shape(root, s, 10, 10, 17, 17, "accent", 10))
+		shape(root, s, 10, 11, 7, 7, "opp", 1, 45)
+		shape(root, s, 8, 9, 6, 6, "opp", 10)
+		shape(root, s, 12, 9, 6, 6, "opp", 10)
+	end,
 	founder = function(root, s)
 		shape(root, s, 5, 14, 5, 7, "opp", 2, 30)
 		shape(root, s, 15, 14, 5, 7, "opp", 2, -30)

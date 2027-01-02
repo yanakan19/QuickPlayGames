@@ -229,7 +229,10 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 		app.inviteFriend(nil)
 	end, { Name = "InviteFriends", Parent = actions })
 
-	Daily.card(column, 2, maid, app.daily)
+	-- The day's two things: one under the other on a phone, side by side when wide.
+	local dailies = Kit.group({ Name = "Dailies", LayoutOrder = 2, Parent = column })
+	local challenge = Daily.card(dailies, 1, maid, app.daily)
+	local reward = Daily.reward(dailies, 2, maid, app.toast)
 
 	local ways = Kit.group({ Name = "Ways", Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 3, Parent = column })
 	local strip = Kit.new("ScrollingFrame", {
@@ -350,6 +353,15 @@ function Play.build(parent: Frame, app: any, maid: Maid.Maid)
 			join.Position, join.Size = UDim2.fromOffset(0, y + 68), half
 			invite.Position, invite.Size = UDim2.new(0.5, 6, 0, y + 68), half
 		end
+		-- Inset by the outline, which is drawn outside them.
+		local edge, high = Theme.Outline, Daily.HEIGHT
+		dailies.Size = UDim2.new(1, 0, 0, edge * 2 + if wide then high else high * 2 + Theme.Gap.m)
+		local each = if wide then UDim2.new(0.5, -edge - 6, 0, high) else UDim2.new(1, -edge * 2, 0, high)
+		challenge.Position, challenge.Size = UDim2.fromOffset(edge, edge), each
+		reward.Position = if wide
+			then UDim2.new(0.5, 6, 0, edge)
+			else UDim2.fromOffset(edge, edge + high + Theme.Gap.m)
+		reward.Size = each
 		-- Beside the filter where there is room, else on its own line under it.
 		local inline = wide and width >= 800
 		local filter = math.clamp(if inline then FILTER_MOST else width - 6, FILTER_LEAST, FILTER_MOST)

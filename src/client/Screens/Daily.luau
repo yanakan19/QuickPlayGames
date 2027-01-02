@@ -8,11 +8,14 @@ local Store = require(script.Parent.Parent.Core.Store)
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Maid = require(script.Parent.Parent.Ui.Maid)
 local Theme = require(script.Parent.Parent.Ui.Theme)
+local Rewards = require(game:GetService("ReplicatedStorage").Shared.Rewards)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
-local SHOWN = 10 -- rows of today's best
-
 local DailyScreen = {}
+
+local SHOWN = 10 -- rows of today's best
+local HEIGHT = 72 -- of the two cards on Home
+DailyScreen.HEIGHT = HEIGHT
 
 -- { status = DailyStatus? , failed = true? } in the Store under "daily".
 function DailyScreen.refresh()
@@ -46,7 +49,7 @@ end
 function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open: () -> ()): TextButton
 	local card = Kit.new("TextButton", {
 		Name = "DailyCard",
-		Size = UDim2.new(1, -Theme.Outline * 2, 0, 76),
+		Size = UDim2.new(1, 0, 0, HEIGHT),
 		Corner = Theme.Corner.card,
 		LayoutOrder = order,
 		Theme = { BackgroundColor3 = "card" },
@@ -54,15 +57,15 @@ function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open
 	})
 	Kit.outline(card)
 	Kit.text("Daily Challenge", Theme.Size.Heading, {
-		Position = UDim2.fromOffset(16, 12),
+		Position = UDim2.fromOffset(16, 10),
 		Size = UDim2.new(1, -116, 0, 26),
 		FontFace = Theme.Title,
 		Parent = card,
 	})
 	local under = Kit.text("", Theme.Size.Label, {
 		Name = "DailyLine",
-		Position = UDim2.fromOffset(16, 40),
-		Size = UDim2.new(1, -116, 0, 24),
+		Position = UDim2.fromOffset(16, 37),
+		Size = UDim2.new(1, -116, 0, 30),
 		TextWrapped = true,
 		Theme = { TextColor3 = "quiet" },
 		Parent = card,
@@ -96,6 +99,92 @@ function DailyScreen.card(parent: Instance, order: number, maid: Maid.Maid, open
 		end
 	end)
 	DailyScreen.refresh()
+	return card
+end
+
+local NEVER = { day = 0, streak = 0, best = 0 }
+
+-- What the reward card says about where things stand.
+local function reward(claim: Rewards.Claim, today: number): string
+	local streak = Rewards.streak(claim, today)
+	local days = if streak == 1 then "1 Day in a Row" else `{streak} Days in a Row`
+	local goal = Rewards.next(claim)
+	return if goal then `{days} · {goal.name} at {goal.days}` else days
+end
+
+-- The daily reward: one tap a day, counted and saved by the server. `say` shows a
+-- short message.
+function DailyScreen.reward(parent: Instance, order: number, maid: Maid.Maid, say: (string) -> ()): TextButton
+	local card = Kit.new("TextButton", {
+		Name = "RewardCard",
+		Size = UDim2.new(1, 0, 0, HEIGHT),
+		Corner = Theme.Corner.card,
+		LayoutOrder = order,
+		Theme = { BackgroundColor3 = "card" },
+		Parent = parent,
+	})
+	Kit.outline(card)
+	Kit.text("Daily Reward", Theme.Size.Heading, {
+		Position = UDim2.fromOffset(16, 10),
+		Size = UDim2.new(1, -116, 0, 26),
+		FontFace = Theme.Title,
+		Parent = card,
+	})
+	local under = Kit.text("", Theme.Size.Label, {
+		Name = "RewardLine",
+		Position = UDim2.fromOffset(16, 37),
+		Size = UDim2.new(1, -116, 0, 30),
+		TextWrapped = true,
+		Theme = { TextColor3 = "quiet" },
+		Parent = card,
+	})
+	local chip = Common.chip("Claim", {
+		Name = "RewardChip",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -14, 0.5, 0),
+		Size = UDim2.fromOffset(0, 32),
+		Parent = card,
+	})
+	local ready = false
+	maid:add(Store.watch("profile", function(profile)
+		local claim: Rewards.Claim = (profile and profile.claim) or NEVER
+		local today = Rewards.day(os.time())
+		ready = claim.day < today
+		under.Text = reward(claim, today)
+		chip.Text = if ready then "Claim" else "Claimed"
+		Theme.bind(chip, {
+			BackgroundColor3 = if ready then "accent" else "well",
+			TextColor3 = if ready then "onAccent" else "text",
+		})
+	end))
+	local busy = false
+	Common.tappable(card, function()
+		if busy then
+			return
+		end
+		if not ready then
+			say("Come back tomorrow for the next one.")
+			return
+		end
+		busy = true
+		task.spawn(function()
+			local reply = Net.call("Claim", {})
+			busy = false
+			if not reply.ok then
+				say(reply.err or "That did not work. Try again.")
+				return
+			end
+			local profile: any = Store.get("profile")
+			if profile then
+				local updated = table.clone(profile)
+				updated.claim, updated.flairStatus = reply.data.claim, reply.data.flairStatus
+				Store.set("profile", updated)
+			end
+			for _, name in reply.data.unlocked do
+				say("Unlocked: " .. name)
+			end
+		end)
+	end)
 	return card
 end
 

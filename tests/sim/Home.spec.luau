@@ -75,6 +75,8 @@ return function(t)
 
 	-- The filter scrolls sideways where it is wider than the screen.
 	local function along(world, c, x)
+		-- under the day's two cards, which on a small phone puts it below the fold
+		c:reveal(c:find({ Name = "Ways" }))
 		c:run(function()
 			c:find({ Name = "WayStrip" }).CanvasPosition = Vector2.new(x, 0)
 		end)

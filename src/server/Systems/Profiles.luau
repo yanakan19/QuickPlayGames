@@ -35,6 +35,9 @@ export type Data = {
 	favourites: { string },
 	-- The daily challenge: the last day tried. value -1 = nothing to rank.
 	challenge: { day: number, game: string, value: number, seconds: number },
+	claim: { day: number, streak: number, best: number }, -- the daily reward (shared/Rewards)
+	fairRun: number, -- wins in a row that were played out (shared/Rewards.fairRun)
+	bestFair: number,
 	flairs: { string }, -- chosen, in order
 	earned: { [string]: boolean }, -- flairs once unlocked stay unlocked
 	owned: { [string]: boolean }, -- bought; kept through a reset
@@ -82,6 +85,9 @@ local TEMPLATE: Data = {
 	daily = { day = 0, first = false, cpuXp = 0, versus = {} },
 	favourites = {},
 	challenge = { day = 0, game = "", value = -1, seconds = 0 },
+	claim = { day = 0, streak = 0, best = 0 },
+	fairRun = 0,
+	bestFair = 0,
 	flairs = {},
 	earned = {},
 	owned = {},
@@ -500,6 +506,7 @@ local function public(userId: number, data: Data, own: boolean?): Types.Profile
 		stats = Profiles.stats(data, own),
 		flairs = table.clone(data.flairs),
 		favourites = if own then table.clone(data.favourites) else {},
+		claim = if own then table.clone(data.claim) else nil,
 	} :: any
 end
 

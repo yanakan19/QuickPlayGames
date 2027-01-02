@@ -108,12 +108,16 @@ do
 		bg = "FFE9F5", card = "FFFFFF", well = "FFD6EC", line = "F5AFD3", quiet = "7D3F66",
 		brand = "B5246F", edge = "3A1630", ink = "3A1630", text = "3A1630", onAccent = "3A1630",
 	})
+	palettes.sunset = variant("dark", {
+		bg = "2A1020", card = "44192F", well = "1C0A15", line = "8A3A55", quiet = "F0B8C4",
+		youSoft = "2B2F66", oppSoft = "5E2A1E", brand = "B8432F", edge = "14060E",
+	})
 	palettes.forest = variant("dark", {
 		bg = "0F2115", card = "1B3524", well = "08150D", line = "3D6B48", quiet = "B9D8B4",
 		youSoft = "183A62", oppSoft = "56303A", brand = "35783F", edge = "050D07",
 	})
 end
-local DARK = { dark = true, midnight = true, ocean = true, forest = true }
+local DARK = { dark = true, midnight = true, ocean = true, forest = true, sunset = true }
 
 local TITLE = "rbxasset://fonts/families/FredokaOne.json"
 -- Everything that is read uses the buttons' family. Fredoka One has one weight

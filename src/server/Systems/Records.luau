@@ -10,6 +10,7 @@ local Leaderboards = require(script.Parent.Leaderboards)
 local Profiles = require(script.Parent.Profiles)
 local Catalog = require(ReplicatedStorage.Shared.Catalog)
 local Flairs = require(ReplicatedStorage.Shared.Flairs)
+local Rewards = require(ReplicatedStorage.Shared.Rewards)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Xp = require(ReplicatedStorage.Shared.Xp)
 
@@ -49,6 +50,9 @@ local PROGRESS = {
 	"peopleXp",
 	"run",
 	"bestRun",
+	"claim",
+	"fairRun",
+	"bestFair",
 	"perfect21",
 	"boards",
 	"generation",
@@ -398,6 +402,9 @@ local function apply(data: Profiles.Data, match: any, userId: number): (number, 
 	data.peopleXp += gained
 	data.run = advance(data.run, outcome)
 	data.bestRun = math.max(data.bestRun, data.run)
+	local real = not match.gaveUp and match.seconds >= Xp.MIN_MATCH_SECONDS
+	data.fairRun = Rewards.fairRun(data.fairRun, outcome, real, times)
+	data.bestFair = math.max(data.bestFair, data.fairRun)
 	boards(data, match.game, outcome == "win", match.value, gained)
 	earn(data)
 	Leaderboards.update(userId, data, { "xp", match.game })
@@ -444,6 +451,7 @@ function Records.record(summary: Summary): { Outcome }
 			at = os.time(),
 			seconds = summary.seconds,
 			quit = summary.quitter == seat,
+			gaveUp = summary.quitter ~= nil,
 			value = summary.values and summary.values[seat],
 			-- Sitting out an untimed game is no quicker way to XP than a timed one.
 			idle = summary.idle ~= nil and summary.idle[seat] or nil,
@@ -597,6 +605,12 @@ function Records.reset(userId: number): boolean
 	data.generation = data.resets
 	data.xp, data.played, data.peopleXp = 0, 0, 0
 	data.run, data.bestRun, data.perfect21 = 0, 0, 0
+	data.fairRun, data.bestFair = 0, 0
+	-- The day stays: a reset does not give a second claim.
+	data.claim = { day = data.claim.day, streak = 0, best = 0 }
+	if data.settings.theme == Rewards.THEME then
+		data.settings.theme = "light"
+	end
 	data.total = tally()
 	data.games, data.cpu, data.history, data.marks, data.earned = {}, {}, {}, {}, {}
 	data.boards = { day = 0, week = 0, today = {}, thisWeek = {} }
@@ -622,7 +636,10 @@ function Records.restore(userId: number): boolean
 	end
 	Leaderboards.remove(userId, data)
 	for _, name in PROGRESS do
-		(data :: any)[name] = copy(backup.saved[name])
+		-- A backup from before a field existed leaves it as it is.
+		if backup.saved[name] ~= nil then
+			(data :: any)[name] = copy(backup.saved[name])
+		end
 	end
 	data.backup = nil
 	Leaderboards.publish(userId, data)

@@ -171,6 +171,9 @@ return function(t)
 				tap(world, c, "Close", 1)
 
 				tap(world, c, "Play", 2)
+				-- the filter is under the day's two cards, below the fold on a small phone
+				c:reveal(c:find({ Name = "Ways" }))
+				world:advance(0.3)
 				tap(world, c, "WayPractice", 1)
 				t.ok(not c:find({ Name = "TicTacToe", ClassName = "TextButton" }), "no practice in it")
 				seen("home-practice")

@@ -145,6 +145,7 @@ export type Profile = {
 	stats: Stats,
 	flairs: { string }, -- chosen, in order
 	favourites: { string }, -- your own only
+	claim: { day: number, streak: number, best: number }?, -- the daily reward; your own only
 	flairStatus: { [string]: FlairStatus }?, -- your own only, by flair id
 }
 

@@ -56,6 +56,11 @@ add("champion", "Champion", "achievement", "Win 100 matches against people", 100
 add("explorer", "Explorer", "achievement", "Play every game", 1)
 add("cpuCrusher", "CPU Crusher", "achievement", "Beat the hard CPU in 5 different games", 5)
 add("cardAce", "Card Ace", "achievement", "Get 10 Perfect 21s", 10)
+add("onARoll", "On a Roll", "achievement", "Win 3 in a row against people, played to the end", 3)
+add("unstoppable", "Unstoppable", "achievement", "Win 5 in a row against people, played to the end", 5)
+add("regular", "Regular", "achievement", "Claim the daily reward 3 days in a row", 3)
+add("devoted", "Devoted", "achievement", "Claim the daily reward 7 days in a row", 7)
+add("loyal", "Loyal", "achievement", "Claim the daily reward 30 days in a row", 30)
 add("founder", "Founder", "founder", "Played during the first month", 1)
 add("supporter", "Supporter", "supporter", "Comes with the Supporter pass", 1)
 
@@ -127,6 +132,10 @@ function Flairs.status(data: any, available: { string }): { [string]: Status }
 			have = matches[flair.gameId :: string] or 0
 		elseif flair.id == "hotStreak" then
 			have = data.bestRun or 0
+		elseif flair.id == "onARoll" or flair.id == "unstoppable" then
+			have = data.bestFair or 0
+		elseif flair.id == "regular" or flair.id == "devoted" or flair.id == "loyal" then
+			have = if data.claim then data.claim.best else 0
 		elseif flair.id == "champion" then
 			have = if data.total then data.total.w else 0
 		elseif flair.id == "explorer" then
