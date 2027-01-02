@@ -76,7 +76,7 @@ function Settings.check(payload: any, isGame: (string) -> boolean): { [string]: 
 			if type(value) ~= "string" or not isGame(value) then
 				return nil
 			end
-		elseif key == "clearSeen" then
+		elseif key == "clearSeen" or key == "welcomed" then
 			if value ~= true then
 				return nil
 			end
@@ -103,6 +103,17 @@ function Settings.apply(settings: Types.Settings, change: { [string]: any })
 			target[key] = value
 		end
 	end
+end
+
+-- Brand new, as far as a save shows: nothing played and nothing seen. Anyone who
+-- has been here before has played something or been marked by What's New.
+function Settings.isNew(settings: Types.Settings, played: number, xp: number, history: number): boolean
+	return not settings.welcomed
+		and settings.whatsNew == ""
+		and next(settings.howToSeen) == nil
+		and played == 0
+		and xp == 0
+		and history == 0
 end
 
 -- Rounds ----------------------------------------------------------------------

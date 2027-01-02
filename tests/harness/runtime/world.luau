@@ -932,6 +932,10 @@ function World:startServer(jobId, opts)
 	local handle = setmetatable({ ctx = ctx, world = self }, serverMT)
 	ctx.handle = handle
 	table.insert(self.servers, ctx)
+	-- Specs start as players who have been before, unless they ask to be new.
+	if not self.opts.welcome then
+		ctx.services.ServerScriptService:SetAttribute("SkipWelcome", true)
+	end
 	ctx:runScripts(ctx.services.ServerScriptService, "Script")
 	return handle
 end

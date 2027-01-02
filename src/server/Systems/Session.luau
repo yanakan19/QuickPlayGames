@@ -112,6 +112,10 @@ local function bootstrap(player: Player): (any, string?)
 		shop = Shop.view(userId),
 		popular = Popularity.order(),
 		notice = visit.notice,
+		-- Only for a save that loaded: someone whose data is late is not new.
+		welcome = Profiles.loaded(userId)
+			and Settings.isNew(data.settings, data.played, data.xp, #data.history)
+			and not game:GetService("ServerScriptService"):GetAttribute("SkipWelcome"),
 	}
 	visit.notice = nil
 	visit.ready = true

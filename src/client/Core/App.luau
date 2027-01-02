@@ -29,6 +29,7 @@ local Sheets = require(Screens.Sheets)
 local Shell = require(Screens.Shell)
 local Toast = require(Screens.Toast)
 local WhatsNew = require(Screens.WhatsNew)
+local Welcome = require(Screens.Welcome)
 
 local Kit = require(script.Parent.Parent.Ui.Kit)
 local Motion = require(script.Parent.Parent.Ui.Motion)
@@ -1007,13 +1008,18 @@ function App.start(root: Frame, overlay: Frame)
 		Net.start()
 		boot.done()
 		-- Never over a match, a room or an invite.
-		WhatsNew.start(function()
+		local function free(): boolean
 			return match == nil
 				and shown == nil
 				and Store.get("room") == nil
 				and Router.top() == nil
 				and Router.sheetName() == nil
 				and shell.current() == "Play"
+		end
+		-- Someone new gets the welcome; What's New is marked seen for them at once.
+		WhatsNew.start(free)
+		Welcome.start(data.welcome, free, function()
+			app.playCpu(Welcome.GAME, "easy")
 		end)
 		if data.room then
 			app.onRoom(data.room)

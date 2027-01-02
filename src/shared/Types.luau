@@ -113,6 +113,7 @@ export type Settings = {
 	howToSeen: { [string]: boolean }, -- by game id
 	whatsNew: string, -- last version of What's New seen
 	mix: { string }?, -- the last Game Mix, kept by the server
+	welcomed: boolean?, -- the welcome for new players has been shown
 }
 export type FlairStatus = { unlocked: boolean, have: number, need: number }
 -- Win rates are whole percentages, nil before the first match. `cpu` parts are
@@ -240,6 +241,7 @@ export type Bootstrap = {
 	counts: Counts,
 	popular: { string }, -- game ids, most played first
 	notice: string?, -- e.g. "That room has closed"
+	welcome: boolean?, -- brand new: show the welcome
 }
 export type Counts = { [string]: { playing: number, waiting: number } }
 export type LeaderboardRow = {
